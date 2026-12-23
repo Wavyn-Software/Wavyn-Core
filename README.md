@@ -5,14 +5,18 @@ que vengan. Así todas tienen el mismo diseño, el de Wavyn - APP, sin copiar c�
 
 ## Uso
 
-Este repo va junto al de cada app (`D:\GitHub\Wavyn-Core`, `D:\GitHub\Wavyn-APP`...). En la app:
+El repositorio es privado: se instala con las credenciales de git del equipo. En la app:
 
 ```jsonc
 // package.json
 "dependencies": {
-    "@wavyn/core": "link:../Wavyn-Core"
+    "@wavyn/core": "git+https://github.com/XtoManuel/Wavyn-Core.git"
 }
 ```
+
+El lockfile de la app fija el commit. Tras subir un cambio del core a `main`, en cada app: `pnpm update @wavyn/core`.
+En GitHub Actions, el paso «Dar acceso a Wavyn-Core» usa el secreto `WAVYN_CORE_TOKEN` (un token con permiso de lectura
+del contenido de este repositorio).
 
 ```ts
 import Select from "@wavyn/core/components/ui/Select";
@@ -54,3 +58,6 @@ pnpm typecheck
 ```
 
 Y, en cada app, `pnpm typecheck` y `pnpm build`.
+
+Para probar un cambio en una app antes de subirlo: `pnpm add ../Wavyn-Core` en la app, y al terminar volver a la
+dependencia de GitHub (`pnpm add git+https://github.com/XtoManuel/Wavyn-Core.git`).
