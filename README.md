@@ -5,12 +5,12 @@ que vengan. Así todas tienen el mismo diseño, el de Wavyn - APP, sin copiar c�
 
 ## Uso
 
-El repositorio es privado: se instala con las credenciales de git del equipo. En la app:
+El repositorio es privado: pnpm lo clona con las credenciales de git del equipo. En la app:
 
 ```jsonc
 // package.json
 "dependencies": {
-    "@wavyn/core": "git+https://github.com/XtoManuel/Wavyn-Core.git"
+    "@wavyn/core": "github:XtoManuel/Wavyn-Core"
 }
 ```
 
@@ -45,9 +45,12 @@ El core es código fuente y se compila con la app. Para que use el React de la a
 | `components/Panel`      | PanelSection, HeaderToggle, PlatformTabs, Fields, AlignmentButtons, ResetButton             |
 | `components/Update`     | Página de actualización y changelog                                                         |
 | `components/Icons`      | SimpleIconComponent                                                                         |
+| `components/MultiChat`  | Mensaje del chat, ficha del usuario, barra de respuesta, modales de moderación y de fijar, insignia y logo de plataforma |
 | `toast`                 | ToastProvider y useToast                                                                    |
 | `hooks`                 | useTooltip, useDropdownPosition, useImageColor, useChatScrollPause                          |
-| `lib`, `shared`         | Colores, Platform, Alignment                                                                |
+| `lib`                   | Colores, `apiRequest` y, en `lib/chat`, fragmentos, plataformas, moderación, fijar, respuestas, avisos y ficha del usuario |
+| `shared`                | Platform, Alignment y los modelos del chat (ChatMessage, AutoMod, encuestas, recompensas de Kick, desbaneos, modos, canjes) |
+| `services`, `config`    | Emotes de 7TV y las URL externas comunes (emojis, 7TV)                                      |
 | `styles`                | Variables, mixins, scrollbar y los estilos de todo lo anterior                              |
 
 ## Comprobar
@@ -60,4 +63,4 @@ pnpm typecheck
 Y, en cada app, `pnpm typecheck` y `pnpm build`.
 
 Para probar un cambio en una app antes de subirlo: `pnpm add ../Wavyn-Core` en la app, y al terminar volver a la
-dependencia de GitHub (`pnpm add git+https://github.com/XtoManuel/Wavyn-Core.git`).
+dependencia de GitHub (`pnpm add github:XtoManuel/Wavyn-Core`).
