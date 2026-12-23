@@ -1,0 +1,53 @@
+// styles/Components/_AlignmentButtons.scss
+
+@use "../variables" as *;
+
+.alignment-buttons {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid $input-border;
+  border-radius: $radius-sm;
+  background: $input-bg;
+  box-shadow: $glass-shadow-inset;
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 100%;
+    flex: 1 0 28px;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid $glass-border-soft;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+    &:last-child {
+      border-right: 0;
+    }
+    &:hover {
+      background: $glass-bg-hover;
+      color: $text-secondary;
+    }
+    &:focus-visible {
+      position: relative;
+      outline: 2px solid $primary;
+      outline-offset: -2px;
+    }
+  }
+  &__button--active {
+    background: rgba($primary, 0.12) !important;
+    color: $primary !important;
+    &:hover {
+      background: rgba($primary, 0.18) !important;
+      color: $primary-hover !important;
+    }
+  }
+}

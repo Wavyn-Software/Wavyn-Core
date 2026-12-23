@@ -1,0 +1,11 @@
+// styles/Components/_CopyButton.scss
+
+@use "../mixins" as *;
+
+.copy-button {
+  @include button;
+
+  svg {
+    flex-shrink: 0;
+  }
+}

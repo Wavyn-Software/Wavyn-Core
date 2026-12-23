@@ -1,0 +1,44 @@
+{
+    "name": "@wavyn/core",
+    "description": "Componentes, hooks y estilos comunes de las aplicaciones de Wavyn (Wavyn - APP, Wavyn - Moderation...).",
+    "author": {
+        "name": "XtoManuel",
+        "url": "https://github.com/XtoManuel"
+    },
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "sideEffects": [
+        "*.scss"
+    ],
+    "scripts": {
+        "typecheck": "tsc --noEmit"
+    },
+    "peerDependencies": {
+        "framer-motion": "^15.0.3",
+        "lucide-react": "^1.94.0",
+        "react": "19.3.1",
+        "react-colorful": "5.9.0",
+        "react-dom": "19.3.1",
+        "react-router": "8.5.5",
+        "simple-icons": "^16.41.0"
+    },
+    "peerDependenciesMeta": {
+        "react-colorful": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "framer-motion": "^15.0.3",
+        "lucide-react": "^1.94.0",
+        "react": "19.3.1",
+        "react-colorful": "5.9.0",
+        "react-dom": "19.3.1",
+        "react-router": "8.5.5",
+        "simple-icons": "^16.41.0",
+        "typescript": "^7.1.2"
+    },
+    "packageManager": "pnpm@12.30.1"
+}

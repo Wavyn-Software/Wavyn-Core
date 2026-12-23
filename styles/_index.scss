@@ -1,0 +1,28 @@
+// styles/_index.scss
+//
+// Estilos comunes de las aplicaciones de Wavyn: `@use "@wavyn/core/styles";` en el main.scss de cada app, antes que los
+// suyos. Las variables y los mixins se usan con `@use "@wavyn/core/styles/variables" as *;` (y `.../mixins`).
+
+@use "Features/FormSelect";
+
+@use "Components/AlignmentButtons";
+@use "Components/AppTooltip";
+@use "Components/Changelog";
+@use "Components/ColorPicker";
+@use "Components/ConfirmTooltip";
+@use "Components/ConnectionStatus";
+@use "Components/CopyButton";
+@use "Components/Loading";
+@use "Components/Modal";
+@use "Components/NumberInput";
+@use "Components/PageHeader";
+@use "Components/Panel";
+@use "Components/ResetButton";
+@use "Components/Skeleton";
+@use "Components/Toast";
+@use "Components/Tooltip";
+
+@use "Pages/Update" as update-page;
+@use "Pages/Changelog" as changelog-page;
+
+@use "scrollbar";

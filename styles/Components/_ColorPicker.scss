@@ -1,0 +1,134 @@
+// styles/Components/_ColorPicker.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+// Selector de color (components/ui/ColorPicker.tsx): el de la ruleta con el diseño de Wavyn.
+
+// Muestra del color (dentro de .panel-color, delante del campo hex)
+.color-picker-swatch {
+  display: inline-flex;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid $glass-border-strong;
+  border-radius: 7px;
+  background: $input-bg;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(:disabled),
+  &[aria-expanded="true"] {
+    border-color: $primary;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.25);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &-color {
+    flex: 1;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+
+// Paleta flotante. <dialog open> no modal: se anulan sus estilos por defecto.
+.color-picker-popover {
+  position: fixed;
+  inset: auto;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid $glass-border-strong;
+  border-radius: $radius;
+  background: $surface;
+  color: $text;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+
+  .react-colorful {
+    width: 100%;
+    height: 180px;
+  }
+
+  .react-colorful__saturation {
+    border-bottom: 0;
+    border-radius: $radius-md $radius-md 0 0;
+  }
+
+  .react-colorful__hue {
+    height: 14px;
+    border-radius: 0 0 $radius-md $radius-md;
+  }
+
+  .react-colorful__pointer {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+}
+
+// Campo hexadecimal de la paleta
+.color-picker-hex {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: $control-height;
+  padding: 0 10px;
+  border: 1px solid $input-border;
+  border-radius: $radius-sm;
+  background: $input-bg;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-within {
+    border-color: $input-border-focus;
+    background: $input-bg-focus;
+    box-shadow: 0 0 0 3px rgba($primary, 0.18);
+  }
+
+  &-preview {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  &-prefix {
+    color: $text-muted;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+  }
+
+  &-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: $text;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
