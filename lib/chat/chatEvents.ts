@@ -33,3 +33,17 @@ export const CHAT_EVENT_COLORS: Record<ChatEventKind, string> = {
     announcement: "#548cff",
     other: "#a5b0c2"
 };
+
+/** El nombre corto de cada aviso, para las listas de eventos. */
+export const CHAT_EVENT_LABELS: Record<ChatEventKind, string> = {
+    subscription: "Suscripción",
+    resubscription: "Renovación",
+    gift: "Sub regalada",
+    "community-gift": "Subs regaladas",
+    raid: "Raid",
+    bits: "Bits",
+    kicks: "KICKs",
+    redemption: "Puntos",
+    announcement: "Anuncio",
+    other: "Aviso"
+};
