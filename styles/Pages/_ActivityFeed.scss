@@ -1,0 +1,407 @@
+// styles/Pages/_ActivityFeed.scss
+//
+// Las listas de eventos por días: el feed de actividad (las alertas) y el historial de moderación.
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+.activity-feed {
+  // El cuerpo es una columna flexible con scroll: sin esto, al faltar alto encoge las listas (tienen overflow: hidden)
+  // en lugar de hacer scroll, y las tarjetas se cortan o desaparecen. Cada bloque mantiene su alto.
+  .panel__body > * {
+    flex-shrink: 0;
+  }
+
+  // ============================================================
+  // Barra de filtros (fija sobre la lista)
+  // ============================================================
+
+  &__toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px max(18px, calc((100% - 1180px) / 2));
+    border-bottom: 1px solid $border-soft;
+    background: rgba($bg, 0.55);
+  }
+
+  &__search {
+    > svg {
+      position: absolute;
+      top: 50%;
+      left: 11px;
+      color: $text-muted;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .panel-text {
+      height: 34px;
+      padding-left: 32px;
+
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  &__chip {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 9px;
+    border: 1px solid $glass-border-soft;
+    border-radius: 999px;
+    background: rgba($text, 0.025);
+    color: $text-muted;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: $transition;
+
+    &:hover {
+      border-color: $border-hover;
+      color: $text-secondary;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active {
+      border-color: rgba($primary, 0.55);
+      background: rgba($primary, 0.14);
+      color: $text;
+
+      &:hover {
+        border-color: $primary;
+        color: $text;
+      }
+    }
+  }
+
+  &__chip-icon {
+    display: inline-flex;
+  }
+
+  &__chip-count {
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba($text, 0.07);
+    color: $text-secondary;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  &__clear {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $text-muted;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($danger, 0.1);
+      color: $danger;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  // ============================================================
+  // Lista
+  // ============================================================
+
+  .panel__body {
+    gap: 0;
+  }
+
+  &__day {
+    position: sticky;
+    top: -18px;
+    z-index: 1;
+    margin: 0;
+    padding: 14px 2px 8px;
+    background: linear-gradient($bg 70%, transparent);
+    color: $text-muted;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    &:first-child {
+      padding-top: 0;
+    }
+  }
+
+  &__list {
+    margin: 0 0 6px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-md;
+    background: $glass-bg;
+    list-style: none;
+  }
+
+  &__item {
+    --event-color: #{$text-secondary};
+
+    position: relative;
+    padding: 9px 12px;
+    border-top: 1px solid $border-soft;
+    transition: background-color 0.15s ease;
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    // Marca lateral con el color del tipo de evento.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      width: 2px;
+      border-radius: 0 2px 2px 0;
+      background: var(--event-color);
+      opacity: 0.35;
+    }
+
+    &--new::before {
+      opacity: 1;
+    }
+
+    &:hover {
+      background: $glass-bg-hover;
+    }
+  }
+
+  &__row {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__platform {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid $glass-border-soft;
+    border-radius: 6px;
+    background: rgba($text, 0.04);
+  }
+
+  &__badges {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  %badge {
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  &__new {
+    @extend %badge;
+
+    background: $primary;
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &__type {
+    @extend %badge;
+
+    border: 1px solid color-mix(in srgb, var(--event-color) 35%, transparent);
+    background: color-mix(in srgb, var(--event-color) 14%, transparent);
+    color: var(--event-color);
+  }
+
+  &__amount {
+    @extend %badge;
+
+    background: var(--event-color);
+    color: $bg;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__who {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+
+    strong {
+      overflow: hidden;
+      color: $text;
+      font-size: 13px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+
+    span {
+      overflow: hidden;
+      color: $text-muted;
+      font-size: 11px;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__meta {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    time {
+      min-width: 44px;
+      color: $text-muted;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      cursor: default;
+    }
+  }
+
+  &__status {
+    @include pill($text-muted);
+
+    &--pending {
+      @include pill($warning);
+    }
+
+    &--playing,
+    &--accepted {
+      @include pill($success);
+    }
+
+    &--rejected {
+      @include pill($danger);
+    }
+  }
+
+  &__replay {
+    @include icon-button(24px);
+
+    opacity: 0;
+    border-radius: 6px;
+    transition: $transition;
+
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  &__item:hover &__replay {
+    opacity: 1;
+  }
+
+  &__message {
+    margin: 6px 0 0 34px;
+    padding: 6px 10px;
+    border-left: 2px solid color-mix(in srgb, var(--event-color) 45%, transparent);
+    border-radius: 0 6px 6px 0;
+    background: rgba($text, 0.03);
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  // Completar / rechazar un canje de recompensa (RedemptionActions).
+  &__redemption {
+    margin: 8px 0 0 34px;
+  }
+
+  &__empty {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 32px 12px;
+    color: $text-muted;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  &__pagination {
+    padding: 10px 0 2px;
+  }
+}
+
+// ============================================================
+// Docks estrechos
+// ============================================================
+
+@media (max-width: 520px) {
+  .activity-feed {
+    &__row {
+      flex-wrap: wrap;
+      row-gap: 6px;
+    }
+
+    &__who {
+      flex-basis: calc(100% - 34px);
+      order: 3;
+      margin-left: 34px;
+    }
+
+    &__meta {
+      margin-left: auto;
+    }
+
+    &__message,
+    &__redemption {
+      margin-left: 0;
+    }
+
+    &__chip > span:not(.activity-feed__chip-icon, .activity-feed__chip-count) {
+      display: none;
+    }
+  }
+}
