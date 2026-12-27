@@ -922,6 +922,12 @@ button.multi-chat-panel__author-name {
     background: rgba(#fff, 0.06);
   }
 
+  // Solo lo puede usar el dueño del canal, y no es el de ningún chat seleccionado
+  &--locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   &-name {
     display: inline-flex;
     align-items: center;
