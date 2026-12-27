@@ -8,29 +8,26 @@ Lo que falta para que Wavyn-APP y Wavyn-Moderation compartan todo el Multi Chat 
 - Sugerencias, comandos con barra, respuesta a los comandos (CommandReply) y campo para escribir (ChatComposer), con lo que solo puede hacer el dueño del canal marcado.
 - Información del directo (StreamInfoSection), con un modelo común (`shared/StreamInfo.ts`); la búsqueda de categorías devuelve lo mismo en las dos apps (`image`).
 - Modos del chat (`components/Moderation/ChatModesSection.tsx`), en panel o en columnas.
+- Historial de moderación (`components/Moderation/ModerationLogList.tsx`): por días, con el icono y el color de APP y las frases de Moderation; las mismas categorías en las dos apps (sanciones, mensajes y ajustes). Los estilos de las listas de eventos (`activity-feed`) están en el core.
+- Acciones del chat (`components/MultiChat/useMultiChatActions.ts`): mensaje fijado, responder, AutoMod y moderar. Al advertir, el mensaje se queda y se confirma con un aviso.
 
-Cada app conserva solo sus llamadas a su servidor (servicios `ChatSendService`, `ChatCommandService`, `StreamInfoService`...): APP actúa con la cuenta conectada; Moderation, en el canal de cada plataforma.
+Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores pequeños): APP actúa con la cuenta conectada; Moderation, en el canal de cada plataforma.
 
 ## Multi Chat: lo que falta
 
-### Registro de moderación (hay que decidir el diseño)
+### Ficha de usuario: cómo se piden sus datos
 
-- APP: una página (`src/routes/(panel)/panel/moderation/page.tsx`) con un icono y una etiqueta por acción (`lib/chat/moderationLog.ts`, `describeAction`, modelo `shared/models/ModerationLogEntry`).
-- Moderation: un historial con frases («Fulano ha baneado a…», `describeEntry`), categorías, filtros, canjes de recompensas y lectura de los avisos de Twitch en directo (`parseModerate`), con `shared/ModerationLog.ts`, `hooks/useModerationLog.ts`, `ModerationLogList.tsx`, `LogEntries.tsx` y `HistoryModule.tsx`.
-- Hay que elegir cómo se ve (iconos de APP, frases de Moderation o las dos cosas) y unir el modelo de datos, que el servidor (server-backend) ya comparte para el historial.
+- El componente (`UserCard`) ya es del core. `useUserCard.ts` de cada app solo pide los datos: APP, la ficha entera (`/api/chat/user`); Moderation, los datos del usuario (`/api/viewer`) y sus sanciones (del historial) por separado.
+- Si se quiere un solo hook, iría al core con la llamada de cada app como parámetro, como las acciones del chat.
 
-### Acciones del chat y ficha de usuario
+### La página del Multi Chat
 
-- `components/MultiChat/useMultiChatActions.ts`: mensaje fijado, responder, AutoMod y moderar. Casi lo mismo en las dos, pero con diferencias de comportamiento que hay que decidir:
-  - Al advertir, APP quita el mensaje del chat y Moderation avisa con un toast.
-  - APP borra también los avisos de Twitch con mensaje (renovaciones, anuncios); Moderation no.
-  - Los mensajes retenidos por AutoMod llegan a APP por su socket (`useEvent`) y a Moderation con el chat.
-  - Se podría llevar al core con las llamadas de cada app como parámetros, como se hizo con ChatComposer.
-- `components/MultiChat/useUserCard.ts`: APP pide la ficha entera (`/api/chat/user`); Moderation pide los datos del usuario (`/api/viewer`) y sus sanciones (del registro de moderación) por separado. Depende del registro de moderación.
+- Moderation la tiene repartida en `ChatView.tsx`, `MultiChatPanel.tsx` y `PlatformToggles.tsx` (con `hooks/useLiveChat.ts`); APP, en `src/routes/(panel)/panel/multi-chat/page.tsx` (con `MultiChatTextSection.tsx` y `hooks/useMultiChat.ts`).
+- Los chats se leen de forma distinta (APP, por el socket de su servidor; Moderation, conectándose a cada chat desde la página). Se podría llevar al core la vista del chat (la lista de mensajes con sus avisos, el mensaje fijado, AutoMod, las respuestas y el campo para escribir) y dejar en cada app de dónde llegan los mensajes.
 
-### Solo en una app
+### La actividad (los eventos)
 
-- Moderation: `ChatView.tsx`, `MultiChatPanel.tsx`, `PlatformToggles.tsx` y `hooks/useLiveChat.ts`. APP: `MultiChatTextSection.tsx` y `hooks/useMultiChat.ts`. Ver si APP debería usar `ChatView` y `PlatformToggles` desde el core.
+- APP tiene su feed de actividad (`src/routes/(panel)/panel/activity-feed/page.tsx`) y Moderation su lista (`ActivityList.tsx`, con estilos `moderation-activity`). Los estilos de APP ya están en el core: falta unir el componente.
 
 ## Fuera del Multi Chat
 
