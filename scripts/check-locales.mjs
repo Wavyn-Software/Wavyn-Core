@@ -10,7 +10,7 @@ const LOCALES = join(import.meta.dirname, "../i18n/locales");
 const SOURCE = "es";
 
 /** El principio de las claves de cada archivo; core.json no puede usar los de las apps. */
-const PREFIXES = { "wavyn-app.json": "app.", "wavyn-moderation.json": "moderation." };
+const PREFIXES = { "wavyn-app.json": "app.", "wavyn-moderation.json": "moderation.", "wavyn-droid.json": "droid." };
 
 const read = (locale, file) => JSON.parse(readFileSync(join(LOCALES, locale, file), "utf8"));
 const params = text => [...new Set(text.match(/\{\w+\}/g))].sort().join(" ");

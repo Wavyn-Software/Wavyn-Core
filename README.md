@@ -67,6 +67,7 @@ El sistema es el mismo para todas las aplicaciones y está aquí, con sus textos
 | `core.json` | Los comunes. |
 | `wavyn-app.json` | Los de Wavyn - APP (`app.*`). |
 | `wavyn-moderation.json` | Los de Wavyn - Moderation (`moderation.*`). |
+| `wavyn-droid.json` | Los de Wavyn - Droid (`droid.*`). |
 
 ```tsx
 import useTranslation from "@wavyn/core/i18n/useTranslation";
@@ -82,7 +83,7 @@ textos de las constantes de un módulo tienen que ser getters o funciones.
 
 El idioma se elige en el instalador o en los ajustes (`components/ui/LanguageSelect`). La app de escritorio lo guarda en el
 registro de Windows y sirve la página con él en `<html lang>`, de donde lo toma el sistema. La parte de Rust usa estos mismos
-archivos (`desktop/src/i18n.rs`, claves `desktop.*`, `app.desktop.*` y `moderation.desktop.*`).
+archivos (`desktop/src/i18n.rs`, claves `desktop.*`, `app.desktop.*`, `moderation.desktop.*` y `droid.desktop.*`).
 
 El español es el idioma de partida. Un texto nuevo se añade primero en `es`; si a otro idioma le falta, se muestra en español.
 Para añadir un idioma, crea su carpeta y ponlo en `LOCALES` y `MESSAGES` (`i18n/index.ts`). `pnpm locales` avisa de lo que

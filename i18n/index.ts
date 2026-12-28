@@ -1,23 +1,24 @@
 // i18n/index.ts
 
 import enCore from "./locales/en/core.json" with { type: "json" };
+import enDroid from "./locales/en/wavyn-droid.json" with { type: "json" };
 import enApp from "./locales/en/wavyn-app.json" with { type: "json" };
 import enModeration from "./locales/en/wavyn-moderation.json" with { type: "json" };
 import esCore from "./locales/es/core.json" with { type: "json" };
+import esDroid from "./locales/es/wavyn-droid.json" with { type: "json" };
 import esApp from "./locales/es/wavyn-app.json" with { type: "json" };
 import esModeration from "./locales/es/wavyn-moderation.json" with { type: "json" };
 
 /*
  * Las traducciones de todas las aplicaciones: el sistema es este, sin copiarlo en ellas. Los textos están en
- * `locales/<idioma>`, un archivo para los comunes (core.json) y uno por app (wavyn-app.json, con las claves `app.*`, y
- * wavyn-moderation.json, con `moderation.*`). El español es el idioma de
- * partida: define las claves y es lo que se muestra si a otro idioma le falta un texto.
+ * `locales/<idioma>`, un archivo para los comunes (core.json) y uno por app (wavyn-app.json, con las claves `app.*`;
+ * wavyn-moderation.json, con `moderation.*`, y wavyn-droid.json, con `droid.*`). El español es el idioma de partida: define las claves y es lo que se muestra si a otro idioma le falta un texto.
  *
  * En un componente, `useTranslation()` (useTranslation.ts), que lo vuelve a pintar al cambiar de idioma. Fuera de React, `t`.
  */
 
-const es = { ...esCore, ...esApp, ...esModeration };
-const en = { ...enCore, ...enApp, ...enModeration };
+const es = { ...esCore, ...esApp, ...esModeration, ...esDroid };
+const en = { ...enCore, ...enApp, ...enModeration, ...enDroid };
 
 type RawKey = keyof typeof es;
 

@@ -34,7 +34,8 @@ test("los datos se ponen tal cual, y los que faltan se ven", () => {
 
 test("los textos de cada app", () => {
     assert.equal(t("app.error.reload"), "Recargar la página");
-    assert.equal(t("moderation.error.retry"), "Reintentar");
+    assert.equal(t("moderation.profilePage.profile"), "Perfil");
+    assert.equal(t("droid.settings.title"), "Ajustes");
 });
 
 test("una clave que no existe se muestra", () => {
