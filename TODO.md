@@ -30,7 +30,7 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 - server-backend: mongodb 8 necesita Node 22.24 o superior en producción.
 - Emotes propios de Kick en el selector: su API oficial no los da.
 - Probar el selector de emotes con las cuentas de verdad: hasta ahora, solo con datos simulados.
-- `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7; quedan avisos por revisar.
+- `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7.
 
 ## Cómo probar un cambio del core sin subirlo
 
