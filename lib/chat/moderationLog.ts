@@ -22,6 +22,7 @@ import {
     type LucideIcon
 } from "lucide-react";
 
+import { type MessageKey, t } from "../../i18n";
 import { isModerationLogAction, type ModerationEntry, type ModerationLogAction } from "../../shared/ModerationLog";
 import { formatDuration } from "./userCard";
 
@@ -36,149 +37,133 @@ const GRAY = "#94a3b8";
 interface ActionStyle {
     icon: LucideIcon;
     color: string;
-    label: (entry: ModerationEntry) => string;
+    label: MessageKey;
+    /** Con la duración, si la tiene. */
+    labelFor?: MessageKey;
 }
-
-const fixed = (text: string) => () => text;
 
 /** Cómo se ve cada acción: su icono, su color y su nombre corto. */
 const ACTION_STYLES: Record<ModerationLogAction, ActionStyle> = {
-    ban: { icon: Ban, color: RED, label: fixed("Baneo") },
+    ban: { icon: Ban, color: RED, label: "moderationLog.label.ban" },
     timeout: {
         icon: Clock3,
         color: ORANGE,
-        label: ({ seconds }) => (seconds ? `Timeout de ${formatDuration(seconds)}` : "Timeout")
+        label: "moderationLog.label.timeout",
+        labelFor: "moderationLog.label.timeoutFor"
     },
-    warn: { icon: TriangleAlert, color: YELLOW, label: fixed("Advertencia") },
-    unban: { icon: Undo2, color: GREEN, label: fixed("Desbaneo") },
-    untimeout: { icon: Undo2, color: GREEN, label: fixed("Timeout quitado") },
-    approve_unban_request: { icon: UserCheck, color: GREEN, label: fixed("Solicitud de desbaneo aceptada") },
-    deny_unban_request: { icon: Ban, color: RED, label: fixed("Solicitud de desbaneo rechazada") },
-    mod: { icon: Crown, color: PURPLE, label: fixed("Nombrado moderador") },
-    unmod: { icon: Crown, color: GRAY, label: fixed("Quitado de moderador") },
-    vip: { icon: Star, color: PURPLE, label: fixed("Nombrado VIP") },
-    unvip: { icon: Star, color: GRAY, label: fixed("Quitado de VIP") },
+    warn: { icon: TriangleAlert, color: YELLOW, label: "moderationLog.label.warn" },
+    unban: { icon: Undo2, color: GREEN, label: "moderationLog.label.unban" },
+    untimeout: { icon: Undo2, color: GREEN, label: "moderationLog.label.untimeout" },
+    approve_unban_request: { icon: UserCheck, color: GREEN, label: "moderationLog.label.approve_unban_request" },
+    deny_unban_request: { icon: Ban, color: RED, label: "moderationLog.label.deny_unban_request" },
+    mod: { icon: Crown, color: PURPLE, label: "moderationLog.label.mod" },
+    unmod: { icon: Crown, color: GRAY, label: "moderationLog.label.unmod" },
+    vip: { icon: Star, color: PURPLE, label: "moderationLog.label.vip" },
+    unvip: { icon: Star, color: GRAY, label: "moderationLog.label.unvip" },
 
-    delete: { icon: Trash2, color: ORANGE, label: fixed("Mensaje borrado") },
-    automod_allow: { icon: ShieldCheck, color: GREEN, label: fixed("Mensaje de AutoMod aprobado") },
-    automod_deny: { icon: MessageSquareX, color: RED, label: fixed("Mensaje de AutoMod rechazado") },
-    clear: { icon: Trash2, color: RED, label: fixed("Chat vaciado") },
+    delete: { icon: Trash2, color: ORANGE, label: "moderationLog.label.delete" },
+    automod_allow: { icon: ShieldCheck, color: GREEN, label: "moderationLog.label.automod_allow" },
+    automod_deny: { icon: MessageSquareX, color: RED, label: "moderationLog.label.automod_deny" },
+    clear: { icon: Trash2, color: RED, label: "moderationLog.label.clear" },
 
     slow: {
         icon: Gauge,
         color: BLUE,
-        label: ({ seconds }) => (seconds ? `Modo lento: ${formatDuration(seconds)}` : "Modo lento")
+        label: "moderationLog.label.slow",
+        labelFor: "moderationLog.label.slowFor"
     },
-    slowoff: { icon: Gauge, color: GRAY, label: fixed("Modo lento desactivado") },
+    slowoff: { icon: Gauge, color: GRAY, label: "moderationLog.label.slowoff" },
     followers: {
         icon: Heart,
         color: BLUE,
-        label: ({ seconds }) => (seconds ? `Solo seguidores de ${formatDuration(seconds)}` : "Solo seguidores")
+        label: "moderationLog.label.followers",
+        labelFor: "moderationLog.label.followersFor"
     },
-    followersoff: { icon: Heart, color: GRAY, label: fixed("Solo seguidores desactivado") },
-    subscribers: { icon: Star, color: BLUE, label: fixed("Solo suscriptores") },
-    subscribersoff: { icon: Star, color: GRAY, label: fixed("Solo suscriptores desactivado") },
-    emoteonly: { icon: Smile, color: BLUE, label: fixed("Solo emotes") },
-    emoteonlyoff: { icon: Smile, color: GRAY, label: fixed("Solo emotes desactivado") },
-    uniquechat: { icon: Repeat, color: BLUE, label: fixed("Mensajes únicos") },
-    uniquechatoff: { icon: Repeat, color: GRAY, label: fixed("Mensajes únicos desactivado") },
-    shield: { icon: ShieldAlert, color: RED, label: fixed("Modo escudo activado") },
-    shieldoff: { icon: ShieldAlert, color: GRAY, label: fixed("Modo escudo desactivado") },
+    followersoff: { icon: Heart, color: GRAY, label: "moderationLog.label.followersoff" },
+    subscribers: { icon: Star, color: BLUE, label: "moderationLog.label.subscribers" },
+    subscribersoff: { icon: Star, color: GRAY, label: "moderationLog.label.subscribersoff" },
+    emoteonly: { icon: Smile, color: BLUE, label: "moderationLog.label.emoteonly" },
+    emoteonlyoff: { icon: Smile, color: GRAY, label: "moderationLog.label.emoteonlyoff" },
+    uniquechat: { icon: Repeat, color: BLUE, label: "moderationLog.label.uniquechat" },
+    uniquechatoff: { icon: Repeat, color: GRAY, label: "moderationLog.label.uniquechatoff" },
+    shield: { icon: ShieldAlert, color: RED, label: "moderationLog.label.shield" },
+    shieldoff: { icon: ShieldAlert, color: GRAY, label: "moderationLog.label.shieldoff" },
 
-    add_blocked_term: { icon: ShieldOff, color: ORANGE, label: fixed("Término bloqueado") },
-    remove_blocked_term: { icon: ShieldOff, color: GRAY, label: fixed("Término desbloqueado") },
-    add_permitted_term: { icon: ShieldCheck, color: GREEN, label: fixed("Término permitido") },
-    remove_permitted_term: { icon: ShieldCheck, color: GRAY, label: fixed("Término ya no permitido") },
-    raid: { icon: Users, color: PURPLE, label: fixed("Raid") },
-    unraid: { icon: Users, color: GRAY, label: fixed("Raid cancelada") },
+    add_blocked_term: { icon: ShieldOff, color: ORANGE, label: "moderationLog.label.add_blocked_term" },
+    remove_blocked_term: { icon: ShieldOff, color: GRAY, label: "moderationLog.label.remove_blocked_term" },
+    add_permitted_term: { icon: ShieldCheck, color: GREEN, label: "moderationLog.label.add_permitted_term" },
+    remove_permitted_term: { icon: ShieldCheck, color: GRAY, label: "moderationLog.label.remove_permitted_term" },
+    raid: { icon: Users, color: PURPLE, label: "moderationLog.label.raid" },
+    unraid: { icon: Users, color: GRAY, label: "moderationLog.label.unraid" },
 
-    redemption: { icon: Award, color: YELLOW, label: fixed("Recompensa") }
+    redemption: { icon: Award, color: YELLOW, label: "moderationLog.label.redemption" }
 };
 
 /** El icono, el color y el nombre corto de una acción. */
 export function moderationActionStyle(entry: ModerationEntry): { icon: LucideIcon; color: string; label: string } {
     const style = ACTION_STYLES[entry.action];
 
-    return { icon: style.icon, color: style.color, label: style.label(entry) };
+    return {
+        icon: style.icon,
+        color: style.color,
+        label: entry.seconds && style.labelFor ? t(style.labelFor, { duration: formatDuration(entry.seconds) }) : t(style.label)
+    };
 }
 
-/** Qué se ha hecho: lo que va después de «Moderador ha» y, si no se sabe quién ha sido, después de «Usuario ha sido». */
-const SANCTIONS: Partial<Record<ModerationLogAction, [active: string, passive: string]>> = {
-    ban: ["baneado a", "baneado"],
-    timeout: ["silenciado a", "silenciado"],
-    unban: ["desbaneado a", "desbaneado"],
-    untimeout: ["quitado el timeout a", "readmitido en el chat"],
-    warn: ["advertido a", "advertido"],
-    mod: ["hecho moderador a", "nombrado moderador"],
-    unmod: ["quitado de moderador a", "quitado de moderador"],
-    vip: ["hecho VIP a", "nombrado VIP"],
-    unvip: ["quitado el VIP a", "quitado de VIP"]
+/** Lo que le ha pasado al usuario, si no se sabe quién lo ha hecho («Usuario ha sido baneado»). */
+const PASSIVE: Partial<Record<ModerationLogAction, MessageKey>> = {
+    ban: "moderationLog.was.ban",
+    timeout: "moderationLog.was.timeout",
+    unban: "moderationLog.was.unban",
+    untimeout: "moderationLog.was.untimeout",
+    warn: "moderationLog.was.warn",
+    mod: "moderationLog.was.mod",
+    unmod: "moderationLog.was.unmod",
+    vip: "moderationLog.was.vip",
+    unvip: "moderationLog.was.unvip"
 };
 
-const OTHERS: Partial<Record<ModerationLogAction, string>> = {
-    clear: "vaciado el chat",
-    emoteonly: "activado el modo solo emotes",
-    emoteonlyoff: "desactivado el modo solo emotes",
-    followersoff: "desactivado el modo solo seguidores",
-    slowoff: "desactivado el modo lento",
-    subscribers: "activado el modo solo suscriptores",
-    subscribersoff: "desactivado el modo solo suscriptores",
-    uniquechat: "activado los mensajes únicos",
-    uniquechatoff: "desactivado los mensajes únicos",
-    shield: "activado el modo escudo",
-    shieldoff: "desactivado el modo escudo",
-    add_blocked_term: "bloqueado un término",
-    remove_blocked_term: "quitado un término bloqueado",
-    add_permitted_term: "permitido un término",
-    remove_permitted_term: "quitado un término permitido",
-    unraid: "cancelado la raid"
-};
-
-const forSeconds = (seconds: number | undefined, text: string) => (seconds ? ` ${text} ${formatDuration(seconds)}` : "");
-
-function getPhrase({ action, target = "un usuario", seconds }: ModerationEntry): string {
-    switch (action) {
-        case "timeout":
-            return `silenciado a ${target}${forSeconds(seconds, "durante")}`;
-        case "delete":
-            return `borrado un mensaje de ${target}`;
-        case "automod_allow":
-            return `aprobado el mensaje de ${target} retenido por AutoMod`;
-        case "automod_deny":
-            return `rechazado el mensaje de ${target} retenido por AutoMod`;
-        case "approve_unban_request":
-            return `aceptado la solicitud de desbaneo de ${target}`;
-        case "deny_unban_request":
-            return `rechazado la solicitud de desbaneo de ${target}`;
-        case "slow":
-            return `activado el modo lento${forSeconds(seconds, "de")}`;
-        case "followers":
-            return `activado el modo solo seguidores${forSeconds(seconds, "desde hace")}`;
-        case "raid":
-            return `iniciado una raid a ${target}`;
-        default:
-            return OTHERS[action] ?? `${SANCTIONS[action]?.[0]} ${target}`;
+/** Lo que ha hecho el moderador: lo que va después de «Moderador ha». */
+function getPhrase({ action, target = t("moderationLog.aUser"), seconds }: ModerationEntry): string {
+    if (seconds && (action === "timeout" || action === "slow" || action === "followers")) {
+        return t(`moderationLog.did.${action}For`, { target, duration: formatDuration(seconds) });
     }
+
+    return t(`moderationLog.did.${action}`, { target });
+}
+
+function getText(entry: ModerationEntry): string {
+    const { action, moderator, target, seconds } = entry;
+    const passive = PASSIVE[action];
+
+    if (moderator) return t("moderationLog.by", { moderator, action: getPhrase(entry) });
+
+    if (passive && target) {
+        const what =
+            action === "timeout" && seconds
+                ? t("moderationLog.was.timeoutFor", { duration: formatDuration(seconds) })
+                : t(passive);
+
+        return t("moderationLog.passive", { target, action: what });
+    }
+
+    return t("moderationLog.unknown", { action: getPhrase(entry) });
 }
 
 /** La acción en una frase. Sin moderador, lo que le ha pasado al usuario. */
 export function describeEntry(entry: ModerationEntry): string {
-    const { action, moderator, target, seconds, source } = entry;
-    const passive = SANCTIONS[action]?.[1];
+    if (entry.action === "redemption") {
+        const user = entry.target ?? t("moderationLog.someone");
+        const reward = entry.reward ?? t("moderationLog.aReward");
 
-    if (action === "redemption") {
-        const points = entry.cost ? ` (${entry.cost.toLocaleString("es-ES")} puntos)` : "";
-
-        return `${target ?? "Alguien"} ha reclamado ${entry.reward ?? "una recompensa"}${points}`;
+        return entry.cost
+            ? t("moderationLog.redeemedFor", { user, reward, cost: entry.cost })
+            : t("moderationLog.redeemed", { user, reward });
     }
 
-    const where = source ? ` en el canal de ${source}` : "";
+    const text = getText(entry);
 
-    if (moderator) return `${moderator} ha ${getPhrase(entry)}${where}`;
-    if (passive && target)
-        return `${target} ha sido ${passive}${forSeconds(action === "timeout" ? seconds : undefined, "durante")}${where}`;
-
-    return `Se ha ${getPhrase(entry)}${where}`;
+    return entry.source ? t("moderationLog.inChannel", { text, channel: entry.source }) : text;
 }
 
 interface ModerateUser {

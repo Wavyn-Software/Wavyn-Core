@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import useTranslation from "../../i18n/useTranslation";
 import AlignmentButtons from "./AlignmentButtons";
 import ColorPicker from "../ui/ColorPicker";
 import NumberInput from "../ui/NumberInput";
@@ -98,11 +99,13 @@ export function Switch({
  * Interruptor "Visible / Oculto" usado en las cabeceras de las secciones.
  */
 export function VisibilitySwitch({ visible, onChange }: Readonly<{ visible: boolean; onChange: (visible: boolean) => void }>) {
+    const { t } = useTranslation();
+
     return (
         <Switch
             checked={visible}
             onChange={onChange}
-            label={visible ? "Visible" : "Oculto"}
+            label={visible ? t("fields.visible") : t("fields.hidden")}
         />
     );
 }
@@ -266,18 +269,20 @@ export function PercentRange({
  * Opacidad (0-1) editable con un slider y un porcentaje.
  */
 export function OpacityField(props: Readonly<FieldProps<number>>) {
+    const { t } = useTranslation();
+
     const { value, onChange } = props;
 
     return (
         <PanelField
             className="panel-field--range"
-            label={props.label ?? "Opacidad"}
+            label={props.label ?? t("fields.opacity")}
             reset={resetFor(props)}
         >
             <PercentRange
                 value={value}
                 onChange={onChange}
-                label={props.label ?? "Opacidad"}
+                label={props.label ?? t("fields.opacity")}
             />
         </PanelField>
     );
@@ -310,10 +315,12 @@ type Alignment = HorizontalAlignment;
 type VerticalAlignment = "top" | "center" | "bottom";
 
 export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextAlign?: boolean }>) {
+    const { t } = useTranslation();
+
     return (
         <PanelField
             className="panel-field--align"
-            label={props.label ?? "Alineación"}
+            label={props.label ?? t("fields.alignment")}
             reset={resetFor(props)}
         >
             <AlignmentButtons
@@ -326,10 +333,12 @@ export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextA
 }
 
 export function VerticalAlignmentField(props: Readonly<FieldProps<VerticalAlignment>>) {
+    const { t } = useTranslation();
+
     return (
         <PanelField
             className="panel-field--align"
-            label={props.label ?? "Posición"}
+            label={props.label ?? t("fields.position")}
             reset={resetFor(props)}
         >
             <AlignmentButtons

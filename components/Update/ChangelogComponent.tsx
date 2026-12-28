@@ -2,6 +2,8 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import useTranslation from "../../i18n/useTranslation";
+import { type ChangelogEntry, changelogText } from "../../lib/changelog";
 import Skeleton, { SkeletonList } from "../ui/Skeleton";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
@@ -9,12 +11,7 @@ import ChangelogDataComponent from "./ChangelogDataComponent";
 const TAB_WIDTH = 88;
 const TAB_GAP = 4;
 
-interface ChangelogData {
-    version: string;
-    type: "major" | "minor" | "patch";
-    description: string;
-    date: string;
-}
+const DATE: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
 
 /**
  * Agrupa:
@@ -34,7 +31,7 @@ function getVersionGroup(version: string) {
     return version.replace(/^v/, "");
 }
 
-function getVersionType(type: ChangelogData["type"]) {
+function getVersionType(type: ChangelogEntry["type"]) {
     switch (type) {
         case "major":
             return "Major";
@@ -70,8 +67,10 @@ function PageButton({ icon: Icon, label, disabled, onClick }: Readonly<PageButto
 }
 
 export default function ChangelogComponent() {
+    const { t, formatDate } = useTranslation();
+
     const [isLoading, setIsLoading] = useState(true);
-    const [changelogData, setChangelogData] = useState<ChangelogData[]>([]);
+    const [changelogData, setChangelogData] = useState<ChangelogEntry[]>([]);
 
     const [currentPage, setCurrentPage] = useState(0);
     const [versionsPerPage, setVersionsPerPage] = useState(8);
@@ -103,7 +102,7 @@ export default function ChangelogComponent() {
     }, [isLoading]);
 
     const groups = useMemo(() => {
-        const grouped = new Map<string, ChangelogData[]>();
+        const grouped = new Map<string, ChangelogEntry[]>();
 
         for (const entry of changelogData) {
             const group = getVersionGroup(entry.version);
@@ -180,7 +179,7 @@ export default function ChangelogComponent() {
                 <div
                     className="changelog-skeleton"
                     role="status"
-                    aria-label="Cargando changelog"
+                    aria-label={t("changelog.loading")}
                 >
                     <Skeleton height={34} />
 
@@ -202,14 +201,14 @@ export default function ChangelogComponent() {
                             <div className="changelog-tabs-pagination-buttons">
                                 <PageButton
                                     icon={ChevronsLeft}
-                                    label="Primera página"
+                                    label={t("pagination.first")}
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(0)}
                                 />
 
                                 <PageButton
                                     icon={ChevronLeft}
-                                    label="Página anterior"
+                                    label={t("pagination.previous")}
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(page => Math.max(0, page - 1))}
                                 />
@@ -219,7 +218,7 @@ export default function ChangelogComponent() {
                                 ref={tabsRef}
                                 className="changelog-tabs"
                                 role="tablist"
-                                aria-label="Versiones"
+                                aria-label={t("changelog.versions")}
                             >
                                 {visibleGroups.map(([version, entries]) => (
                                     <button
@@ -239,14 +238,14 @@ export default function ChangelogComponent() {
                             <div className="changelog-tabs-pagination-buttons">
                                 <PageButton
                                     icon={ChevronRight}
-                                    label="Página siguiente"
+                                    label={t("pagination.next")}
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
                                 />
 
                                 <PageButton
                                     icon={ChevronsRight}
-                                    label="Última página"
+                                    label={t("pagination.last")}
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(totalPages - 1)}
                                 />
@@ -257,13 +256,13 @@ export default function ChangelogComponent() {
                     <div className="changelog-content">
                         <div className="changelog-version-header">
                             <div className="changelog-version-title">
-                                <span>VERSIÓN</span>
+                                <span>{t("changelog.version")}</span>
 
                                 <h3>v{activeVersion}</h3>
                             </div>
 
                             <span className="changelog-version-count">
-                                {activeEntries.length} {activeEntries.length === 1 ? "cambio" : "cambios"}
+                                {t("changelog.changes", { count: activeEntries.length })}
                             </span>
                         </div>
 
@@ -289,12 +288,12 @@ export default function ChangelogComponent() {
 
                                             <time className="changelog-entry-date">
                                                 <CalendarDays size={13} />
-                                                {entry.date.split("-").reverse().join("/")}
+                                                {formatDate(new Date(`${entry.date}T00:00:00`), DATE)}
                                             </time>
                                         </div>
 
                                         <div className="changelog-entry-description">
-                                            <ChangelogDataComponent message={entry.description} />
+                                            <ChangelogDataComponent message={changelogText(entry)} />
                                         </div>
                                     </div>
                                 </article>
@@ -305,9 +304,9 @@ export default function ChangelogComponent() {
                             <div className="changelog-empty">
                                 <PackageOpen size={28} />
 
-                                <strong>No hay cambios</strong>
+                                <strong>{t("changelog.empty")}</strong>
 
-                                <span>No hay entradas disponibles para esta versión.</span>
+                                <span>{t("changelog.emptyDescription")}</span>
                             </div>
                         )}
                     </div>

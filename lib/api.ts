@@ -1,5 +1,7 @@
 // lib/api.ts
 
+import { t } from "../i18n";
+
 interface ApiRequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -43,7 +45,7 @@ export async function apiRequest<T = unknown>(
     if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null;
 
-        throw new ApiError(data?.error ?? fallbackError ?? `La petición ha fallado (HTTP ${response.status}).`, response.status);
+        throw new ApiError(data?.error ?? fallbackError ?? t("api.failed", { status: String(response.status) }), response.status);
     }
 
     const text = await response.text();

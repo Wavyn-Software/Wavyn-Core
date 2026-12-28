@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 import { memo, type ReactNode } from "react";
 
+import { t } from "../../i18n";
 import { CHAT_EVENT_ICONS } from "../../lib/chat/chatEvents";
 import PlatformBadge from "./PlatformBadge";
 import SourceLogo from "./SourceLogo";
@@ -24,10 +25,38 @@ export const isProtected = ({ isBroadcaster, isModerator }: ChatMessage, isOwner
 const openInNewWindow = (url: string) => void window.open(url, "_blank", "noopener,noreferrer");
 
 const ACTIONS: { action: ModerationAction; icon: LucideIcon; label: string; userAction: boolean }[] = [
-    { action: "ban", icon: Ban, label: "Banear a", userAction: true },
-    { action: "timeout", icon: Clock, label: "Dar timeout a", userAction: true },
-    { action: "warn", icon: AlertTriangle, label: "Advertir a", userAction: true },
-    { action: "deleteMessage", icon: Trash2, label: "Eliminar mensaje de", userAction: false }
+    {
+        action: "ban",
+        icon: Ban,
+        get label() {
+            return t("multiChatMessage.ban");
+        },
+        userAction: true
+    },
+    {
+        action: "timeout",
+        icon: Clock,
+        get label() {
+            return t("multiChatMessage.timeOut");
+        },
+        userAction: true
+    },
+    {
+        action: "warn",
+        icon: AlertTriangle,
+        get label() {
+            return t("multiChatMessage.warn");
+        },
+        userAction: true
+    },
+    {
+        action: "deleteMessage",
+        icon: Trash2,
+        get label() {
+            return t("multiChatMessage.deleteMessageFrom");
+        },
+        userAction: false
+    }
 ];
 
 export const MESSAGE_ANIMATION = {
@@ -140,7 +169,7 @@ function MultiChatMessage({
                                     <button
                                         className="multi-chat-panel__message-moderation-button"
                                         type="button"
-                                        {...tooltip(`Responder a ${name}`)}
+                                        {...tooltip(t("multiChatMessage.replyTo", { name }))}
                                         onClick={() => onReply(message)}
                                     >
                                         <CornerUpLeft size={15} />
@@ -151,7 +180,7 @@ function MultiChatMessage({
                                     <button
                                         className="multi-chat-panel__message-moderation-button"
                                         type="button"
-                                        {...tooltip(`Fijar mensaje de ${name}`)}
+                                        {...tooltip(t("multiChatMessage.pinMessageFrom", { name }))}
                                         onClick={() => onPin(message)}
                                     >
                                         <Pin size={15} />
@@ -163,7 +192,13 @@ function MultiChatMessage({
                             {!message.system && <PlatformBadge platform={message.platform} />}
 
                             {message.source && (
-                                <span {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}>
+                                <span
+                                    {...tooltip(
+                                        t("multiChatMessage.sharedChatMessageFromSChannel", {
+                                            displayName: message.source.displayName
+                                        })
+                                    )}
+                                >
                                     <SourceLogo
                                         platform={message.platform}
                                         source={message.source}
@@ -189,7 +224,7 @@ function MultiChatMessage({
                                     type="button"
                                     className="multi-chat-panel__author-name"
                                     style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                                    {...tooltip(`Ver la ficha de ${name}`)}
+                                    {...tooltip(t("multiChatMessage.viewSCard", { name }))}
                                     onClick={() => onOpenUser(message)}
                                 >
                                     {name}:

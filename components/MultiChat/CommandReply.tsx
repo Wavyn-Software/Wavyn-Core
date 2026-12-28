@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { CircleCheck, CircleX, CornerDownRight, ExternalLink, Terminal } from "lucide-react";
 
+import { t } from "../../i18n";
 import PlatformBadge from "../MultiChat/PlatformBadge";
 
 import type { CommandResult } from "../../lib/chat/chatCommands";
@@ -22,9 +23,9 @@ interface Props {
 
 /** El texto de un resultado: lo hecho, o por qué no se pudo. */
 function resultText(result: CommandResult) {
-    if (result.success) return result.message ?? "Hecho.";
+    if (result.success) return result.message ?? t("commandReply.done");
 
-    return result.error ?? (result.link ? "Hazlo desde su chat." : "No se pudo.");
+    return result.error ?? (result.link ? t("commandReply.doItFromItsChat") : t("commandReply.itFailed"));
 }
 
 /**
@@ -43,7 +44,7 @@ export default function CommandReply({ entry, onOpenLink }: Readonly<Props>) {
             <div className="multi-chat-panel__command-reply-command">
                 <Terminal size={14} />
                 <code>{entry.command}</code>
-                <span className="multi-chat-panel__command-reply-label">Solo lo ves tú</span>
+                <span className="multi-chat-panel__command-reply-label">{t("commandReply.onlyYouCanSeeThis")}</span>
             </div>
 
             <ul className="multi-chat-panel__command-reply-results">
@@ -77,7 +78,7 @@ export default function CommandReply({ entry, onOpenLink }: Readonly<Props>) {
                                     type="button"
                                     onClick={() => onOpenLink(link)}
                                 >
-                                    {result.success ? "Abrir" : "Abrir su chat"}
+                                    {result.success ? t("chatComposer.open") : t("commandReply.openItsChat")}
                                     <ExternalLink size={12} />
                                 </button>
                             )}

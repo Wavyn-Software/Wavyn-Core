@@ -4,6 +4,8 @@ import { House } from "lucide-react";
 import { Link } from "react-router";
 import type { ReactNode } from "react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface Props {
     title: string;
     subtitle?: string;
@@ -15,6 +17,8 @@ interface Props {
  * Cabecera de las páginas principales con enlace de vuelta al inicio.
  */
 export default function PageHeader({ title, subtitle, actions, actionsClassName }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     return (
         <header className="page-header">
             <div className="page-header__main">
@@ -23,7 +27,7 @@ export default function PageHeader({ title, subtitle, actions, actionsClassName 
                     className="page-header__home"
                 >
                     <House size={16} />
-                    Inicio
+                    {t("common.home")}
                 </Link>
 
                 <div>

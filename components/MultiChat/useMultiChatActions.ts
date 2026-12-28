@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { t } from "../../i18n";
 import type { ModerationAction } from "../../lib/chat/moderation";
 import type { PinnedMessage } from "../../lib/chat/pin";
 import type { AutoModMessage } from "../../shared/AutoModMessage";
@@ -92,7 +93,11 @@ export function usePinnedMessage(key: string | null, actions: PinActions) {
                 durationSeconds
             );
 
-            toast.success({ title: "Mensaje fijado", message: "El mensaje se ha fijado en el chat de Twitch.", duration: 3000 });
+            toast.success({
+                title: t("multiChatActions.messagePinned"),
+                message: t("multiChatActions.theMessageHasBeenPinnedIn"),
+                duration: 3000
+            });
 
             setPinModal(null);
 
@@ -100,7 +105,10 @@ export function usePinnedMessage(key: string | null, actions: PinActions) {
         } catch (error) {
             console.error("[MultiChat] Error fijando el mensaje:", error);
 
-            toast.error({ title: "No se pudo fijar el mensaje", message: errorMessage(error, "Error al fijar el mensaje.") });
+            toast.error({
+                title: t("multiChatActions.couldntPinTheMessage"),
+                message: errorMessage(error, t("multiChatActions.errorPinningTheMessage"))
+            });
         } finally {
             setPinLoading(false);
         }
@@ -117,8 +125,8 @@ export function usePinnedMessage(key: string | null, actions: PinActions) {
             console.error("[MultiChat] Error desfijando el mensaje:", error);
 
             toast.error({
-                title: "No se pudo desfijar el mensaje",
-                message: errorMessage(error, "Error al desfijar el mensaje.")
+                title: t("multiChatActions.couldntUnpinTheMessage"),
+                message: errorMessage(error, t("multiChatActions.errorUnpinningTheMessage"))
             });
         }
     }
@@ -145,7 +153,10 @@ export function useChatReply(reply: (message: ChatMessage, text: string) => Prom
         } catch (error) {
             console.error("[MultiChat] Error respondiendo al mensaje:", error);
 
-            toast.error({ title: "No se pudo enviar la respuesta", message: errorMessage(error, "Error al responder.") });
+            toast.error({
+                title: t("multiChatActions.couldntSendTheReply"),
+                message: errorMessage(error, t("multiChatActions.errorReplying"))
+            });
         } finally {
             setReplySending(false);
         }
@@ -176,8 +187,11 @@ export function useAutoModDecision(
             console.error("[MultiChat] Error resolviendo mensaje de AutoMod:", error);
 
             toast.error({
-                title: decision === "ALLOW" ? "No se pudo aprobar el mensaje" : "No se pudo rechazar el mensaje",
-                message: errorMessage(error, "Error de AutoMod.")
+                title:
+                    decision === "ALLOW"
+                        ? t("multiChatActions.couldntApproveTheMessage")
+                        : t("multiChatActions.couldntDenyTheMessage"),
+                message: errorMessage(error, t("multiChatActions.automodError"))
             });
         } finally {
             setResolvingAutoModId(null);
@@ -236,8 +250,11 @@ export function useChatModeration({ moderate, remove, removeByUserId, onAction, 
             console.error("[MultiChat] Error eliminando mensaje:", error);
 
             toast.error({
-                title: "No se pudo eliminar el mensaje",
-                message: errorMessage(error, `No se pudo eliminar el mensaje de ${PLATFORM_LABELS[message.platform]}.`)
+                title: t("multiChatActions.couldntDeleteTheMessage"),
+                message: errorMessage(
+                    error,
+                    t("multiChatActions.couldntDeleteTheMessage2", { value: PLATFORM_LABELS[message.platform] })
+                )
             });
         }
     }
@@ -274,8 +291,8 @@ export function useChatModeration({ moderate, remove, removeByUserId, onAction, 
             // Advertir no borra nada en la plataforma: el mensaje se queda y se confirma con un aviso.
             if (action === "warn") {
                 toast.success({
-                    title: "Advertencia enviada",
-                    message: `${message.user.displayName} ha recibido la advertencia.`
+                    title: t("multiChatActions.warningSent"),
+                    message: t("multiChatActions.hasReceivedTheWarning", { displayName: message.user.displayName })
                 });
             } else {
                 removeByUserId(platform, userId);
@@ -285,7 +302,10 @@ export function useChatModeration({ moderate, remove, removeByUserId, onAction, 
         } catch (error) {
             console.error(`[MultiChat] Error aplicando ${action}:`, error);
 
-            toast.error({ title: "No se pudo completar la acción", message: errorMessage(error, "Error de moderación.") });
+            toast.error({
+                title: t("pollsSection.theActionCouldNotBeCompleted"),
+                message: errorMessage(error, t("multiChatActions.moderationError"))
+            });
         } finally {
             setModalLoading(false);
         }

@@ -2,6 +2,8 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface Props {
     value: string;
 
@@ -13,7 +15,9 @@ interface Props {
     className?: string;
 }
 
-export default function CopyButton({ value, children = "Copiar", label, className }: Readonly<Props>) {
+export default function CopyButton({ value, children, label, className }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     const [copied, setCopied] = useState(false);
 
     async function copy() {
@@ -36,7 +40,7 @@ export default function CopyButton({ value, children = "Copiar", label, classNam
         >
             {copied ? <Check size={16} /> : <Copy size={16} />}
 
-            <span className="copy-button__label">{copied ? "Copiado" : children}</span>
+            <span className="copy-button__label">{copied ? t("common.copied") : (children ?? t("common.copy"))}</span>
         </button>
     );
 }

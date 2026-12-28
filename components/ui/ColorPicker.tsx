@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface ColorPickerProps {
     /** Color en hexadecimal (#RRGGBB). */
     value: string;
@@ -26,7 +28,16 @@ const MARGIN = 8;
  * abre una paleta (saturación + tono) con su campo hex. Sustituye a <input type="color">, cuyo panel depende del navegador
  * (en Chrome, RGB) y en el navegador de OBS abre una ventana del sistema.
  */
-export default function ColorPicker({ value, onChange, onClose, disabled = false, label, className }: Readonly<ColorPickerProps>) {
+export default function ColorPicker({
+    value,
+    onChange,
+    onClose,
+    disabled = false,
+    label,
+    className
+}: Readonly<ColorPickerProps>) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
 
@@ -115,8 +126,8 @@ export default function ColorPicker({ value, onChange, onClose, disabled = false
                 ref={buttonRef}
                 type="button"
                 className={["color-picker-swatch", className].filter(Boolean).join(" ")}
-                title={label ?? "Elegir color"}
-                aria-label={label ?? "Elegir color"}
+                title={label ?? t("colorPicker.choose")}
+                aria-label={label ?? t("colorPicker.choose")}
                 aria-expanded={open}
                 disabled={disabled}
                 onClick={() => (open ? close() : setOpen(true))}
@@ -134,7 +145,7 @@ export default function ColorPicker({ value, onChange, onClose, disabled = false
                         ref={popoverRef}
                         className="color-picker-popover"
                         style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
-                        aria-label={label ?? "Elegir color"}
+                        aria-label={label ?? t("colorPicker.choose")}
                     >
                         <HexColorPicker
                             color={value}
@@ -153,7 +164,7 @@ export default function ColorPicker({ value, onChange, onClose, disabled = false
                                 className="color-picker-hex-input"
                                 color={value}
                                 onChange={change}
-                                aria-label="Color en hexadecimal"
+                                aria-label={t("colorPicker.hex")}
                                 spellCheck={false}
                                 onKeyDown={event => {
                                     if (event.key === "Enter") close();

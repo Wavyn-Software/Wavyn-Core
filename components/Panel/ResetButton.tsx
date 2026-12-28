@@ -2,6 +2,8 @@
 
 import { RotateCcw } from "lucide-react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface ResetButtonProps<T> {
     value: T;
     defaultValue: T;
@@ -25,7 +27,9 @@ function isEqual<T>(value: T, defaultValue: T): boolean {
     }
 }
 
-export default function ResetButton<T>({ value, defaultValue, onReset, label = "Restablecer" }: ResetButtonProps<T>) {
+export default function ResetButton<T>({ value, defaultValue, onReset, label }: ResetButtonProps<T>) {
+    const { t } = useTranslation();
+
     const disabled = isEqual(value, defaultValue);
 
     return (
@@ -34,8 +38,8 @@ export default function ResetButton<T>({ value, defaultValue, onReset, label = "
             className="panel-reset-button"
             onClick={onReset}
             disabled={disabled}
-            title={disabled ? "Ya tiene el valor predeterminado" : label}
-            aria-label={label}
+            title={disabled ? t("fields.alreadyDefault") : (label ?? t("common.reset"))}
+            aria-label={label ?? t("common.reset")}
         >
             <RotateCcw
                 size={14}

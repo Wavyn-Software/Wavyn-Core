@@ -3,6 +3,8 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface Props {
     /** La pregunta del tooltip. */
     message: ReactNode;
@@ -24,13 +26,15 @@ const MARGIN = 8;
  */
 export default function ConfirmButton({
     message,
-    confirmText = "Borrar",
+    confirmText,
     onConfirm,
     className,
     title,
     disabled = false,
     children
 }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [position, setPosition] = useState<{ top: number; left: number; below: boolean } | null>(null);
 
@@ -129,7 +133,7 @@ export default function ConfirmButton({
                                 className="confirm-tooltip__button"
                                 onClick={() => setOpen(false)}
                             >
-                                Cancelar
+                                {t("common.cancel")}
                             </button>
 
                             <button
@@ -142,7 +146,7 @@ export default function ConfirmButton({
                                     onConfirm();
                                 }}
                             >
-                                {confirmText}
+                                {confirmText ?? t("common.clear")}
                             </button>
                         </div>
                     </div>,

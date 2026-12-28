@@ -3,6 +3,7 @@
 import { Check, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
+import { formatDate, t } from "../../i18n";
 import TwitchOnlySection, { type ModerationLayout } from "./TwitchOnlySection";
 import { useToast } from "../../toast/ToastContext";
 import { apiRequest } from "../../lib/api";
@@ -12,7 +13,8 @@ import type { UnbanRequest } from "../../shared/UnbanRequest";
 const ENDPOINT = "/api/twitch/unban-requests";
 const REFRESH_MS = 30_000;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
+const errorText = (error: unknown) =>
+    error instanceof Error ? error.message : t("blockedTermsSection.theActionCouldNotBeCompleted");
 
 interface Props {
     /** Se envía con cada petición (en la web, el canal). */
@@ -29,7 +31,14 @@ interface Props {
 }
 
 /** Las solicitudes de desbaneo pendientes de Twitch: aceptarlas (desbanea) o rechazarlas, con una respuesta opcional. */
-export default function UnbanRequestsSection({ extra, kickLink, openLink, onCount, layout = "panel", reconnect }: Readonly<Props>) {
+export default function UnbanRequestsSection({
+    extra,
+    kickLink,
+    openLink,
+    onCount,
+    layout = "panel",
+    reconnect
+}: Readonly<Props>) {
     const toast = useToast();
 
     const [requests, setRequests] = useState<UnbanRequest[] | null>(null);
@@ -71,12 +80,12 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
                 body: { ...extra, id: request.id, approve, resolution: answers[request.id] }
             });
             toast.success({
-                title: approve ? "Solicitud aceptada" : "Solicitud rechazada",
-                message: approve ? `${request.userName} ya no está baneado.` : request.userName
+                title: approve ? t("unbanRequestsSection.requestAccepted") : t("unbanRequestsSection.requestDenied"),
+                message: approve ? t("unbanRequestsSection.isNoLongerBanned", { userName: request.userName }) : request.userName
             });
             await load();
         } catch (resolveError) {
-            toast.error({ title: "No se pudo responder la solicitud", message: errorText(resolveError) });
+            toast.error({ title: t("unbanRequestsSection.couldntRespondToTheRequest"), message: errorText(resolveError) });
         } finally {
             setBusy(null);
         }
@@ -85,23 +94,25 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
     return (
         <TwitchOnlySection
             layout={layout}
-            title="Solicitudes de desbaneo"
-            description={layout === "panel" ? "Twitch. Al aceptar una, se quita el baneo." : "Al aceptar una, se quita el baneo."}
-            kickMissing="solicitudes de desbaneo"
+            title={t("unbanRequestsSection.unbanRequests")}
+            description={
+                layout === "panel"
+                    ? t("unbanRequestsSection.twitchAcceptingOneRemovesTheBan")
+                    : t("unbanRequestsSection.acceptingOneRemovesTheBan")
+            }
+            kickMissing={t("unbanRequestsSection.unbanRequests2")}
             kickLink={kickLink}
             openLink={openLink}
         >
             {error && <p className="moderation-tools__notice">{error}</p>}
             {needsReconnect && (
-                <p className="moderation-tools__notice">
-                    A la cuenta de Twitch le falta el permiso de ver las solicitudes de desbaneo.
-                </p>
+                <p className="moderation-tools__notice">{t("unbanRequestsSection.theTwitchAccountIsMissingThe")}</p>
             )}
             {needsReconnect && reconnect?.(() => void load())}
             {requests && !needsReconnect && requests.length === 0 && (
-                <p className="moderation-tools__notice">No hay solicitudes pendientes.</p>
+                <p className="moderation-tools__notice">{t("unbanRequestsSection.thereAreNoPendingRequests")}</p>
             )}
-            {!requests && !error && <p className="moderation-tools__notice">Cargando...</p>}
+            {!requests && !error && <p className="moderation-tools__notice">{t("blockedTermsSection.loading")}</p>}
 
             {requests && requests.length > 0 && (
                 <ul className="moderation-tools__list">
@@ -112,10 +123,14 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
                         >
                             <div className="moderation-tools__head">
                                 <strong>{request.userName}</strong>
-                                {request.createdAt && <small>{new Date(request.createdAt).toLocaleString("es-ES")}</small>}
+                                {request.createdAt && (
+                                    <small>
+                                        {formatDate(new Date(request.createdAt), { dateStyle: "short", timeStyle: "medium" })}
+                                    </small>
+                                )}
                             </div>
 
-                            <p className="moderation-tools__text">{request.text || "Sin mensaje."}</p>
+                            <p className="moderation-tools__text">{request.text || t("unbanRequestsSection.noMessage")}</p>
 
                             <input
                                 className="panel-input panel-text"
@@ -123,8 +138,8 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
                                 maxLength={500}
                                 value={answers[request.id] ?? ""}
                                 disabled={busy === request.id}
-                                placeholder="Respuesta para el usuario (opcional)"
-                                aria-label={`Respuesta para ${request.userName}`}
+                                placeholder={t("unbanRequestsSection.replyToTheUserOptional")}
+                                aria-label={t("unbanRequestsSection.replyTo", { userName: request.userName })}
                                 onChange={event => setAnswers(current => ({ ...current, [request.id]: event.target.value }))}
                             />
 
@@ -136,7 +151,7 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
                                     onClick={() => void resolve(request, true)}
                                 >
                                     <Check size={13} />
-                                    Aceptar y desbanear
+                                    {t("unbanRequestsSection.acceptAndUnban")}
                                 </button>
                                 <button
                                     type="button"
@@ -145,14 +160,13 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
                                     onClick={() => void resolve(request, false)}
                                 >
                                     <X size={13} />
-                                    Rechazar
+                                    {t("unbanRequestsSection.deny")}
                                 </button>
                             </div>
                         </li>
                     ))}
                 </ul>
             )}
-
         </TwitchOnlySection>
     );
 }

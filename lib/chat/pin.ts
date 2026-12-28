@@ -1,5 +1,6 @@
 // lib/chat/pin.ts
 
+import { t } from "../../i18n";
 import { Platform } from "../../shared/Platform";
 
 /** Fijar mensajes del chat. Solo Twitch lo permite por API: ni Kick ni YouTube tienen cómo hacerlo. */
@@ -20,7 +21,12 @@ export const PIN_DURATIONS: { label: string; seconds: number | null }[] = [
     { label: "10m", seconds: 600 },
     { label: "20m", seconds: 1200 },
     { label: "30m", seconds: 1800 },
-    { label: "Hasta el final del directo", seconds: null }
+    {
+        get label() {
+            return t("pin.untilTheStreamEnds");
+        },
+        seconds: null
+    }
 ];
 
 export function canPin(platform: Platform) {
@@ -29,6 +35,10 @@ export function canPin(platform: Platform) {
 
 /** Motivo por el que no se puede fijar en cada plataforma sin soporte. */
 export const PIN_UNAVAILABLE_REASONS: Partial<Record<Platform, string>> = {
-    [Platform.Kick]: "Kick no permite fijar mensajes desde su API.",
-    [Platform.YouTube]: "YouTube no permite fijar mensajes desde su API."
+    get [Platform.Kick]() {
+        return t("pin.kickDoesntAllowPinningMessagesThrough");
+    },
+    get [Platform.YouTube]() {
+        return t("pin.youtubeDoesntAllowPinningMessagesThrough");
+    }
 };

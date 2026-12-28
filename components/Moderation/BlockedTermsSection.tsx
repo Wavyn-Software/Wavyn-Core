@@ -3,6 +3,7 @@
 import { Plus, Search, Trash2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
+import { formatDate, t } from "../../i18n";
 import TwitchOnlySection, { type ModerationLayout } from "./TwitchOnlySection";
 import { useToast } from "../../toast/ToastContext";
 import { apiRequest } from "../../lib/api";
@@ -11,7 +12,8 @@ import type { BlockedTerm } from "../../shared/UnbanRequest";
 
 const ENDPOINT = "/api/twitch/blocked-terms";
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
+const errorText = (error: unknown) =>
+    error instanceof Error ? error.message : t("blockedTermsSection.theActionCouldNotBeCompleted");
 
 interface Props {
     /** Se envía con cada petición (en la web, el canal). */
@@ -65,7 +67,7 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
             await load();
             return true;
         } catch (changeError) {
-            toast.error({ title: "No se pudo cambiar el término", message: errorText(changeError) });
+            toast.error({ title: t("blockedTermsSection.couldntChangeTheTerm"), message: errorText(changeError) });
             return false;
         } finally {
             setBusy(false);
@@ -78,17 +80,19 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
     return (
         <TwitchOnlySection
             layout={layout}
-            title="Términos bloqueados"
-            description={layout === "panel" ? "Twitch borra los mensajes que los contienen. Usa * como comodín." : "Twitch borra los mensajes que los contienen. Usa * como comodín."}
-            kickMissing="términos bloqueados"
+            title={t("blockedTermsSection.blockedTerms")}
+            description={
+                layout === "panel"
+                    ? t("blockedTermsSection.twitchDeletesMessagesThatContainThem")
+                    : t("blockedTermsSection.twitchDeletesMessagesThatContainThem")
+            }
+            kickMissing={t("blockedTermsSection.blockedTerms2")}
             kickLink={kickLink}
             openLink={openLink}
         >
             {error && <p className="moderation-tools__notice">{error}</p>}
             {needsReconnect && (
-                <p className="moderation-tools__notice">
-                    A la cuenta de Twitch le falta el permiso de ver los términos bloqueados.
-                </p>
+                <p className="moderation-tools__notice">{t("blockedTermsSection.theTwitchAccountIsMissingThe")}</p>
             )}
             {needsReconnect && reconnect?.(() => void load())}
 
@@ -98,7 +102,7 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                         className="moderation-tools__row"
                         onSubmit={event => {
                             event.preventDefault();
-                            void change("POST", { text: newTerm.trim() }, "Término bloqueado").then(ok => {
+                            void change("POST", { text: newTerm.trim() }, t("moderationLog.label.add_blocked_term")).then(ok => {
                                 if (ok) setNewTerm("");
                             });
                         }}
@@ -109,8 +113,8 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                             maxLength={500}
                             value={newTerm}
                             disabled={busy}
-                            placeholder="Término que bloquear"
-                            aria-label="Término que bloquear"
+                            placeholder={t("blockedTermsSection.termToBlock")}
+                            aria-label={t("blockedTermsSection.termToBlock")}
                             onChange={event => setNewTerm(event.target.value)}
                         />
                         <button
@@ -119,7 +123,7 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                             disabled={busy || newTerm.trim().length < 2}
                         >
                             <Plus size={13} />
-                            Bloquear
+                            {t("blockedTermsSection.block")}
                         </button>
                     </form>
 
@@ -130,15 +134,15 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                                 className="panel-input panel-text"
                                 type="search"
                                 value={search}
-                                placeholder={`Buscar entre ${terms.length} términos...`}
-                                aria-label="Buscar un término"
+                                placeholder={t("blockedTermsSection.searchTerms", { total: terms.length })}
+                                aria-label={t("blockedTermsSection.searchForATerm")}
                                 onChange={event => setSearch(event.target.value)}
                             />
                         </div>
                     )}
 
                     {terms.length === 0 ? (
-                        <p className="moderation-tools__notice">No hay términos bloqueados.</p>
+                        <p className="moderation-tools__notice">{t("blockedTermsSection.thereAreNoBlockedTerms")}</p>
                     ) : (
                         <ul className="moderation-tools__terms">
                             {shown.map(term => (
@@ -146,7 +150,12 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                                     <span
                                         title={
                                             term.expiresAt
-                                                ? `Caduca: ${new Date(term.expiresAt).toLocaleString("es-ES")}`
+                                                ? t("blockedTerms.expires", {
+                                                      date: formatDate(new Date(term.expiresAt), {
+                                                          dateStyle: "short",
+                                                          timeStyle: "medium"
+                                                      })
+                                                  })
                                                 : undefined
                                         }
                                     >
@@ -154,10 +163,16 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                                     </span>
                                     <button
                                         type="button"
-                                        title="Quitar el término"
-                                        aria-label={`Quitar ${term.text}`}
+                                        title={t("blockedTermsSection.removeTheTerm")}
+                                        aria-label={t("blockedTermsSection.remove", { text: term.text })}
                                         disabled={busy}
-                                        onClick={() => void change("DELETE", { id: term.id, text: term.text }, "Término quitado")}
+                                        onClick={() =>
+                                            void change(
+                                                "DELETE",
+                                                { id: term.id, text: term.text },
+                                                t("blockedTermsSection.termRemoved")
+                                            )
+                                        }
                                     >
                                         <Trash2 size={12} />
                                     </button>
@@ -168,8 +183,7 @@ export default function BlockedTermsSection({ extra, kickLink, openLink, layout 
                 </>
             )}
 
-            {!terms && !error && <p className="moderation-tools__notice">Cargando...</p>}
-
+            {!terms && !error && <p className="moderation-tools__notice">{t("blockedTermsSection.loading")}</p>}
         </TwitchOnlySection>
     );
 }

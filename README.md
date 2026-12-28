@@ -43,6 +43,7 @@ El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP
 
 | Carpeta | Qué hay |
 | --- | --- |
+| `i18n` | Las traducciones de todas las aplicaciones. |
 | `components/ui` | Piezas básicas: Select, Modal, Toast, Skeleton, Pagination, ColorPicker... |
 | `components/Layout`, `components/Panel` | Cabeceras, tooltips, secciones y campos de los paneles. |
 | `components/MultiChat` | Mensajes, campo para escribir, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
@@ -57,6 +58,45 @@ El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP
 | `services`, `config` | Los emotes de 7TV y las direcciones externas. |
 | `styles` | Variables, mixins y los estilos de todo lo anterior. |
 
+## Traducciones
+
+El sistema es el mismo para todas las aplicaciones y está aquí, con sus textos, en `i18n/locales/<idioma>`:
+
+| Archivo | Textos |
+| --- | --- |
+| `core.json` | Los comunes. |
+| `wavyn-app.json` | Los de Wavyn - APP (`app.*`). |
+| `wavyn-moderation.json` | Los de Wavyn - Moderation (`moderation.*`). |
+
+```tsx
+import useTranslation from "@wavyn/core/i18n/useTranslation";
+
+const { t, formatDate, setLocale } = useTranslation();
+
+t("common.cancel"); // Cancelar
+t("changelog.changes", { count: 3 }); // 3 cambios (claves changelog.changes_one y changelog.changes_other)
+```
+
+Fuera de los componentes, `t` se importa de `@wavyn/core/i18n`. Al cambiar de idioma se vuelve a montar la página, así que los
+textos de las constantes de un módulo tienen que ser getters o funciones.
+
+El idioma se elige en el instalador o en los ajustes (`components/ui/LanguageSelect`). La app de escritorio lo guarda en el
+registro de Windows y sirve la página con él en `<html lang>`, de donde lo toma el sistema. La parte de Rust usa estos mismos
+archivos (`desktop/src/i18n.rs`, claves `desktop.*`, `app.desktop.*` y `moderation.desktop.*`).
+
+El español es el idioma de partida. Un texto nuevo se añade primero en `es`; si a otro idioma le falta, se muestra en español.
+Para añadir un idioma, crea su carpeta y ponlo en `LOCALES` y `MESSAGES` (`i18n/index.ts`). `pnpm locales` avisa de lo que
+falta y falla si hay claves que no existen o si cambian los `{datos}`.
+
+En el `CHANGELOG.json` de cada app, `description` va en español y los demás idiomas, en `translations`:
+
+```json
+{ "version": "1.8.0", "description": "...", "translations": { "en": "..." } }
+```
+
+Lo escribe `scripts/changelog.mjs` en cada versión: el español sale del asunto de los commits y el inglés, de su línea
+`Changelog-en: ...`, al final del mensaje.
+
 ## Desarrollo
 
 ```bash
@@ -64,6 +104,8 @@ git clone https://github.com/Wavyn-Software/Wavyn-Core.git
 cd Wavyn-Core
 pnpm install
 pnpm typecheck
+pnpm locales
+pnpm test
 ```
 
 Para probar un cambio en una app antes de subirlo, con las dos carpetas juntas, ejecuta en la app `pnpm add ../Wavyn-Core`.

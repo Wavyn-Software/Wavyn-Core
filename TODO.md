@@ -31,13 +31,12 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 
 ## Idiomas (todas las aplicaciones)
 
-Hoy todos los textos están en español, escritos en el código.
-
-- [ ] Sistema de traducciones en el core, con los textos de todos los idiomas (`locales`) también aquí: los comunes y los de cada app. El español es el idioma de partida y el que se usa si falta una traducción.
-- [ ] Pasar los textos de la interfaz al sistema: los componentes del core, Wavyn-APP y Wavyn-Moderation. También las fechas y los números, que ahora tienen el formato español.
-- [ ] Los textos de la parte de Rust (`desktop/`: bandeja, notificaciones y errores de la API), con los mismos `locales`.
-- [ ] Instalador (`installer/wavyn.nsi`): que pida el idioma al instalar y lo guarde para la app. Las actualizaciones son silenciosas: no deben preguntar ni cambiar el idioma elegido.
-- [ ] Ajustes: poder cambiar el idioma, con efecto al momento. En Wavyn-APP, en `/settings`; Wavyn-Moderation no tiene esa página, hay que decidir dónde.
+- [x] Sistema de traducciones en el core (`i18n`, ver el README), con un archivo de textos común y otro por app, en español e inglés.
+- [x] Los textos del core, de las dos apps y de su parte de Rust (bandeja, notificaciones y errores de la API). Los registros siguen en español.
+- [x] Instalador: pide el idioma y lo guarda en el registro de Windows. Las actualizaciones no preguntan ni lo cambian.
+- [x] Ajustes: el idioma se cambia al momento (`components/ui/LanguageSelect`), en `/settings` de Wavyn-APP y en los ajustes del perfil de Wavyn-Moderation.
+- [x] Changelog en todos los idiomas (`scripts/changelog.mjs`), con la línea `Changelog-en: ...` de los commits. El historial también está traducido.
+- [ ] Probar a mano el instalador y el cambio de idioma en las aplicaciones instaladas.
 
 ## Fuera del Multi Chat
 

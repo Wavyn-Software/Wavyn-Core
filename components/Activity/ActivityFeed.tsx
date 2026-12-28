@@ -5,6 +5,8 @@ import { Activity } from "lucide-react";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
+import { formatDate, t } from "../../i18n";
+import useTranslation from "../../i18n/useTranslation";
 import { PLATFORM_LABELS, Platform } from "../../shared/Platform";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 
@@ -19,9 +21,9 @@ const PLATFORM_ICONS: Record<Platform, SimpleIcon> = {
     [Platform.YouTube]: siYoutube
 };
 
-const fullFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeStyle: "medium" });
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
-const dayFormat = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const FULL: Intl.DateTimeFormatOptions = { dateStyle: "full", timeStyle: "medium" };
+const TIME: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
 
 export function dayKey(timestamp: number) {
     const date = new Date(timestamp);
@@ -31,10 +33,10 @@ export function dayKey(timestamp: number) {
 
 /** «Hoy», «Ayer» o el día entero. */
 export function dayLabel(timestamp: number, now = Date.now()) {
-    if (dayKey(timestamp) === dayKey(now)) return "Hoy";
-    if (dayKey(timestamp) === dayKey(now - 86_400_000)) return "Ayer";
+    if (dayKey(timestamp) === dayKey(now)) return t("activity.today");
+    if (dayKey(timestamp) === dayKey(now - 86_400_000)) return t("activity.yesterday");
 
-    const label = dayFormat.format(new Date(timestamp));
+    const label = formatDate(timestamp, DAY);
 
     return label.charAt(0).toUpperCase() + label.slice(1);
 }
@@ -80,6 +82,8 @@ export function ActivityFeedItem({
     message,
     children
 }: Readonly<ItemProps>) {
+    const { t, formatDate } = useTranslation();
+
     const platformIcon = PLATFORM_ICONS[platform];
     const date = new Date(at);
 
@@ -105,7 +109,7 @@ export function ActivityFeedItem({
                 </span>
 
                 <div className="activity-feed__badges">
-                    {isNew && <span className="activity-feed__new">Nuevo</span>}
+                    {isNew && <span className="activity-feed__new">{t("activity.new")}</span>}
 
                     <span className="activity-feed__type">
                         <Icon size={12} />
@@ -127,9 +131,9 @@ export function ActivityFeedItem({
 
                     <time
                         dateTime={date.toISOString()}
-                        title={fullFormat.format(date)}
+                        title={formatDate(date, FULL)}
                     >
-                        {timeFormat.format(date)}
+                        {formatDate(date, TIME)}
                         {timeSuffix}
                     </time>
                 </div>
@@ -154,6 +158,8 @@ interface DaysProps<T> {
 
 /** Los eventos por días, con el día encima de cada grupo. */
 export function ActivityFeedDays<T>({ items, timeOf, render, now }: Readonly<DaysProps<T>>) {
+    // Los días («Hoy»...) cambian con el idioma
+    useTranslation();
     const groups: { key: string; label: string; items: T[] }[] = [];
 
     for (const item of items) {

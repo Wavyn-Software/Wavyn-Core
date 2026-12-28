@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
+import { t } from "../../i18n";
 import PlatformTabs from "../Panel/PlatformTabs";
 
 import { canPin, PIN_DURATIONS, PIN_UNAVAILABLE_REASONS } from "../../lib/chat/pin";
@@ -52,13 +53,13 @@ function ModalShell({ variant, title, platform, loading, onClose, children, foot
             <div className={`${variant}__content`}>
                 <header className={`${variant}__header`}>
                     <div>
-                        <span>Moderación de {PLATFORM_LABELS[platform] ?? platform}</span>
+                        <span>{t("moderationModals.moderationOf", { platform: PLATFORM_LABELS[platform] ?? platform })}</span>
                         <h2 id={titleId}>{title}</h2>
                     </div>
 
                     <button
                         type="button"
-                        aria-label="Cerrar"
+                        aria-label={t("moderationModals.close")}
                         onClick={onClose}
                         disabled={loading}
                     >
@@ -74,7 +75,7 @@ function ModalShell({ variant, title, platform, loading, onClose, children, foot
                         onClick={onClose}
                         disabled={loading}
                     >
-                        Cancelar
+                        {t("common.cancel")}
                     </button>
 
                     {footer}
@@ -95,24 +96,52 @@ interface ReasonModalProps {
 const REASON_TEXTS = {
     ban: {
         variant: "ban-modal",
-        title: "Banear usuario",
-        intro: "Vas a banear permanentemente a",
-        label: "Razón del baneo",
-        placeholder: "Explica por qué se banea al usuario...",
-        hint: "El usuario permanecerá baneado hasta que sea desbaneado.",
-        confirm: "Confirmar baneo",
-        loading: "Baneando...",
+        get title() {
+            return t("moderationModals.banUser");
+        },
+        get intro() {
+            return t("moderationModals.youAreAboutToPermanentlyBan");
+        },
+        get label() {
+            return t("moderationModals.reasonForTheBan");
+        },
+        get placeholder() {
+            return t("moderationModals.explainWhyTheUserIsBeing");
+        },
+        get hint() {
+            return t("moderationModals.theUserWillStayBannedUntil");
+        },
+        get confirm() {
+            return t("moderationModals.confirmBan");
+        },
+        get loading() {
+            return t("moderationModals.banning");
+        },
         required: false
     },
     warn: {
         variant: "warn-modal",
-        title: "Advertir usuario",
-        intro: "Vas a advertir a",
-        label: "Razón de la advertencia",
-        placeholder: "Explica por qué se advierte al usuario...",
-        hint: "El usuario permanecerá advertido hasta que sea desadvertido.",
-        confirm: "Confirmar advertencia",
-        loading: "Advirtiendo...",
+        get title() {
+            return t("moderationModals.warnUser");
+        },
+        get intro() {
+            return t("moderationModals.youAreAboutToWarn");
+        },
+        get label() {
+            return t("moderationModals.reasonForTheWarning");
+        },
+        get placeholder() {
+            return t("moderationModals.explainWhyTheUserIsBeing2");
+        },
+        get hint() {
+            return t("moderationModals.theUserWillStayWarnedUntil");
+        },
+        get confirm() {
+            return t("moderationModals.confirmWarning");
+        },
+        get loading() {
+            return t("moderationModals.warning");
+        },
         required: true
     }
 } as const;
@@ -177,7 +206,7 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
     return (
         <ModalShell
             variant="timeout-modal"
-            title="Timeout"
+            title={t("sanction.timeout")}
             platform={message.platform}
             loading={loading}
             onClose={onClose}
@@ -204,7 +233,7 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
                     className="timeout-modal__loading-overlay"
                     role="status"
                     aria-live="polite"
-                    aria-label="Aplicando timeout"
+                    aria-label={t("moderationModals.applyingTimeout")}
                 >
                     <span className="timeout-modal__spinner" />
                 </div>
@@ -239,7 +268,7 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
     return (
         <ModalShell
             variant="pin-modal"
-            title={compose ? "Fijar mensaje nuevo" : "Fijar mensaje"}
+            title={compose ? t("moderationModals.pinNew") : t("chatComposer.pinMessage")}
             platform={platform}
             loading={loading}
             onClose={onClose}
@@ -250,13 +279,13 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
                     disabled={!canConfirm}
                     onClick={() => duration !== undefined && onConfirm(duration, compose ? text.trim() : undefined)}
                 >
-                    {loading ? "Fijando..." : "Fijar mensaje"}
+                    {loading ? t("moderationModals.pinning") : t("chatComposer.pinMessage")}
                 </button>
             }
         >
             {compose ? (
                 <>
-                    <span className="pin-modal__label">Plataforma</span>
+                    <span className="pin-modal__label">{t("moderationModals.platform")}</span>
 
                     <PlatformTabs
                         value={platform}
@@ -267,13 +296,13 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
                         )}
                     />
 
-                    <label htmlFor="pin-message-text">Mensaje</label>
+                    <label htmlFor="pin-message-text">{t("moderationModals.message")}</label>
 
                     <textarea
                         id="pin-message-text"
                         value={text}
                         onChange={event => setText(event.target.value)}
-                        placeholder="Escribe el mensaje que se enviará al chat y quedará fijado..."
+                        placeholder={t("moderationModals.writeTheMessageThatWillBe")}
                         maxLength={500}
                         rows={3}
                         disabled={loading}
@@ -287,12 +316,12 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
                 </blockquote>
             )}
 
-            <span className="pin-modal__label">Duración</span>
+            <span className="pin-modal__label">{t("moderationModals.duration")}</span>
 
             <div
                 className={`pin-modal__options ${loading ? "pin-modal__options--loading" : ""}`}
                 role="radiogroup"
-                aria-label="Duración"
+                aria-label={t("moderationModals.duration")}
             >
                 {PIN_DURATIONS.map(option => (
                     <button
@@ -312,9 +341,8 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
             </div>
 
             <span className="pin-modal__hint">
-                Solo puede haber un mensaje fijado: el nuevo sustituye al anterior.
-                {compose && " El mensaje se envía al chat con tu cuenta de Twitch."} Kick y YouTube no permiten fijar mensajes
-                desde su API.
+                {t("moderationModals.pinHint")} {compose && `${t("moderationModals.pinCompose")} `}
+                {t("moderationModals.pinOnlyTwitch")}
             </span>
         </ModalShell>
     );

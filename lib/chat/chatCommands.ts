@@ -1,5 +1,6 @@
 // lib/chat/chatCommands.ts
 
+import { type MessageKey, t } from "../../i18n";
 import type { ChatModes } from "../../shared/ChatModes";
 import type { Platform } from "../../shared/Platform";
 
@@ -7,11 +8,41 @@ export type AnnouncementColor = "primary" | "blue" | "green" | "orange" | "purpl
 
 /** Colores de los anuncios de Twitch, como se ven en su chat; el principal es el del canal. */
 export const ANNOUNCEMENT_COLORS: readonly { color: AnnouncementColor; label: string; value: string }[] = [
-    { color: "primary", label: "Color del canal", value: "#9146ff" },
-    { color: "blue", label: "Azul", value: "#00b5d6" },
-    { color: "green", label: "Verde", value: "#00db84" },
-    { color: "orange", label: "Naranja", value: "#ffb31a" },
-    { color: "purple", label: "Morado", value: "#c86bff" }
+    {
+        color: "primary",
+        get label() {
+            return t("command.color.primary");
+        },
+        value: "#9146ff"
+    },
+    {
+        color: "blue",
+        get label() {
+            return t("command.color.blue");
+        },
+        value: "#00b5d6"
+    },
+    {
+        color: "green",
+        get label() {
+            return t("command.color.green");
+        },
+        value: "#00db84"
+    },
+    {
+        color: "orange",
+        get label() {
+            return t("command.color.orange");
+        },
+        value: "#ffb31a"
+    },
+    {
+        color: "purple",
+        get label() {
+            return t("command.color.purple");
+        },
+        value: "#c86bff"
+    }
 ];
 
 /** Un comando del campo del chat ya leído: se envía así a la parte Rust de cada app (`Command` o `ChatCommand`). */
@@ -50,55 +81,219 @@ export interface ChatCommandInfo {
 
 /** Los comandos, para sugerirlos al escribir "/". */
 export const CHAT_COMMANDS: readonly ChatCommandInfo[] = [
-    { name: "title", usage: "<título>", description: "Cambia el título del directo", aliases: ["titulo"] },
+    {
+        name: "title",
+        get usage() {
+            return t("command.args.title");
+        },
+        get description() {
+            return t("command.description.title");
+        },
+        aliases: ["titulo"]
+    },
     {
         name: "category",
-        usage: "<categoría>",
-        description: "Cambia la categoría del directo",
+        get usage() {
+            return t("command.args.category");
+        },
+        get description() {
+            return t("command.description.category");
+        },
         aliases: ["game", "categoria"]
     },
-    { name: "emotemode", usage: "on | off", description: "Chat solo con emotes (Twitch)", aliases: ["emoteonly"] },
-    { name: "slow", usage: "[segundos] | off", description: "Modo lento, 30 s si no se indica (Twitch)" },
-    { name: "followers", usage: "[10m, 1h, 1d...] | off", description: "Solo seguidores (Twitch)" },
-    { name: "subscribers", usage: "on | off", description: "Solo suscriptores (Twitch)", aliases: ["subs"] },
-    { name: "uniquechat", usage: "on | off", description: "Mensajes únicos (Twitch)" },
-    { name: "shield", usage: "on | off", description: "Modo escudo (Twitch)" },
-    { name: "clear", description: "Vacía el chat (Twitch)" },
+    {
+        name: "emotemode",
+        usage: "on | off",
+        get description() {
+            return t("command.description.emotemode");
+        },
+        aliases: ["emoteonly"]
+    },
+    {
+        name: "slow",
+        get usage() {
+            return t("command.args.slow");
+        },
+        get description() {
+            return t("command.description.slow");
+        }
+    },
+    {
+        name: "followers",
+        usage: "[10m, 1h, 1d...] | off",
+        get description() {
+            return t("command.description.followers");
+        }
+    },
+    {
+        name: "subscribers",
+        usage: "on | off",
+        get description() {
+            return t("command.description.subscribers");
+        },
+        aliases: ["subs"]
+    },
+    {
+        name: "uniquechat",
+        usage: "on | off",
+        get description() {
+            return t("command.description.uniquechat");
+        }
+    },
+    {
+        name: "shield",
+        usage: "on | off",
+        get description() {
+            return t("command.description.shield");
+        }
+    },
+    {
+        name: "clear",
+        get description() {
+            return t("command.description.clear");
+        }
+    },
     {
         name: "announcement",
-        usage: "[blue | green | orange | purple] <mensaje>",
-        description: "Anuncio destacado (Twitch; en Kick, como mensaje)",
+        get usage() {
+            return t("command.args.announcement");
+        },
+        get description() {
+            return t("command.description.announcement");
+        },
         aliases: ["announce", "anuncio"]
     },
     {
         name: "pin",
-        usage: "[30s…30m] <mensaje>",
-        description: "Envía y fija un mensaje; sin duración, hasta el final del directo (Twitch)",
+        get usage() {
+            return t("command.args.pin");
+        },
+        get description() {
+            return t("command.description.pin");
+        },
         aliases: ["fijar"]
     },
-    { name: "clip", description: "Crea un clip de los últimos segundos (Twitch)" },
-    { name: "marker", usage: "[nota]", description: "Marca este momento del directo (Twitch)" },
-    { name: "shoutout", usage: "<canal>", description: "Recomienda otro canal (Twitch)", aliases: ["so"] },
-    { name: "raid", usage: "<canal>", description: "Prepara una raid a otro canal (Twitch)" },
-    { name: "unraid", description: "Cancela la raid (Twitch)" },
+    {
+        name: "clip",
+        get description() {
+            return t("command.description.clip");
+        }
+    },
+    {
+        name: "marker",
+        get usage() {
+            return t("command.args.marker");
+        },
+        get description() {
+            return t("command.description.marker");
+        }
+    },
+    {
+        name: "shoutout",
+        get usage() {
+            return t("command.args.channel");
+        },
+        get description() {
+            return t("command.description.shoutout");
+        },
+        aliases: ["so"]
+    },
+    {
+        name: "raid",
+        get usage() {
+            return t("command.args.channel");
+        },
+        get description() {
+            return t("command.description.raid");
+        }
+    },
+    {
+        name: "unraid",
+        get description() {
+            return t("command.description.unraid");
+        }
+    },
     {
         name: "commercial",
         usage: "[30 | 60 | 90 | 120 | 150 | 180]",
-        description: "Pausa publicitaria (en Kick, de 7 a 90 s)",
+        get description() {
+            return t("command.description.commercial");
+        },
         aliases: ["ad"]
     },
-    { name: "warn", usage: "<usuario> <motivo>", description: "Advierte a un usuario (Twitch)" },
-    { name: "vip", usage: "<usuario>", description: "Hace VIP a un usuario (Twitch)" },
-    { name: "unvip", usage: "<usuario>", description: "Quita el VIP (Twitch)" },
-    { name: "mod", usage: "<usuario>", description: "Hace moderador a un usuario (Twitch)" },
-    { name: "unmod", usage: "<usuario>", description: "Quita el moderador (Twitch)" },
+    {
+        name: "warn",
+        get usage() {
+            return t("command.args.userAndReason");
+        },
+        get description() {
+            return t("command.description.warn");
+        }
+    },
+    {
+        name: "vip",
+        get usage() {
+            return t("command.args.user");
+        },
+        get description() {
+            return t("command.description.vip");
+        }
+    },
+    {
+        name: "unvip",
+        get usage() {
+            return t("command.args.user");
+        },
+        get description() {
+            return t("command.description.unvip");
+        }
+    },
+    {
+        name: "mod",
+        get usage() {
+            return t("command.args.user");
+        },
+        get description() {
+            return t("command.description.mod");
+        }
+    },
+    {
+        name: "unmod",
+        get usage() {
+            return t("command.args.user");
+        },
+        get description() {
+            return t("command.description.unmod");
+        }
+    },
     {
         name: "timeout",
-        usage: "<usuario> [duración] [motivo]",
-        description: "Expulsa temporalmente, 10 min si no se indica"
+        get usage() {
+            return t("command.args.timeout");
+        },
+        get description() {
+            return t("command.description.timeout");
+        }
     },
-    { name: "ban", usage: "<usuario> [motivo]", description: "Banea a un usuario" },
-    { name: "unban", usage: "<usuario>", description: "Quita el baneo o el timeout", aliases: ["untimeout"] }
+    {
+        name: "ban",
+        get usage() {
+            return t("command.args.ban");
+        },
+        get description() {
+            return t("command.description.ban");
+        }
+    },
+    {
+        name: "unban",
+        get usage() {
+            return t("command.args.user");
+        },
+        get description() {
+            return t("command.description.unban");
+        },
+        aliases: ["untimeout"]
+    }
 ];
 
 const DEFAULT_SLOW = 30;
@@ -179,7 +374,7 @@ function readSwitch(argument: string): boolean {
         case "false":
             return false;
         default:
-            throw new UsageError(`«${argument}» no es on ni off.`);
+            throw new UsageError(t("command.notOnOff", { value: argument }));
     }
 }
 
@@ -190,13 +385,16 @@ function firstWord(text: string): [string, string] {
     return match ? [match[1], match[2].trim()] : ["", ""];
 }
 
-function userAndRest(rest: string, usage: string): [string, string | undefined] {
+/** «Uso: /ban <usuario> [motivo]». */
+const usageOf = (name: string, args: MessageKey) => t("command.usage", { usage: `/${name} ${t(args)}` });
+
+function userAndRest(rest: string, name: string, args: MessageKey): [string, string | undefined] {
     const [user, more] = firstWord(rest);
-    const name = user.replace(/^@/, "");
+    const target = user.replace(/^@/, "");
 
-    if (!name) throw new UsageError(`Uso: ${usage}`);
+    if (!target) throw new UsageError(usageOf(name, args));
 
-    return [name, more || undefined];
+    return [target, more || undefined];
 }
 
 /** Lee un comando (el texto empieza por /). Los nombres de Twitch y formas on/off (/emotemode off). */
@@ -218,7 +416,7 @@ function readCommand(input: string): ChatCommand {
         case "title":
         case "titulo":
         case "título":
-            if (!rest) throw new UsageError("Uso: /title <título del directo>");
+            if (!rest) throw new UsageError(usageOf("title", "command.args.title"));
             return { kind: "title", text: rest };
 
         case "category":
@@ -226,7 +424,7 @@ function readCommand(input: string): ChatCommand {
         case "categoría":
         case "game":
         case "juego":
-            if (!rest) throw new UsageError("Uso: /category <nombre de la categoría>");
+            if (!rest) throw new UsageError(usageOf("category", "command.args.category"));
             return { kind: "category", text: rest };
 
         case "slow":
@@ -235,7 +433,7 @@ function readCommand(input: string): ChatCommand {
             if (!argument || argument === "on") return { kind: "modes", modes: { slow: DEFAULT_SLOW } };
 
             const seconds = parseDuration(argument, 1);
-            if (seconds === null) throw new UsageError("Uso: /slow [segundos] o /slow off");
+            if (seconds === null) throw new UsageError(usageOf("slow", "command.args.slow"));
             return { kind: "modes", modes: { slow: seconds } };
         }
         case "slowoff":
@@ -248,7 +446,7 @@ function readCommand(input: string): ChatCommand {
             if (!argument || argument === "on") return { kind: "modes", modes: { followers: 0 } };
 
             const seconds = parseDuration(argument, 60);
-            if (seconds === null) throw new UsageError("Uso: /followers [10m, 1h, 1d...] o /followers off");
+            if (seconds === null) throw new UsageError(t("command.usage", { usage: "/followers [10m, 1h, 1d...] | off" }));
             return { kind: "modes", modes: { followers: Math.floor(seconds / 60) } };
         }
         case "followersoff":
@@ -300,7 +498,7 @@ function readCommand(input: string): ChatCommand {
             const color = announcementColor(first);
             const text = color ? more : rest;
 
-            if (!text) throw new UsageError("Uso: /announcement [blue|green|orange|purple] <mensaje>");
+            if (!text) throw new UsageError(usageOf("announcement", "command.args.announcement"));
             return { kind: "announcement", color: color ?? "primary", text };
         }
 
@@ -310,17 +508,17 @@ function readCommand(input: string): ChatCommand {
             const seconds = durationWithUnit(first);
             const text = seconds === null ? rest : more;
 
-            if (!text) throw new UsageError("Uso: /pin [30s…30m] <mensaje>");
+            if (!text) throw new UsageError(usageOf("pin", "command.args.pin"));
             return { kind: "pin", seconds: seconds ?? undefined, text };
         }
 
         case "ban": {
-            const [user, reason] = userAndRest(rest, "/ban <usuario> [motivo]");
+            const [user, reason] = userAndRest(rest, "ban", "command.args.ban");
             return { kind: "ban", user, reason };
         }
         case "timeout":
         case "to": {
-            const [user, more] = userAndRest(rest, "/timeout <usuario> [duración] [motivo]");
+            const [user, more] = userAndRest(rest, "timeout", "command.args.timeout");
             // La duración es opcional: si la siguiente palabra no lo es, empieza el motivo.
             const [first, reason] = firstWord(more ?? "");
             const seconds = first ? parseDuration(first, 1) : null;
@@ -330,13 +528,13 @@ function readCommand(input: string): ChatCommand {
                 : { kind: "timeout", user, seconds, reason: reason || undefined };
         }
         case "warn": {
-            const [user, reason] = userAndRest(rest, "/warn <usuario> <motivo>");
-            if (!reason) throw new UsageError("Uso: /warn <usuario> <motivo>");
+            const [user, reason] = userAndRest(rest, "warn", "command.args.userAndReason");
+            if (!reason) throw new UsageError(usageOf("warn", "command.args.userAndReason"));
             return { kind: "warn", user, reason };
         }
         case "shoutout":
         case "so":
-            return { kind: "shoutout", channel: userAndRest(rest, "/shoutout <canal>")[0] };
+            return { kind: "shoutout", channel: userAndRest(rest, "shoutout", "command.args.channel")[0] };
         case "marker":
         case "marcador":
             return { kind: "marker", note: rest || undefined };
@@ -344,25 +542,25 @@ function readCommand(input: string): ChatCommand {
         case "ad":
         case "ads": {
             const length = rest ? parseDuration(rest, 1) : 30;
-            if (length === null) throw new UsageError("Uso: /commercial [30, 60, 90, 120, 150 o 180]");
+            if (length === null) throw new UsageError(usageOf("commercial", "command.args.commercial"));
             return { kind: "commercial", length };
         }
         case "raid":
-            return { kind: "raid", channel: userAndRest(rest, "/raid <canal>")[0] };
+            return { kind: "raid", channel: userAndRest(rest, "raid", "command.args.channel")[0] };
         case "unraid":
             return { kind: "unraid" };
         case "vip":
         case "unvip":
-            return { kind: "vip", user: userAndRest(rest, `/${name} <usuario>`)[0], on: name === "vip" };
+            return { kind: "vip", user: userAndRest(rest, name, "command.args.user")[0], on: name === "vip" };
         case "mod":
         case "unmod":
-            return { kind: "mod", user: userAndRest(rest, `/${name} <usuario>`)[0], on: name === "mod" };
+            return { kind: "mod", user: userAndRest(rest, name, "command.args.user")[0], on: name === "mod" };
         case "clip":
             return { kind: "clip" };
 
         case "unban":
         case "untimeout": {
-            const [user] = userAndRest(rest, "/unban <usuario>");
+            const [user] = userAndRest(rest, "unban", "command.args.user");
             return { kind: "unban", user };
         }
     }
@@ -370,11 +568,11 @@ function readCommand(input: string): ChatCommand {
     // Como en Twitch: /announceblue, /announcegreen...
     const color = name.startsWith("announce") ? announcementColor(name.slice("announce".length)) : null;
     if (color) {
-        if (!rest) throw new UsageError(`Uso: /${name} <mensaje>`);
+        if (!rest) throw new UsageError(usageOf(name, "command.args.message"));
         return { kind: "announcement", color, text: rest };
     }
 
-    throw new UsageError(`El comando /${name} no existe. Escribe / para ver los comandos.`);
+    throw new UsageError(t("command.unknown", { name }));
 }
 
 /** Lo que ha pasado en una plataforma. */

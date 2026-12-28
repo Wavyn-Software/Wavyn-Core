@@ -4,6 +4,7 @@ import { Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
+import { t } from "../../i18n";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 import { useToast } from "../../toast/ToastContext";
 
@@ -45,7 +46,7 @@ const CATEGORY_SEARCH_DELAY = 300;
 /** Altura máxima del campo antes de mostrar scroll (unas 4 líneas). */
 const MAX_HEIGHT = 96;
 
-interface Props {
+export interface ChatComposerProps {
     /** Si la cuenta de cada plataforma está conectada y puede escribir. */
     isAvailable: (platform: SendPlatform) => boolean;
     /** Abre el modal para fijar un mensaje nuevo con lo escrito (solo con Twitch conectado). */
@@ -109,7 +110,7 @@ export default function ChatComposer({
     openLink,
     openPage = openLink,
     openPageAtOnce = false
-}: Readonly<Props>) {
+}: Readonly<ChatComposerProps>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
@@ -190,7 +191,7 @@ export default function ChatComposer({
                 : getSuggestions(text, chatters)
     ).map(suggestion =>
         !ownTarget && suggestion.key.startsWith("/") && OWNER_ONLY.has(suggestion.key.slice(1))
-            ? { ...suggestion, locked: true, description: "Solo el dueño del canal: se abre su página" }
+            ? { ...suggestion, locked: true, description: t("chatComposer.channelOwnerOnlyOpensItsPage") }
             : suggestion
     );
 
@@ -297,14 +298,17 @@ export default function ChatComposer({
             for (const result of failed) {
                 const label = PLATFORM_INFO[result.platform as SendPlatform]?.label ?? result.platform;
 
-                toast.error({ title: `No se pudo enviar a ${label}`, message: result.error ?? "Error al enviar el mensaje." });
+                toast.error({
+                    title: t("chatComposer.couldntSendTo", { label }),
+                    message: result.error ?? t("chatComposer.errorSendingTheMessage")
+                });
             }
         } catch (error) {
             console.error("[MultiChatPanel] Error enviando el mensaje:", error);
 
             toast.error({
-                title: "No se pudo enviar el mensaje",
-                message: error instanceof Error ? error.message : "Error al enviar el mensaje."
+                title: t("chatComposer.couldntSendTheMessage"),
+                message: error instanceof Error ? error.message : t("chatComposer.errorSendingTheMessage")
             });
         } finally {
             setSending(false);
@@ -348,31 +352,34 @@ export default function ChatComposer({
                     // Lo creado tiene su página (un clip)
                     toast.success({
                         title: label,
-                        message: result.message ?? "Hecho.",
-                        actionLabel: "Abrir",
+                        message: result.message ?? t("commandReply.done"),
+                        actionLabel: t("chatComposer.open"),
                         duration: 10_000,
                         onClick: () => openLink(link)
                     });
                 } else if (result.success) {
-                    toast.success({ title: label, message: result.message ?? "Hecho." });
+                    toast.success({ title: label, message: result.message ?? t("commandReply.done") });
                 } else if (link) {
                     // Lo que la plataforma no deja hacer desde aquí se hace en su página
                     if (openPageAtOnce) openPage(link);
                     toast.info({
                         title: label,
-                        message: result.error ?? "Hazlo desde su página.",
-                        actionLabel: "Abrir",
+                        message: result.error ?? t("chatComposer.doItFromItsPage"),
+                        actionLabel: t("chatComposer.open"),
                         duration: 10_000,
                         onClick: () => openPage(link)
                     });
                 } else {
-                    toast.error({ title: `${label}: no se pudo`, message: result.error ?? "Error al ejecutar el comando." });
+                    toast.error({
+                        title: t("chatComposer.failed", { label }),
+                        message: result.error ?? t("chatComposer.errorRunningTheCommand")
+                    });
                 }
             }
         } catch (error) {
             toast.error({
-                title: "Comando no válido",
-                message: error instanceof Error ? error.message : "No se pudo ejecutar el comando."
+                title: t("chatComposer.invalidCommand"),
+                message: error instanceof Error ? error.message : t("chatComposer.couldntRunTheCommand")
             });
         } finally {
             setSending(false);
@@ -509,11 +516,15 @@ export default function ChatComposer({
     const placeholder =
         targets.length > 0
             ? announcing
-                ? `Anuncio en ${targets.map(platform => PLATFORM_INFO[platform].label).join(" y ")}...`
-                : `Enviar mensaje a ${targets.map(platform => PLATFORM_INFO[platform].label).join(" y ")}...`
+                ? t("chatComposer.announcementOn", {
+                      platforms: targets.map(platform => PLATFORM_INFO[platform].label).join(t("chatComposer.and"))
+                  })
+                : t("chatComposer.sendAMessageTo", {
+                      platforms: targets.map(platform => PLATFORM_INFO[platform].label).join(t("chatComposer.and"))
+                  })
             : SEND_PLATFORMS.some(isAvailable)
-              ? "Selecciona al menos un chat"
-              : "Conecta la cuenta de Twitch o Kick para escribir";
+              ? t("chatComposer.selectAtLeastOneChat")
+              : t("chatComposer.connectTheTwitchOrKickAccount");
 
     return (
         <form
@@ -527,7 +538,7 @@ export default function ChatComposer({
                 <ul
                     className="multi-chat-panel__commands"
                     role="listbox"
-                    aria-label="Sugerencias"
+                    aria-label={t("chatComposer.suggestions")}
                 >
                     {suggestions.map((suggestion, index) => (
                         <li
@@ -586,7 +597,7 @@ export default function ChatComposer({
                                         <span
                                             key={commandParam.name}
                                             className={`multi-chat-panel__command-param${commandParam.optional ? " multi-chat-panel__command-param--optional" : ""}`}
-                                            title={commandParam.optional ? "Opcional" : undefined}
+                                            title={commandParam.optional ? t("chatComposer.optional") : undefined}
                                         >
                                             {commandParam.name}
                                         </span>
@@ -614,11 +625,13 @@ export default function ChatComposer({
                             className={`multi-chat-panel__composer-toggle${active ? " multi-chat-panel__composer-toggle--active" : ""}`}
                             style={{ "--platform-color": info.color } as CSSProperties}
                             aria-pressed={active}
-                            aria-label={`Enviar a ${info.label}`}
+                            aria-label={t("chatComposer.sendTo", { label: info.label })}
                             title={
                                 available
-                                    ? `${active ? "Desactivar" : "Activar"} envío a ${info.label}`
-                                    : `Conecta la cuenta de ${info.label} para escribir en su chat`
+                                    ? t(active ? "chatComposer.disableSending" : "chatComposer.enableSending", {
+                                          platform: info.label
+                                      })
+                                    : t("chatComposer.connectTheAccountToWriteIn", { label: info.label })
                             }
                             disabled={!available || sending}
                             onClick={() => setSelected(current => ({ ...current, [platform]: !current[platform] }))}
@@ -637,10 +650,10 @@ export default function ChatComposer({
                 <div
                     className="multi-chat-panel__announcement-colors"
                     role="radiogroup"
-                    aria-label="Color del anuncio"
+                    aria-label={t("chatComposer.announcementColor")}
                 >
                     <Megaphone size={13} />
-                    <span>Anuncio</span>
+                    <span>{t("chatComposer.announcement")}</span>
                     {ANNOUNCEMENT_COLORS.map(({ color, label, value }) => (
                         <button
                             key={color}
@@ -657,7 +670,7 @@ export default function ChatComposer({
                             }}
                         />
                     ))}
-                    <small>En Kick se envía como mensaje</small>
+                    <small>{t("chatComposer.onKickItsSentAsA")}</small>
                 </div>
             )}
 
@@ -670,8 +683,8 @@ export default function ChatComposer({
                     } as CSSProperties
                 }
                 aria-pressed={announcing}
-                aria-label="Modo anuncio"
-                title={announcing ? "Enviar como mensaje normal" : "Enviar como anuncio"}
+                aria-label={t("chatComposer.announcementMode")}
+                title={announcing ? t("chatComposer.sendAsANormalMessage") : t("chatComposer.sendAsAnAnnouncement")}
                 disabled={sending}
                 onClick={() => {
                     if (slash) exitSlash();
@@ -686,8 +699,8 @@ export default function ChatComposer({
                 <button
                     type="button"
                     className="multi-chat-panel__composer-toggle multi-chat-panel__composer-pin"
-                    aria-label="Fijar mensaje"
-                    title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
+                    aria-label={t("chatComposer.pinMessage")}
+                    title={t("chatComposer.sendANewMessageToThe")}
                     disabled={sending}
                     onClick={() => {
                         onPin(isCommand(text) || slash ? "" : text.trim());
@@ -725,7 +738,7 @@ export default function ChatComposer({
                                 }}
                                 value={slash.values[index] ?? ""}
                                 size={commandParam.rest ? undefined : Math.max((slash.values[index] ?? "").length, 3)}
-                                placeholder={commandParam.optional ? "opcional" : undefined}
+                                placeholder={commandParam.optional ? t("chatComposer.optionalValue") : undefined}
                                 maxLength={SEND_MAX_LENGTH}
                                 disabled={sending}
                                 aria-label={commandParam.name}
@@ -780,8 +793,8 @@ export default function ChatComposer({
             <button
                 type="submit"
                 className="multi-chat-panel__composer-send"
-                aria-label={announcing ? "Enviar anuncio" : "Enviar mensaje"}
-                title={announcing ? "Enviar anuncio (Enter)" : "Enviar mensaje (Enter)"}
+                aria-label={announcing ? t("chatComposer.sendAnnouncement") : t("chatComposer.sendMessage")}
+                title={announcing ? t("chatComposer.sendAnnouncementEnter") : t("chatComposer.sendMessageEnter")}
                 disabled={!canSend}
             >
                 <SendHorizontal size={14} />

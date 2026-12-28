@@ -13,7 +13,9 @@
         "*.scss"
     ],
     "scripts": {
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "locales": "node scripts/check-locales.mjs",
+        "test": "node --test"
     },
     "peerDependencies": {
         "framer-motion": "^15.0.3",

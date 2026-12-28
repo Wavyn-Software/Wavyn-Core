@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { t } from "../../i18n";
 import { formatDuration } from "../../lib/chat/userCard";
 import type { ChatModes } from "../../shared/ChatModes";
 import { Platform } from "../../shared/Platform";
@@ -21,7 +22,7 @@ const DEFAULT_SLOW = 30;
 const FOLLOWER_OPTIONS = [0, 10, 30, 60, 1440, 10_080, 43_200, 129_600];
 const DEFAULT_FOLLOWERS = 10;
 
-const formatFollowers = (minutes: number) => (minutes === 0 ? "Todos los seguidores" : formatDuration(minutes * 60));
+const formatFollowers = (minutes: number) => (minutes === 0 ? t("chatModesSection.allFollowers") : formatDuration(minutes * 60));
 
 /** Las opciones, con la que está puesta aunque se haya elegido en otro sitio. */
 const withCurrent = (options: number[], value: number) =>
@@ -129,8 +130,8 @@ export default function ChatModesSection({
             console.error("[Modos del chat] Error cambiando los modos del chat:", error);
 
             toast.error({
-                title: "No se pudo cambiar el modo del chat",
-                message: error instanceof Error ? error.message : "Error de Twitch."
+                title: t("chatModesSection.couldntChangeTheChatMode"),
+                message: error instanceof Error ? error.message : t("chatModesSection.twitchError")
             });
         } finally {
             setSaving(false);
@@ -145,8 +146,8 @@ export default function ChatModesSection({
     const twitchModes = (
         <div className="chat-modes">
             <Mode
-                label="Modo lento"
-                hint="Espera entre los mensajes de cada usuario"
+                label={t("moderationLog.label.slow")}
+                hint={t("chatModesSection.timeBetweenMessagesFromEachUser")}
                 active={slow !== null}
                 disabled={disabled}
                 small={small}
@@ -155,7 +156,7 @@ export default function ChatModesSection({
                     slow === null
                         ? null
                         : {
-                              label: "Espera entre mensajes",
+                              label: t("chatModesSection.timeBetweenMessages"),
                               value: slow,
                               options: SLOW_OPTIONS,
                               format: formatDuration,
@@ -165,8 +166,8 @@ export default function ChatModesSection({
             />
 
             <Mode
-                label="Solo seguidores"
-                hint="Según el tiempo que lleven siguiendo el canal"
+                label={t("chatModesSection.followersOnly")}
+                hint={t("chatModesSection.basedOnHowLongTheyHave")}
                 active={followers !== null}
                 disabled={disabled}
                 small={small}
@@ -175,7 +176,7 @@ export default function ChatModesSection({
                     followers === null
                         ? null
                         : {
-                              label: "Tiempo que llevan siguiendo el canal",
+                              label: t("chatModesSection.howLongTheyHaveFollowedThe"),
                               value: followers,
                               options: FOLLOWER_OPTIONS,
                               format: formatFollowers,
@@ -185,8 +186,8 @@ export default function ChatModesSection({
             />
 
             <Mode
-                label="Solo suscriptores"
-                hint="Los demás no pueden escribir"
+                label={t("chatModesSection.subscribersOnly")}
+                hint={t("chatModesSection.nobodyElseCanChat")}
                 active={subscribers}
                 disabled={disabled}
                 small={small}
@@ -194,8 +195,8 @@ export default function ChatModesSection({
             />
 
             <Mode
-                label="Solo emotes"
-                hint="Los mensajes no pueden llevar texto"
+                label={t("chatModesSection.emotesOnly")}
+                hint={t("chatModesSection.messagesCantContainText")}
                 active={emotes}
                 disabled={disabled}
                 small={small}
@@ -203,8 +204,8 @@ export default function ChatModesSection({
             />
 
             <Mode
-                label="Mensajes únicos"
-                hint="No deja repetir el mismo mensaje"
+                label={t("moderationLog.label.uniquechat")}
+                hint={t("chatModesSection.doesntAllowRepeatingTheSameMessage")}
                 active={unique}
                 disabled={disabled}
                 small={small}
@@ -212,8 +213,8 @@ export default function ChatModesSection({
             />
 
             <Mode
-                label="Modo escudo"
-                hint="Las restricciones que haya preparado el canal"
+                label={t("chatModesSection.shieldMode")}
+                hint={t("chatModesSection.theRestrictionsTheChannelHasSet")}
                 active={shield ?? false}
                 disabled={saving || locked || shield === null}
                 small={small}
@@ -228,7 +229,7 @@ export default function ChatModesSection({
             className="panel-button"
             onClick={() => openLink(kickLink)}
         >
-            Abrir el chat de Kick
+            {t("chatModesSection.openTheKickChat")}
             <ExternalLink size={13} />
         </button>
     );
@@ -249,7 +250,7 @@ export default function ChatModesSection({
                         <section>
                             <PlatformTitle platform={Platform.Kick} />
 
-                            <p>Los modos de Kick se cambian en su propio chat.</p>
+                            <p>{t("chatModesSection.kicksModesAreChangedInIts")}</p>
 
                             {openKick}
                         </section>
@@ -259,7 +260,7 @@ export default function ChatModesSection({
                 <>
                     <PanelSection
                         title="Twitch"
-                        description="Los cambios se aplican al momento, también si los ha puesto otro moderador."
+                        description={t("chatModesSection.changesApplyRightAwayEvenIf")}
                     >
                         {notice && <p className="chat-modes__notice">{notice}</p>}
                         {reconnect}
@@ -270,7 +271,7 @@ export default function ChatModesSection({
                     {kickLink && (
                         <PanelSection
                             title="Kick"
-                            description="Kick no deja cambiar los modos de su chat desde otras aplicaciones: se cambian en su propio chat."
+                            description={t("chatModesSection.kickDoesntLetOtherAppsChange")}
                             actions={openKick}
                         />
                     )}
@@ -279,10 +280,10 @@ export default function ChatModesSection({
 
             <ConfirmModal
                 open={confirmingShield}
-                title="Activar el modo escudo"
-                message="Se aplicarán a todo el chat las restricciones que el canal tenga preparadas en Twitch, hasta que se desactive."
-                confirmText="Activar"
-                loadingText="Activando..."
+                title={t("chatModesSection.turnOnShieldMode")}
+                message={t("chatModesSection.theRestrictionsTheChannelHasSet2")}
+                confirmText={t("chatModesSection.turnOn")}
+                loadingText={t("chatModesSection.turningOn")}
                 loading={saving}
                 onConfirm={() => void update({ shield: true })}
                 onCancel={() => setConfirmingShield(false)}

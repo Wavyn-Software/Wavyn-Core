@@ -3,6 +3,7 @@
 import { AlertTriangle, Ban, CalendarDays, Clock, ExternalLink, Heart, type LucideIcon, Star, X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 
+import { formatDate, t } from "../../i18n";
 import { describeSanction, type Sanction, timeSince, type UserMessage, type ViewerInfo } from "../../lib/chat/userCard";
 import type { ModerationAction } from "../../lib/chat/moderation";
 import { getAuthorColor } from "../../lib/colors";
@@ -15,9 +16,24 @@ const PANEL_BACKGROUND = "#0f141c";
 export type UserAction = Exclude<ModerationAction, "deleteMessage">;
 
 const ACTIONS: Record<UserAction, { icon: LucideIcon; label: string }> = {
-    warn: { icon: AlertTriangle, label: "Advertir" },
-    timeout: { icon: Clock, label: "Timeout" },
-    ban: { icon: Ban, label: "Banear" }
+    warn: {
+        icon: AlertTriangle,
+        get label() {
+            return t("userCard.warn");
+        }
+    },
+    timeout: {
+        icon: Clock,
+        get label() {
+            return t("sanction.timeout");
+        }
+    },
+    ban: {
+        icon: Ban,
+        get label() {
+            return t("userCard.ban");
+        }
+    }
 };
 
 const PROFILE_URLS: Record<Platform, (user: ChatMessage["user"]) => string> = {
@@ -26,10 +42,9 @@ const PROFILE_URLS: Record<Platform, (user: ChatMessage["user"]) => string> = {
     [Platform.YouTube]: ({ id }) => `https://www.youtube.com/channel/${encodeURIComponent(id)}`
 };
 
-const formatDate = (at: number) => new Date(at).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+const formatDay = (at: number) => formatDate(at, { day: "numeric", month: "long", year: "numeric" });
 
-const formatMoment = (at: number) =>
-    new Date(at).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const formatMoment = (at: number) => formatDate(at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Fact({ icon: Icon, label, children }: Readonly<{ icon: LucideIcon; label: string; children: ReactNode }>) {
     return (
@@ -44,7 +59,7 @@ function Fact({ icon: Icon, label, children }: Readonly<{ icon: LucideIcon; labe
 /** Una fecha con el tiempo que ha pasado. */
 const Since = ({ at }: Readonly<{ at: number }>) => (
     <>
-        {formatDate(at)} <small>({timeSince(at)})</small>
+        {formatDay(at)} <small>({timeSince(at)})</small>
     </>
 );
 
@@ -144,14 +159,14 @@ export default function UserCard({
                                 type="button"
                                 onClick={() => onOpenLink(PROFILE_URLS[platform](user))}
                             >
-                                Ver perfil <ExternalLink size={11} />
+                                {t("userCard.viewProfile")} <ExternalLink size={11} />
                             </button>
                         </div>
                     </div>
 
                     <button
                         type="button"
-                        aria-label="Cerrar"
+                        aria-label={t("moderationModals.close")}
                         onClick={onClose}
                     >
                         <X size={18} />
@@ -163,25 +178,25 @@ export default function UserCard({
                         <ul className="user-card__facts">
                             <Fact
                                 icon={Heart}
-                                label="Sigue el canal"
+                                label={t("userCard.followsTheChannel")}
                             >
                                 {!info ? (
-                                    "Cargando…"
+                                    t("userCard.loading")
                                 ) : info.followedAt ? (
                                     <Since at={info.followedAt} />
                                 ) : info.followedAt === null ? (
-                                    "No"
+                                    t("userCard.no")
                                 ) : info.needsReconnect && reconnect ? (
                                     reconnect
                                 ) : (
-                                    "No disponible"
+                                    t("userCard.notAvailable")
                                 )}
                             </Fact>
 
                             {info?.createdAt && (
                                 <Fact
                                     icon={CalendarDays}
-                                    label="Cuenta creada"
+                                    label={t("userCard.accountCreated")}
                                 >
                                     <Since at={info.createdAt} />
                                 </Fact>
@@ -190,9 +205,9 @@ export default function UserCard({
                             {info?.subscribedMonths ? (
                                 <Fact
                                     icon={Star}
-                                    label="Suscripción"
+                                    label={t("userCard.subscription")}
                                 >
-                                    {info.subscribedMonths} {info.subscribedMonths === 1 ? "mes" : "meses"}
+                                    {t("time.months", { count: info.subscribedMonths })}
                                 </Fact>
                             ) : null}
                         </ul>
@@ -200,7 +215,10 @@ export default function UserCard({
 
                     {platform !== Platform.YouTube && (
                         <section>
-                            <h3>Sanciones{sanctions && sanctions.length > 0 && ` (${sanctions.length})`}</h3>
+                            <h3>
+                                {t("userCard.sanctions")}
+                                {sanctions && sanctions.length > 0 && ` (${sanctions.length})`}
+                            </h3>
 
                             {sanctions && sanctions.length > 0 ? (
                                 <ul className="user-card__list">
@@ -218,13 +236,16 @@ export default function UserCard({
                                     ))}
                                 </ul>
                             ) : (
-                                <p>{sanctions ? "Ninguna guardada en Wavyn." : "Cargando…"}</p>
+                                <p>{sanctions ? t("userCard.noneSavedInWavyn") : t("userCard.loading")}</p>
                             )}
                         </section>
                     )}
 
                     <section>
-                        <h3>Mensajes{messages.length > 0 && ` (${messages.length})`}</h3>
+                        <h3>
+                            {t("userCard.messages")}
+                            {messages.length > 0 && ` (${messages.length})`}
+                        </h3>
 
                         {messages.length > 0 ? (
                             <ul className="user-card__list">
@@ -232,17 +253,15 @@ export default function UserCard({
                                     <li
                                         key={id}
                                         className={deleted ? "user-card__deleted" : undefined}
-                                        title={deleted ? "Borrado del chat" : undefined}
+                                        title={deleted ? t("userCard.deletedFromTheChat") : undefined}
                                     >
-                                        <time>
-                                            {new Date(at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
-                                        </time>
+                                        <time>{formatDate(at, { hour: "2-digit", minute: "2-digit" })}</time>
                                         <span>{text}</span>
                                     </li>
                                 ))}
                             </ul>
                         ) : (
-                            <p>{messagesLoading ? "Cargando…" : "No ha escrito nada desde que se abrió el chat."}</p>
+                            <p>{messagesLoading ? t("userCard.loading") : t("userCard.hasntWrittenAnythingSinceTheChat")}</p>
                         )}
                     </section>
                 </div>

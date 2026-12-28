@@ -2,6 +2,8 @@
 
 import type { CSSProperties } from "react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface SkeletonProps {
     width?: CSSProperties["width"];
     height?: CSSProperties["height"];
@@ -35,11 +37,13 @@ interface SkeletonListProps {
  * Lista de bloques de carga (p. ej. tarjetas de alertas o archivos).
  */
 export function SkeletonList({ count = 3, height = 56, className }: Readonly<SkeletonListProps>) {
+    const { t } = useTranslation();
+
     return (
         <div
             className={`skeleton-list ${className ?? ""}`}
             role="status"
-            aria-label="Cargando"
+            aria-label={t("common.loading")}
         >
             {Array.from({ length: count }, (_, index) => (
                 <Skeleton
@@ -55,11 +59,13 @@ export function SkeletonList({ count = 3, height = 56, className }: Readonly<Ske
  * Secciones de panel vacías mientras se carga la configuración.
  */
 export function PanelSkeleton({ sections = 3 }: Readonly<{ sections?: number }>) {
+    const { t } = useTranslation();
+
     return (
         <div
             className="panel-skeleton"
             role="status"
-            aria-label="Cargando configuración"
+            aria-label={t("common.loadingSettings")}
         >
             {Array.from({ length: sections }, (_, index) => (
                 <section

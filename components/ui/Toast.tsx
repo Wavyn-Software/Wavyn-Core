@@ -2,6 +2,8 @@
 
 import { AlertCircle, CheckCircle2, Info, LoaderCircle, TriangleAlert, X } from "lucide-react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 export type ToastType = "success" | "error" | "warning" | "info";
 
 export interface ToastData {
@@ -39,6 +41,8 @@ const icons = {
 };
 
 export default function Toast({ toast, onClose }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     const Icon = toast.loading ? LoaderCircle : icons[toast.type];
 
     const clickable = Boolean(toast.onClick);
@@ -83,7 +87,7 @@ export default function Toast({ toast, onClose }: Readonly<Props>) {
             <button
                 type="button"
                 className="toast-close"
-                aria-label="Cerrar notificación"
+                aria-label={t("toast.close")}
                 onClick={event => {
                     // Cerrar no ejecuta el clic del toast.
                     event.stopPropagation();

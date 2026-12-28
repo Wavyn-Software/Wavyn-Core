@@ -3,6 +3,7 @@
 import { ExternalLink, EyeOff, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
+import { t } from "../../i18n";
 import { ColorInput, Switch } from "../Panel/Fields";
 import PanelSection from "../Panel/PanelSection";
 import ConfirmButton from "../ui/ConfirmButton";
@@ -15,7 +16,8 @@ import type { KickReward, KickRewards } from "../../shared/KickReward";
 const ENDPOINT = "/api/kick/rewards";
 const MAX_REWARDS = 50;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
+const errorText = (error: unknown) =>
+    error instanceof Error ? error.message : t("blockedTermsSection.theActionCouldNotBeCompleted");
 
 type Draft = Omit<KickReward, "id" | "paused"> & { id?: string };
 
@@ -74,7 +76,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
             await load();
             return true;
         } catch (sendError) {
-            toast.error({ title: "No se pudo cambiar la recompensa", message: errorText(sendError) });
+            toast.error({ title: t("kickRewardsSection.couldntChangeTheReward"), message: errorText(sendError) });
             return false;
         } finally {
             setBusy(false);
@@ -86,8 +88,8 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
 
         const { id, ...fields } = draft;
         const ok = id
-            ? await send(updateMethod, { id, ...fields }, "Recompensa guardada")
-            : await send("POST", fields, "Recompensa creada");
+            ? await send(updateMethod, { id, ...fields }, t("kickRewardsSection.rewardSaved"))
+            : await send("POST", fields, t("kickRewardsSection.rewardCreated"));
 
         if (ok) setDraft(null);
     }
@@ -99,28 +101,30 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
             className="panel-button"
             onClick={() => openLink(twitchLink)}
         >
-            Recompensas de Twitch
+            {t("kickRewardsSection.twitchRewards")}
             <ExternalLink size={13} />
         </button>
     );
 
     return (
         <PanelSection
-            title="Recompensas de Kick"
-            description="Kick solo deja editar o borrar desde aquí las creadas con Wavyn."
+            title={t("kickRewardsSection.kickRewards")}
+            description={t("kickRewardsSection.kickOnlyAllowsEditingOrDeleting")}
         >
             {error && <p className="stream-info__notice">{error}</p>}
-            {!data && !error && <p className="stream-info__notice">Cargando...</p>}
+            {!data && !error && <p className="stream-info__notice">{t("blockedTermsSection.loading")}</p>}
             {data?.needsReconnect && (
                 <>
-                    <p className="stream-info__notice">A la cuenta de Kick le faltan los permisos de las recompensas.</p>
+                    <p className="stream-info__notice">{t("kickRewardsSection.theKickAccountIsMissingThe")}</p>
                     {reconnect?.(() => void load())}
                 </>
             )}
 
             {data && !data.needsReconnect && (
                 <>
-                    {rewards.length === 0 && <p className="stream-info__notice">El canal no tiene recompensas.</p>}
+                    {rewards.length === 0 && (
+                        <p className="stream-info__notice">{t("kickRewardsSection.theChannelHasNoRewards")}</p>
+                    )}
 
                     <ul className="kick-rewards">
                         {rewards.map(reward => (
@@ -139,30 +143,32 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                         {!reward.enabled ? (
                                             <span className="kick-rewards__state kick-rewards__state--off">
                                                 <EyeOff size={11} />
-                                                Desactivada
+                                                {t("kickRewardsSection.disabled")}
                                             </span>
                                         ) : (
                                             reward.paused && (
                                                 <span className="kick-rewards__state kick-rewards__state--paused">
                                                     <Pause size={11} />
-                                                    En pausa
+                                                    {t("kickRewardsSection.paused")}
                                                 </span>
                                             )
                                         )}
                                     </strong>
-                                    <small>{reward.cost.toLocaleString("es-ES")} puntos</small>
+                                    <small>{t("kickRewards.points", { cost: reward.cost })}</small>
                                 </span>
 
                                 <button
                                     type="button"
                                     className={`kick-rewards__button${reward.paused ? " kick-rewards__button--resume" : ""}`}
-                                    title={reward.paused ? "Reanudar" : "Pausar"}
+                                    title={reward.paused ? t("kickRewardsSection.resume") : t("kickRewardsSection.pause")}
                                     disabled={busy}
                                     onClick={() =>
                                         void send(
                                             updateMethod,
                                             { id: reward.id, paused: !reward.paused },
-                                            reward.paused ? "Recompensa reanudada" : "Recompensa en pausa"
+                                            reward.paused
+                                                ? t("kickRewardsSection.rewardResumed")
+                                                : t("kickRewardsSection.rewardPaused")
                                         )
                                     }
                                 >
@@ -171,7 +177,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                 <button
                                     type="button"
                                     className="kick-rewards__button"
-                                    title="Editar"
+                                    title={t("kickRewardsSection.edit")}
                                     disabled={busy}
                                     onClick={() => setDraft({ ...reward, color: reward.color || EMPTY.color })}
                                 >
@@ -179,10 +185,12 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                 </button>
                                 <ConfirmButton
                                     className="kick-rewards__button kick-rewards__button--danger"
-                                    title="Borrar"
+                                    title={t("common.clear")}
                                     disabled={busy}
-                                    message={`¿Borrar la recompensa «${reward.title}»?`}
-                                    onConfirm={() => void send("DELETE", { id: reward.id }, "Recompensa borrada")}
+                                    message={t("kickRewardsSection.deleteTheReward", { title: reward.title })}
+                                    onConfirm={() =>
+                                        void send("DELETE", { id: reward.id }, t("kickRewardsSection.rewardDeleted"))
+                                    }
                                 >
                                     <Trash2 size={13} />
                                 </ConfirmButton>
@@ -205,8 +213,8 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     value={draft.title}
                                     maxLength={50}
                                     disabled={busy}
-                                    placeholder="Nombre"
-                                    aria-label="Nombre de la recompensa"
+                                    placeholder={t("kickRewardsSection.name")}
+                                    aria-label={t("kickRewardsSection.rewardName")}
                                     onChange={event => setDraft({ ...draft, title: event.target.value })}
                                 />
                                 <NumberInput
@@ -215,8 +223,8 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     step={10}
                                     value={draft.cost}
                                     disabled={busy}
-                                    aria-label="Coste en puntos"
-                                    title="Coste en puntos"
+                                    aria-label={t("kickRewardsSection.costInPoints")}
+                                    title={t("kickRewardsSection.costInPoints")}
                                     onChange={event => setDraft({ ...draft, cost: Math.max(1, Number(event.target.value) || 1) })}
                                 />
                                 <div className="kick-rewards__color-input">
@@ -234,8 +242,8 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                 value={draft.description}
                                 maxLength={200}
                                 disabled={busy}
-                                placeholder="Descripción (opcional)"
-                                aria-label="Descripción"
+                                placeholder={t("kickRewardsSection.descriptionOptional")}
+                                aria-label={t("kickRewardsSection.description")}
                                 onChange={event => setDraft({ ...draft, description: event.target.value })}
                             />
 
@@ -243,19 +251,19 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                 <Switch
                                     checked={draft.enabled}
                                     disabled={busy}
-                                    label="Activada"
+                                    label={t("kickRewardsSection.enabled")}
                                     onChange={checked => setDraft({ ...draft, enabled: checked })}
                                 />
                                 <Switch
                                     checked={draft.userInput}
                                     disabled={busy}
-                                    label="Pide un texto al reclamarla"
+                                    label={t("kickRewardsSection.asksForTextWhenRedeemed")}
                                     onChange={checked => setDraft({ ...draft, userInput: checked })}
                                 />
                                 <Switch
                                     checked={draft.skipQueue}
                                     disabled={busy}
-                                    label="Se completa sola al reclamarla"
+                                    label={t("kickRewardsSection.completesItselfWhenRedeemed")}
                                     onChange={checked => setDraft({ ...draft, skipQueue: checked })}
                                 />
                             </div>
@@ -266,7 +274,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     className="panel-button"
                                     disabled={busy || !draft.title.trim()}
                                 >
-                                    {draft.id ? "Guardar" : "Crear recompensa"}
+                                    {draft.id ? t("kickRewardsSection.save") : t("kickRewardsSection.createReward")}
                                 </button>
                                 <button
                                     type="button"
@@ -274,7 +282,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     disabled={busy}
                                     onClick={() => setDraft(null)}
                                 >
-                                    Cancelar
+                                    {t("common.cancel")}
                                 </button>
                             </div>
                         </form>
@@ -288,7 +296,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     onClick={() => setDraft({ ...EMPTY })}
                                 >
                                     <Plus size={13} />
-                                    Nueva recompensa
+                                    {t("kickRewardsSection.newReward")}
                                 </button>
                             )}
                             <button
@@ -296,7 +304,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                 className="panel-button"
                                 onClick={() => openLink(data.link)}
                             >
-                                Abrir el panel de Kick
+                                {t("kickRewardsSection.openTheKickDashboard")}
                                 <ExternalLink size={13} />
                             </button>
                             {twitch}

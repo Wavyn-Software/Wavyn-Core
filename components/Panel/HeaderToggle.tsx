@@ -2,6 +2,8 @@
 
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface Props {
     active: boolean;
     onToggle: () => void;
@@ -19,12 +21,14 @@ interface Props {
 export default function HeaderToggle({
     active,
     onToggle,
-    activeLabel = "Overlay visible",
-    inactiveLabel = "Overlay oculto",
+    activeLabel,
+    inactiveLabel,
     activeIcon: ActiveIcon = Eye,
     inactiveIcon: InactiveIcon = EyeOff,
     title
 }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     const Icon = active ? ActiveIcon : InactiveIcon;
 
     return (
@@ -32,12 +36,12 @@ export default function HeaderToggle({
             type="button"
             className={`panel-toggle ${active ? "panel-toggle--active" : ""}`}
             aria-pressed={active}
-            title={title ?? (active ? "Ocultar overlay" : "Mostrar overlay")}
+            title={title ?? (active ? t("overlay.hide") : t("overlay.show"))}
             onClick={onToggle}
         >
             <Icon size={15} />
 
-            <span>{active ? activeLabel : inactiveLabel}</span>
+            <span>{active ? (activeLabel ?? t("overlay.visible")) : (inactiveLabel ?? t("overlay.hidden"))}</span>
         </button>
     );
 }

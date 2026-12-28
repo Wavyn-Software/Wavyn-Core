@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { t } from "../../i18n";
 import { Platform } from "../../shared/Platform";
 import PanelSection from "../Panel/PanelSection";
 import PlatformTitle from "../Panel/PlatformTitle";
@@ -27,16 +28,24 @@ interface Props {
 }
 
 /** Algo que solo tiene la API de Twitch (términos bloqueados, solicitudes de desbaneo): en Kick, se abre su chat. */
-export default function TwitchOnlySection({ layout, title, description, kickMissing, kickLink, openLink, children }: Readonly<Props>) {
+export default function TwitchOnlySection({
+    layout,
+    title,
+    description,
+    kickMissing,
+    kickLink,
+    openLink,
+    children
+}: Readonly<Props>) {
     const openKick = (withTitle = false) =>
         kickLink && (
             <button
                 type="button"
                 className="panel-button"
-                title={withTitle ? `Kick no tiene ${kickMissing} en su API` : undefined}
+                title={withTitle ? t("twitchOnly.missing", { what: kickMissing }) : undefined}
                 onClick={() => openLink(kickLink)}
             >
-                Abrir el chat de Kick
+                {t("chatModesSection.openTheKickChat")}
                 <ExternalLink size={13} />
             </button>
         );
@@ -56,7 +65,7 @@ export default function TwitchOnlySection({ layout, title, description, kickMiss
                     <section>
                         <PlatformTitle platform={Platform.Kick} />
 
-                        <p>Kick no tiene {kickMissing} en su API: se gestionan en su chat.</p>
+                        <p>{t("twitchOnly.missingInChat", { what: kickMissing })}</p>
 
                         {openKick()}
                     </section>

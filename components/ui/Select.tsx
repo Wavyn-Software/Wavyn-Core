@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 
+import useTranslation from "../../i18n/useTranslation";
 import useDropdownPosition from "../../hooks/useDropdownPosition";
 
 export interface SelectOption<T extends string | number = string> {
@@ -39,6 +40,8 @@ export default function Select<T extends string | number = string>({
     size = "md",
     onChange
 }: Readonly<SelectProps<T>>) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -203,7 +206,7 @@ export default function Select<T extends string | number = string>({
                             />
                         )}
 
-                        <span>{selectedOption?.label ?? "Selecciona una opción..."}</span>
+                        <span>{selectedOption?.label ?? t("select.placeholder")}</span>
 
                         {selectedOption?.tag && <small>{selectedOption.tag}</small>}
                     </span>

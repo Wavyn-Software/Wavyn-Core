@@ -1,5 +1,6 @@
 // lib/chat/chatSuggestions.ts
 
+import { t } from "../../i18n";
 import { ANNOUNCEMENT_COLORS, suggestCommands } from "./chatCommands";
 import { type CommandParam, commandParams } from "./slashCommands";
 import type { Platform } from "../../shared/Platform";
@@ -161,8 +162,8 @@ export function paramSuggestions(
             return [
                 {
                     key: "color-none",
-                    label: "Sin color",
-                    description: "El color del canal",
+                    label: t("chatSuggestions.noColor"),
+                    description: t("chatSuggestions.theChannelColor"),
                     swatch: primary?.value,
                     apply: ""
                 },

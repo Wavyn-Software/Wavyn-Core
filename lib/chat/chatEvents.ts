@@ -2,6 +2,7 @@
 
 import { Award, Gift, Info, type LucideIcon, Megaphone, Sparkles, Star, Users } from "lucide-react";
 
+import { t } from "../../i18n";
 import type { ChatEventKind } from "../../shared/ChatMessage";
 
 /**
@@ -36,14 +37,30 @@ export const CHAT_EVENT_COLORS: Record<ChatEventKind, string> = {
 
 /** El nombre corto de cada aviso, para las listas de eventos. */
 export const CHAT_EVENT_LABELS: Record<ChatEventKind, string> = {
-    subscription: "Suscripción",
-    resubscription: "Renovación",
-    gift: "Sub regalada",
-    "community-gift": "Subs regaladas",
-    raid: "Raid",
+    get subscription() {
+        return t("userCard.subscription");
+    },
+    get resubscription() {
+        return t("chatEvents.resubscription");
+    },
+    get gift() {
+        return t("chatEvents.giftedSub");
+    },
+    get "community-gift"() {
+        return t("chatEvents.giftedSubs");
+    },
+    get raid() {
+        return t("moderationLog.label.raid");
+    },
     bits: "Bits",
     kicks: "KICKs",
-    redemption: "Puntos",
-    announcement: "Anuncio",
-    other: "Aviso"
+    get redemption() {
+        return t("chatEvents.points");
+    },
+    get announcement() {
+        return t("chatComposer.announcement");
+    },
+    get other() {
+        return t("chatEvents.notice");
+    }
 };

@@ -2,11 +2,22 @@
 
 import { memo } from "react";
 
+import { t } from "../../i18n";
 import { describeEntry, moderationActionStyle } from "../../lib/chat/moderationLog";
 import type { ModerationEntry, RedemptionStatus } from "../../shared/ModerationLog";
 import { ActivityFeedDays, ActivityFeedItem } from "../Activity/ActivityFeed";
 
-const STATUS_LABELS: Record<RedemptionStatus, string> = { pending: "Pendiente", accepted: "Aceptada", rejected: "Rechazada" };
+const STATUS_LABELS: Record<RedemptionStatus, string> = {
+    get pending() {
+        return t("moderationLogList.pending");
+    },
+    get accepted() {
+        return t("moderationLogList.accepted");
+    },
+    get rejected() {
+        return t("moderationLogList.rejected");
+    }
+};
 
 /** Una acción: su plataforma, su tipo (con su icono y su color), lo que ha pasado en una frase y la hora. */
 function LogItem({ entry }: Readonly<{ entry: ModerationEntry }>) {

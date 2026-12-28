@@ -3,6 +3,7 @@
 import { CornerUpLeft, SendHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { t } from "../../i18n";
 import PlatformBadge from "./PlatformBadge";
 
 import { getReplyMaxLength } from "../../lib/chat/reply";
@@ -49,14 +50,14 @@ export default function ReplyBar({ message, sending, onSend, onCancel }: Readonl
                 <PlatformBadge platform={message.platform} />
 
                 <span>
-                    Respondiendo a <strong>{message.user.displayName}</strong>
+                    {t("replyBar.replyingTo")} <strong>{message.user.displayName}</strong>
                     {quoted && <>: {quoted}</>}
                 </span>
 
                 <button
                     type="button"
-                    aria-label="Cancelar respuesta"
-                    title="Cancelar (Esc)"
+                    aria-label={t("replyBar.cancelReply")}
+                    title={t("replyBar.cancelEsc")}
                     onClick={onCancel}
                     disabled={sending}
                 >
@@ -78,8 +79,8 @@ export default function ReplyBar({ message, sending, onSend, onCancel }: Readonl
                     maxLength={maxLength}
                     placeholder={
                         message.platform === Platform.YouTube
-                            ? `YouTube no tiene respuestas: se enviará como @${message.user.displayName.replace(/^@/, "")}`
-                            : "Escribe tu respuesta..."
+                            ? t("replyBar.youtubeHasNoRepliesItWill", { name: message.user.displayName.replace(/^@/, "") })
+                            : t("replyBar.writeYourReply")
                     }
                     disabled={sending}
                     onChange={event => setText(event.target.value)}
@@ -94,7 +95,7 @@ export default function ReplyBar({ message, sending, onSend, onCancel }: Readonl
                     disabled={sending || !text.trim()}
                 >
                     <SendHorizontal size={14} />
-                    {sending ? "Enviando..." : "Responder"}
+                    {sending ? t("replyBar.sending") : t("replyBar.reply")}
                 </button>
             </form>
         </div>

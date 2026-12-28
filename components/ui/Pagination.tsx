@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import useTranslation from "../../i18n/useTranslation";
 import NumberInput from "./NumberInput";
 
 interface Props {
@@ -35,6 +36,8 @@ function PageButton({
  * Navegación entre páginas con número de página editable.
  */
 export default function Pagination({ page, totalPages, onChange }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     const [input, setInput] = useState(String(page));
 
     useEffect(() => {
@@ -59,18 +62,18 @@ export default function Pagination({ page, totalPages, onChange }: Readonly<Prop
     return (
         <nav
             className="panel-pagination"
-            aria-label="Paginación"
+            aria-label={t("pagination.label")}
         >
             <PageButton
                 icon={ChevronsLeft}
-                label="Primera página"
+                label={t("pagination.first")}
                 disabled={page <= 1}
                 onClick={() => goTo(1)}
             />
 
             <PageButton
                 icon={ChevronLeft}
-                label="Página anterior"
+                label={t("pagination.previous")}
                 disabled={page <= 1}
                 onClick={() => goTo(page - 1)}
             />
@@ -81,7 +84,7 @@ export default function Pagination({ page, totalPages, onChange }: Readonly<Prop
                         min={1}
                         max={totalPages}
                         value={input}
-                        aria-label="Número de página"
+                        aria-label={t("pagination.page")}
                         onChange={event => setInput(event.target.value)}
                         onBlur={() => goTo(Number(input))}
                         onKeyDown={event => {
@@ -92,19 +95,19 @@ export default function Pagination({ page, totalPages, onChange }: Readonly<Prop
                     />
                 </div>
 
-                <span>de {totalPages}</span>
+                <span>{t("pagination.of", { total: totalPages })}</span>
             </div>
 
             <PageButton
                 icon={ChevronRight}
-                label="Página siguiente"
+                label={t("pagination.next")}
                 disabled={page >= totalPages}
                 onClick={() => goTo(page + 1)}
             />
 
             <PageButton
                 icon={ChevronsRight}
-                label="Última página"
+                label={t("pagination.last")}
                 disabled={page >= totalPages}
                 onClick={() => goTo(totalPages)}
             />

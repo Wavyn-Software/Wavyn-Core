@@ -2,6 +2,8 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface NumberInputProps extends Omit<
     React.InputHTMLAttributes<HTMLInputElement>,
     "value" | "onChange" | "min" | "max" | "step" | "disabled" | "placeholder" | "className"
@@ -31,6 +33,8 @@ export default function NumberInput({
     disabled = false,
     ...inputProps
 }: Readonly<NumberInputProps>) {
+    const { t } = useTranslation();
+
     const currentValue = typeof value === "string" ? Number.parseFloat(value) : value;
 
     const placeholderValue = typeof placeholder === "number" ? String(placeholder) : placeholder;
@@ -148,7 +152,7 @@ export default function NumberInput({
                     className="panel-number-input__arrow panel-number-input__arrow--up"
                     onClick={increment}
                     disabled={canIncrement || disabled}
-                    aria-label="Aumentar"
+                    aria-label={t("numberInput.increase")}
                 >
                     <ChevronUp size={13} />
                 </button>
@@ -158,7 +162,7 @@ export default function NumberInput({
                     className="panel-number-input__arrow panel-number-input__arrow--down"
                     onClick={decrement}
                     disabled={canDecrement || disabled}
-                    aria-label="Disminuir"
+                    aria-label={t("numberInput.decrease")}
                 >
                     <ChevronDown size={13} />
                 </button>

@@ -4,6 +4,7 @@ import { ExternalLink, Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
 
+import { t } from "../../i18n";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 import { Switch } from "../Panel/Fields";
 import NumberInput from "../ui/NumberInput";
@@ -87,7 +88,8 @@ function DurationChoice({
 /** Puntos del canal que cuesta cada voto extra, al activarlos. */
 const DEFAULT_EXTRA_POINTS = 100;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
+const errorText = (error: unknown) =>
+    error instanceof Error ? error.message : t("blockedTermsSection.theActionCouldNotBeCompleted");
 
 /** Segundos que quedan desde `startedAt`, o null si ya ha pasado. */
 function remaining(startedAt: string | null, seconds: number, now: number) {
@@ -123,8 +125,8 @@ function OptionsEditor({
                         value={option}
                         maxLength={25}
                         disabled={disabled}
-                        placeholder={`Opción ${index + 1}`}
-                        aria-label={`Opción ${index + 1}`}
+                        placeholder={t("pollsSection.option", { value: index + 1 })}
+                        aria-label={t("pollsSection.option", { value: index + 1 })}
                         onChange={event => onChange(options.map((item, i) => (i === index ? event.target.value : item)))}
                     />
 
@@ -132,7 +134,7 @@ function OptionsEditor({
                         <button
                             type="button"
                             className="polls__icon-button"
-                            title="Quitar la opción"
+                            title={t("pollsSection.removeTheOption")}
                             disabled={disabled}
                             onClick={() => onChange(options.filter((_, i) => i !== index))}
                         >
@@ -150,7 +152,7 @@ function OptionsEditor({
                     onClick={() => onChange([...options, ""])}
                 >
                     <Plus size={13} />
-                    Añadir opción
+                    {t("pollsSection.addOption")}
                 </button>
             )}
         </div>
@@ -205,10 +207,23 @@ interface Props {
 }
 
 /** Encuestas y predicciones de Twitch: crear una, verla en directo y terminarla. */
-export default function PollsSection({ extra, blocked, kickLink, openLink, only, updateMethod = "PATCH", reconnect }: Readonly<Props>) {
+export default function PollsSection({
+    extra,
+    blocked,
+    kickLink,
+    openLink,
+    only,
+    updateMethod = "PATCH",
+    reconnect
+}: Readonly<Props>) {
     const toast = useToast();
 
-    const sectionTitle = only === "poll" ? "Encuestas" : only === "prediction" ? "Predicciones" : "Encuestas y predicciones";
+    const sectionTitle =
+        only === "poll"
+            ? t("pollsSection.polls")
+            : only === "prediction"
+              ? t("pollsSection.predictions")
+              : t("pollsSection.pollsAndPredictions");
 
     const [polls, setPolls] = useState<Polls | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -256,7 +271,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
             await load();
             return true;
         } catch (error) {
-            toast.error({ title: "No se pudo completar la acción", message: errorText(error) });
+            toast.error({ title: t("pollsSection.theActionCouldNotBeCompleted"), message: errorText(error) });
             return false;
         } finally {
             setBusy(false);
@@ -268,14 +283,14 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
             icon={siKick}
             label="Kick"
         >
-            <p className="stream-info__notice">Kick no tiene encuestas ni predicciones en su API: se hacen desde su chat.</p>
+            <p className="stream-info__notice">{t("pollsSection.kickHasNoPollsOrPredictions")}</p>
             <div className="polls__links">
                 <button
                     type="button"
                     className="panel-button"
                     onClick={() => openLink(kickLink)}
                 >
-                    Hacerlas en el chat de Kick
+                    {t("pollsSection.runThemInTheKickChat")}
                     <ExternalLink size={13} />
                 </button>
             </div>
@@ -301,7 +316,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                     className="panel-button"
                                     onClick={() => openLink(blocked.link ?? "")}
                                 >
-                                    Abrir Twitch
+                                    {t("pollsSection.openTwitch")}
                                     <ExternalLink size={13} />
                                 </button>
                             </div>
@@ -326,7 +341,11 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
             <div className="polls__current">
                 <strong>{current.title}</strong>
                 <small>
-                    {pollActive ? (left !== null ? `Termina en ${formatTime(left)}` : "Terminando...") : "Última encuesta"}
+                    {pollActive
+                        ? left !== null
+                            ? t("pollsSection.endsIn", { time: formatTime(left) })
+                            : t("pollsSection.ending")
+                        : t("pollsSection.lastPoll")}
                 </small>
 
                 <Results
@@ -334,7 +353,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                         id: choice.id,
                         title: choice.title,
                         value: choice.votes,
-                        detail: `${choice.votes} votos`
+                        detail: t("pollsSection.votes", { count: choice.votes })
                     }))}
                 />
 
@@ -345,20 +364,28 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                             className="panel-button"
                             disabled={busy}
                             onClick={() =>
-                                void send(updateMethod, { kind: "poll", id: current.id, status: "TERMINATED" }, "Encuesta terminada")
+                                void send(
+                                    updateMethod,
+                                    { kind: "poll", id: current.id, status: "TERMINATED" },
+                                    t("pollsSection.pollEnded")
+                                )
                             }
                         >
-                            Terminar y mostrar el resultado
+                            {t("pollsSection.endAndShowTheResult")}
                         </button>
                         <button
                             type="button"
                             className="panel-button"
                             disabled={busy}
                             onClick={() =>
-                                void send(updateMethod, { kind: "poll", id: current.id, status: "ARCHIVED" }, "Encuesta quitada")
+                                void send(
+                                    updateMethod,
+                                    { kind: "poll", id: current.id, status: "ARCHIVED" },
+                                    t("pollsSection.pollRemoved")
+                                )
                             }
                         >
-                            Quitar sin resultado
+                            {t("pollsSection.removeWithoutAResult")}
                         </button>
                     </div>
                 )}
@@ -371,13 +398,13 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
         const statusText =
             current.status === "ACTIVE"
                 ? left !== null
-                    ? `Apuestas abiertas: ${formatTime(left)}`
-                    : "Cerrando apuestas..."
+                    ? t("pollsSection.predictionsOpen", { time: formatTime(left) })
+                    : t("pollsSection.closingPredictions")
                 : current.status === "LOCKED"
-                  ? "Apuestas cerradas: elige el resultado"
+                  ? t("pollsSection.predictionsClosedChooseTheOutcome")
                   : current.status === "RESOLVED"
-                    ? "Última predicción"
-                    : "Última predicción (cancelada)";
+                    ? t("pollsSection.lastPrediction")
+                    : t("pollsSection.lastPredictionCanceled");
 
         return (
             <div className="polls__current">
@@ -389,7 +416,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                         id: outcome.id,
                         title: outcome.title,
                         value: outcome.points,
-                        detail: `${outcome.users} personas · ${outcome.points} puntos`,
+                        detail: t("pollsSection.outcomeDetail", { users: outcome.users, points: outcome.points }),
                         winner: outcome.id === current.winnerId
                     }))}
                 />
@@ -405,11 +432,11 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                     void send(
                                         updateMethod,
                                         { kind: "prediction", id: current.id, status: "LOCKED" },
-                                        "Apuestas cerradas"
+                                        t("pollsSection.predictionsClosed")
                                     )
                                 }
                             >
-                                Cerrar apuestas
+                                {t("pollsSection.closePredictions")}
                             </button>
                         )}
                         {current.outcomes.map(outcome => (
@@ -422,27 +449,27 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                     void send(
                                         updateMethod,
                                         { kind: "prediction", id: current.id, status: "RESOLVED", winner: outcome.id },
-                                        `Gana «${outcome.title}»`
+                                        t("polls.wins", { title: outcome.title })
                                     )
                                 }
                             >
-                                Gana «{outcome.title}»
+                                {t("polls.wins", { title: outcome.title })}
                             </button>
                         ))}
                         <button
                             type="button"
                             className="panel-button"
                             disabled={busy}
-                            title="Devuelve los puntos apostados"
+                            title={t("pollsSection.refundsThePoints")}
                             onClick={() =>
                                 void send(
                                     updateMethod,
                                     { kind: "prediction", id: current.id, status: "CANCELED" },
-                                    "Predicción cancelada"
+                                    t("pollsSection.predictionCanceled")
                                 )
                             }
                         >
-                            Cancelar y devolver los puntos
+                            {t("pollsSection.cancelAndRefundThePoints")}
                         </button>
                     </div>
                 )}
@@ -455,10 +482,10 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
             title={sectionTitle}
             description={
                 only === "poll"
-                    ? "Solo puede haber una encuesta a la vez."
+                    ? t("pollsSection.thereCanOnlyBeOnePoll")
                     : only === "prediction"
-                      ? "Solo puede haber una predicción a la vez."
-                      : "Solo puede haber una encuesta y una predicción a la vez."
+                      ? t("pollsSection.thereCanOnlyBeOnePrediction")
+                      : t("pollsSection.thereCanOnlyBeOnePoll2")
             }
         >
             <div className="polls__columns">
@@ -467,19 +494,15 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                     label="Twitch"
                 >
                     {loadError && <p className="stream-info__notice">{loadError}</p>}
-                    {!polls && !loadError && <p className="stream-info__notice">Cargando...</p>}
-                    {polls?.needsReconnect && (
-                        <p className="stream-info__notice">
-                            A la cuenta de Twitch le faltan los permisos de las {sectionTitle.toLowerCase()}.
-                        </p>
-                    )}
+                    {!polls && !loadError && <p className="stream-info__notice">{t("blockedTermsSection.loading")}</p>}
+                    {polls?.needsReconnect && <p className="stream-info__notice">{t("polls.missingPermissions")}</p>}
                     {polls?.needsReconnect && reconnect?.(() => void load())}
 
                     {polls && !polls.needsReconnect && (
                         <div className="polls__cards">
                             {only !== "prediction" && (
                                 <section className="stream-info__platform polls">
-                                    <h3>Encuesta</h3>
+                                    <h3>{t("pollsSection.poll")}</h3>
 
                                     {poll && renderPoll(poll)}
 
@@ -497,7 +520,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                         duration,
                                                         points: points || undefined
                                                     },
-                                                    "Encuesta empezada"
+                                                    t("pollsSection.pollStarted")
                                                 ).then(ok => {
                                                     if (!ok) return;
                                                     setPollTitle("");
@@ -511,8 +534,8 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                 value={pollTitle}
                                                 maxLength={60}
                                                 disabled={busy}
-                                                placeholder="Pregunta"
-                                                aria-label="Pregunta de la encuesta"
+                                                placeholder={t("pollsSection.question")}
+                                                aria-label={t("pollsSection.pollQuestion")}
                                                 onChange={event => setPollTitle(event.target.value)}
                                             />
 
@@ -525,7 +548,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                             />
 
                                             <DurationChoice
-                                                label="Duración"
+                                                label={t("moderationModals.duration")}
                                                 options={POLL_DURATIONS}
                                                 value={duration}
                                                 disabled={busy}
@@ -536,7 +559,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                 <Switch
                                                     checked={points > 0}
                                                     disabled={busy}
-                                                    label="Votos extra con puntos del canal"
+                                                    label={t("pollsSection.extraVotesWithChannelPoints")}
                                                     onChange={on => setPoints(on ? DEFAULT_EXTRA_POINTS : 0)}
                                                 />
 
@@ -548,12 +571,12 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                             step={10}
                                                             value={points}
                                                             disabled={busy}
-                                                            aria-label="Puntos por voto extra"
+                                                            aria-label={t("pollsSection.pointsPerExtraVote")}
                                                             onChange={event =>
                                                                 setPoints(Math.max(1, Number(event.target.value) || 1))
                                                             }
                                                         />
-                                                        <span>puntos por voto</span>
+                                                        <span>{t("pollsSection.pointsPerVote")}</span>
                                                     </label>
                                                 )}
                                             </div>
@@ -567,7 +590,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                     choices.filter(choice => choice.trim()).length < 2
                                                 }
                                             >
-                                                Empezar encuesta
+                                                {t("pollsSection.startPoll")}
                                             </button>
                                         </form>
                                     )}
@@ -576,7 +599,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
 
                             {only !== "poll" && (
                                 <section className="stream-info__platform polls">
-                                    <h3>Predicción</h3>
+                                    <h3>{t("pollsSection.prediction")}</h3>
 
                                     {prediction && renderPrediction(prediction)}
 
@@ -593,7 +616,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                         outcomes,
                                                         window: predictionWindow
                                                     },
-                                                    "Predicción empezada"
+                                                    t("pollsSection.predictionStarted")
                                                 ).then(ok => {
                                                     if (!ok) return;
                                                     setPredictionTitle("");
@@ -607,8 +630,8 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                 value={predictionTitle}
                                                 maxLength={45}
                                                 disabled={busy}
-                                                placeholder="¿Qué va a pasar?"
-                                                aria-label="Pregunta de la predicción"
+                                                placeholder={t("pollsSection.whatsGoingToHappen")}
+                                                aria-label={t("pollsSection.predictionQuestion")}
                                                 onChange={event => setPredictionTitle(event.target.value)}
                                             />
 
@@ -621,7 +644,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                             />
 
                                             <DurationChoice
-                                                label="Apuestas abiertas"
+                                                label={t("pollsSection.openFor")}
                                                 options={PREDICTION_WINDOWS}
                                                 value={predictionWindow}
                                                 disabled={busy}
@@ -637,7 +660,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink, only,
                                                     outcomes.filter(outcome => outcome.trim()).length < 2
                                                 }
                                             >
-                                                Empezar predicción
+                                                {t("pollsSection.startPrediction")}
                                             </button>
                                         </form>
                                     )}

@@ -1,5 +1,7 @@
 // components/ui/ConfirmModal.tsx
 
+import useTranslation from "../../i18n/useTranslation";
+
 interface Props {
     open: boolean;
 
@@ -25,13 +27,15 @@ export default function ConfirmModal({
     open,
     title,
     message,
-    confirmText = "Eliminar",
-    cancelText = "Cancelar",
-    loadingText = "Eliminando...",
+    confirmText,
+    cancelText,
+    loadingText,
     loading = false,
     onConfirm,
     onCancel
 }: Readonly<Props>) {
+    const { t } = useTranslation();
+
     if (!open) {
         return null;
     }
@@ -67,7 +71,7 @@ export default function ConfirmModal({
                         disabled={loading}
                         onClick={onCancel}
                     >
-                        {cancelText}
+                        {cancelText ?? t("common.cancel")}
                     </button>
 
                     <button
@@ -76,7 +80,7 @@ export default function ConfirmModal({
                         disabled={loading}
                         onClick={onConfirm}
                     >
-                        {loading ? loadingText : confirmText}
+                        {loading ? (loadingText ?? t("common.deleting")) : (confirmText ?? t("common.delete"))}
                     </button>
                 </div>
             </div>

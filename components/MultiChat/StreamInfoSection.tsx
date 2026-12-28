@@ -5,6 +5,7 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, us
 import { createPortal } from "react-dom";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
+import { t } from "../../i18n";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 import useDropdownPosition from "../../hooks/useDropdownPosition";
 import { apiRequest } from "../../lib/api";
@@ -40,7 +41,7 @@ const color = (platform: StreamInfoPlatform) => `#${ICONS[platform].hex}`;
 
 /** Por qué no se puede cambiar desde aquí en esa plataforma, o null si se puede. */
 function blockedReason(state: StreamInfoState | undefined): string | null {
-    if (!state) return "No está conectada.";
+    if (!state) return t("streamInfoSection.notConnected");
     if ("error" in state) return state.error;
 
     return state.info.blocked;
@@ -92,7 +93,10 @@ function PlatformToggles({
                         style={{ "--platform-color": color(platform) } as CSSProperties}
                         aria-pressed={on}
                         aria-label={PLATFORM_LABELS[platform]}
-                        title={reason ?? `${on ? "No cambiarlo" : "Cambiarlo"} en ${PLATFORM_LABELS[platform]}`}
+                        title={
+                            reason ??
+                            t(on ? "streamInfo.dontChangeOn" : "streamInfo.changeOn", { platform: PLATFORM_LABELS[platform] })
+                        }
                         disabled={disabled || reason !== null}
                         onClick={() => onToggle(platform)}
                     >
@@ -165,7 +169,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
             setCategoryTargets(editable.filter(platform => WITH_CATEGORIES.includes(platform)));
             setTitle(editable.map(titleOf).find(Boolean) ?? "");
         } catch (error) {
-            setLoadError(error instanceof Error ? error.message : "No se ha podido leer la información del directo.");
+            setLoadError(error instanceof Error ? error.message : t("streamInfoSection.couldntReadTheStreamInformation"));
         }
     }, [read]);
 
@@ -177,7 +181,8 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
         const state = loaded?.[platform];
         return state && "info" in state ? state.info : null;
     };
-    const blocked = (platform: StreamInfoPlatform) => (loaded ? blockedReason(loaded[platform]) : "Cargando...");
+    const blocked = (platform: StreamInfoPlatform) =>
+        loaded ? blockedReason(loaded[platform]) : t("blockedTermsSection.loading");
 
     const activeTitle = titleTargets.filter(platform => blocked(platform) === null);
     const activeCategory = categoryTargets.filter(platform => blocked(platform) === null);
@@ -277,17 +282,24 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
 
                     return { platform, error: null };
                 } catch (error) {
-                    return { platform, error: error instanceof Error ? error.message : "No se pudo actualizar el directo." };
+                    return {
+                        platform,
+                        error: error instanceof Error ? error.message : t("streamInfoSection.couldntUpdateTheStream")
+                    };
                 }
             })
         );
 
         const done = results.filter(({ error }) => error === null).map(({ platform }) => PLATFORM_LABELS[platform]);
 
-        if (done.length > 0) toast.success({ title: "Directo actualizado", message: done.join(", ") });
+        if (done.length > 0) toast.success({ title: t("streamInfoSection.streamUpdated"), message: done.join(", ") });
 
         for (const { platform, error } of results) {
-            if (error !== null) toast.error({ title: `No se pudo cambiar en ${PLATFORM_LABELS[platform]}`, message: error });
+            if (error !== null)
+                toast.error({
+                    title: t("streamInfoSection.couldntChangeItOn", { value: PLATFORM_LABELS[platform] }),
+                    message: error
+                });
         }
 
         setChosen(null);
@@ -297,7 +309,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
     }
 
     if (loadError) return <p className="stream-info__notice">{loadError}</p>;
-    if (!loaded) return <p className="stream-info__notice">Cargando la información del directo...</p>;
+    if (!loaded) return <p className="stream-info__notice">{t("streamInfoSection.loadingTheStreamInformation")}</p>;
 
     const connected = PLATFORMS.filter(platform => loaded[platform]);
     // Solo se muestran los campos de las plataformas donde se puede cambiar
@@ -311,7 +323,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
         <div className="stream-info">
             {editable.length > 0 && (
                 <div className="stream-info__row">
-                    <span className="stream-info__row-label">Título</span>
+                    <span className="stream-info__row-label">{t("streamInfoSection.title")}</span>
 
                     <div className="stream-info__field">
                         <PlatformToggles
@@ -326,8 +338,8 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                             type="text"
                             value={title}
                             disabled={saving || activeTitle.length === 0}
-                            placeholder="Título del directo"
-                            aria-label="Título del directo"
+                            placeholder={t("streamInfoSection.streamTitle")}
+                            aria-label={t("streamInfoSection.streamTitle")}
                             onChange={event => setTitle(event.target.value)}
                         />
 
@@ -342,7 +354,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
 
             {categoryPlatforms.length > 0 && (
                 <div className="stream-info__row">
-                    <span className="stream-info__row-label">Categoría</span>
+                    <span className="stream-info__row-label">{t("streamInfoSection.category")}</span>
 
                     <div
                         ref={categoryFieldRef}
@@ -369,8 +381,8 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                             type="text"
                             value={query}
                             disabled={saving || activeCategory.length === 0}
-                            placeholder="Buscar una categoría..."
-                            aria-label="Categoría del directo"
+                            placeholder={t("streamInfoSection.searchForACategory")}
+                            aria-label={t("streamInfoSection.streamCategory")}
                             role="combobox"
                             aria-expanded={suggestionsOpen}
                             onChange={event => {
@@ -387,8 +399,8 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                             <button
                                 type="button"
                                 className="stream-info__undo"
-                                title="Dejar la categoría que tiene"
-                                aria-label="Dejar la categoría que tiene"
+                                title={t("streamInfoSection.keepTheCurrentCategory")}
+                                aria-label={t("streamInfoSection.keepTheCurrentCategory")}
                                 onClick={() => {
                                     setChosen(null);
                                     setQuery("");
@@ -444,8 +456,10 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
 
             {chosen && missing.length > 0 && (
                 <p className="stream-info__notice">
-                    «{chosen.name}» no está en {missing.map(platform => PLATFORM_LABELS[platform]).join(" ni ")}: allí no se
-                    cambia la categoría.
+                    {t("streamInfo.notOn", {
+                        name: chosen.name,
+                        platforms: missing.map(platform => PLATFORM_LABELS[platform]).join(t("streamInfo.nor"))
+                    })}
                 </p>
             )}
 
@@ -461,7 +475,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                                 color={color(platform)}
                                 size={13}
                             />
-                            <span>{now.title || "Sin título"}</span>
+                            <span>{now.title || t("streamInfoSection.untitled")}</span>
                             {now.category && <small>{now.category.name}</small>}
                         </li>
                     );
@@ -484,7 +498,9 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                                 className="panel-button"
                                 onClick={() => openLink(link)}
                             >
-                                Abrir {platform === Platform.YouTube ? "YouTube Studio" : PLATFORM_LABELS[platform]}
+                                {t("streamInfo.open", {
+                                    platform: platform === Platform.YouTube ? "YouTube Studio" : PLATFORM_LABELS[platform]
+                                })}
                                 <ExternalLink size={13} />
                             </button>
                         )}
@@ -500,7 +516,7 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                         disabled={saving || tooLong || (titleChanges.length === 0 && categoryChanges.length === 0)}
                         onClick={() => void save()}
                     >
-                        {saving ? "Guardando..." : "Guardar cambios"}
+                        {saving ? t("streamInfoSection.saving") : t("streamInfoSection.saveChanges")}
                     </button>
                 </div>
             )}
