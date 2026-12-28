@@ -29,9 +29,18 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 
 - APP tiene su feed de actividad (`src/routes/(panel)/panel/activity-feed/page.tsx`) y Moderation su lista (`ActivityList.tsx`, con estilos `moderation-activity`). Los estilos de APP ya están en el core: falta unir el componente.
 
+## Idiomas (todas las aplicaciones)
+
+Hoy todos los textos están en español, escritos en el código.
+
+- [ ] Sistema de traducciones en el core, con los textos de todos los idiomas (`locales`) también aquí: los comunes y los de cada app. El español es el idioma de partida y el que se usa si falta una traducción.
+- [ ] Pasar los textos de la interfaz al sistema: los componentes del core, Wavyn-APP y Wavyn-Moderation. También las fechas y los números, que ahora tienen el formato español.
+- [ ] Los textos de la parte de Rust (`desktop/`: bandeja, notificaciones y errores de la API), con los mismos `locales`.
+- [ ] Instalador (`installer/wavyn.nsi`): que pida el idioma al instalar y lo guarde para la app. Las actualizaciones son silenciosas: no deben preguntar ni cambiar el idioma elegido.
+- [ ] Ajustes: poder cambiar el idioma, con efecto al momento. En Wavyn-APP, en `/settings`; Wavyn-Moderation no tiene esa página, hay que decidir dónde.
+
 ## Fuera del Multi Chat
 
-- Crear el secreto `WAVYN_CORE_TOKEN` en los repositorios de Wavyn-APP y Wavyn-Moderation (el paso "Dar acceso a Wavyn-Core" de `auto-version-bump.yml` lo necesita para descargar el core).
 - server-backend: mongodb 8 necesita Node 22.24 o superior en producción.
 - `pnpm lint` de Wavyn-APP no funciona: typescript-eslint aún no admite TypeScript 7.
 
