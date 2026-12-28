@@ -883,6 +883,78 @@ button.multi-chat-panel__author-name {
   }
 }
 
+// Selector de emotes, sobre el campo
+.multi-chat-panel__emotes {
+  position: absolute;
+  left: 12px;
+  bottom: calc(100% + 4px);
+  z-index: 6;
+  width: min(360px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid $border-soft;
+  border-radius: 8px;
+  background: $surface;
+  box-shadow: 0 8px 24px rgba(#000, 0.35);
+
+  h3 {
+    @include eyebrow;
+
+    margin: 0 0 4px;
+  }
+
+  p {
+    margin: 0;
+    padding: 24px 12px;
+    color: $text-muted;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  &-list {
+    @include thin-scrollbar;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 2px;
+
+    button {
+      height: 40px;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(#fff, 0.06);
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 32px;
+      object-fit: contain;
+    }
+  }
+}
+
 // Comandos sugeridos al escribir "/", sobre el campo
 .multi-chat-panel__commands {
   @include thin-scrollbar;

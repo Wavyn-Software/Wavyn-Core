@@ -112,6 +112,18 @@ class SevenTVEmoteService {
         }
     }
 
+    /** Los emotes de 7TV del canal, sin los globales. */
+    async loadChannel(platform: Platform, userId: string): Promise<SevenTVEmote[]> {
+        const [all, global] = await Promise.all([this.load(platform, userId), this.loadGlobalEmotes()]);
+
+        return [...all].filter(([name, { id }]) => global.get(name)?.id !== id).map(([, emote]) => emote);
+    }
+
+    /** Los emotes de 7TV de todos los canales. */
+    async loadGlobal(): Promise<SevenTVEmote[]> {
+        return [...(await this.loadGlobalEmotes()).values()];
+    }
+
     clear(): void {
         this.cache.clear();
         this.globalCache = null;

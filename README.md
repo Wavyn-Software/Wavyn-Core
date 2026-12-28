@@ -46,7 +46,7 @@ El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP
 | `i18n` | Las traducciones de todas las aplicaciones. |
 | `components/ui` | Piezas básicas: Select, Modal, Toast, Skeleton, Pagination, ColorPicker... |
 | `components/Layout`, `components/Panel` | Cabeceras, tooltips, secciones y campos de los paneles. |
-| `components/MultiChat` | Mensajes, campo para escribir, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
+| `components/MultiChat` | La vista entera del chat (`ChatView`), mensajes, campo para escribir, selector de emotes, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
 | `components/Moderation` | Historial, modos del chat, términos bloqueados y solicitudes de desbaneo. |
 | `components/Activity` | Las filas y los días del feed de actividad. |
 | `components/Update` | La página de actualización y los cambios de cada versión. |

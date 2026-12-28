@@ -96,6 +96,18 @@ const openInNewWindow = (url: string) => void window.open(url, "_blank", "noopen
 /** Lo que cada app pasa al campo para escribir: cómo envía los mensajes y los comandos. */
 export type ChatViewComposer = Omit<ChatComposerProps, "isAvailable" | "chatters" | "onCommandResult" | "onPin">;
 
+/** Las llamadas de cada app a su servidor. */
+export interface ChatViewActions {
+    reply: (message: ChatMessage, text: string) => Promise<void>;
+    moderate: (platform: Platform, request: ModerationRequest) => Promise<void>;
+    decideAutoMod: (message: AutoModMessage, decision: "ALLOW" | "DENY") => Promise<void>;
+    /** Borra un aviso en su plataforma, si es un mensaje real de su chat. */
+    deleteNotice?: (message: ChatMessage) => Promise<void>;
+    loadUserInfo: (message: ChatMessage) => Promise<UserCardInfo>;
+    /** Las sanciones del usuario, si se piden aparte de sus datos. */
+    loadUserSanctions?: (message: ChatMessage) => Promise<Sanction[]>;
+}
+
 interface Props {
     /** Los mensajes del chat, del más antiguo al más reciente. */
     messages: readonly ChatMessage[];
@@ -119,17 +131,7 @@ interface Props {
     /** Si el mensaje es de la propia cuenta (se puede borrar siempre). */
     isSelf?: (message: ChatMessage) => boolean;
 
-    /** Las llamadas de cada app a su servidor. */
-    actions: {
-        reply: (message: ChatMessage, text: string) => Promise<void>;
-        moderate: (platform: Platform, request: ModerationRequest) => Promise<void>;
-        decideAutoMod: (message: AutoModMessage, decision: "ALLOW" | "DENY") => Promise<void>;
-        /** Borra un aviso en su plataforma, si es un mensaje real de su chat. */
-        deleteNotice?: (message: ChatMessage) => Promise<void>;
-        loadUserInfo: (message: ChatMessage) => Promise<UserCardInfo>;
-        /** Las sanciones del usuario, si se piden aparte de sus datos. */
-        loadUserSanctions?: (message: ChatMessage) => Promise<Sanction[]>;
-    };
+    actions: ChatViewActions;
     /** Sus últimos mensajes, si los tiene la app (sin ella, los da `loadUserInfo`). */
     userMessages?: (platform: Platform, userId: string) => UserMessage[];
     /** Lo que se ofrece si a la cuenta le falta el permiso para saber si el usuario sigue el canal. */
@@ -363,34 +365,34 @@ export default function ChatView({
                         ))}
                     </AnimatePresence>
                 </div>
+
+                {scroll.chatPaused && (
+                    <button
+                        type="button"
+                        className="multi-chat-panel__scroll-paused"
+                        onClick={() => scroll.scrollToBottom(true)}
+                    >
+                        <span className="multi-chat-panel__scroll-paused-status">
+                            <PausedStatus
+                                reason={scroll.pausedReason}
+                                countdown={scroll.cursorCountdown}
+                                animationKey={scroll.cursorAnimationKey}
+                            />
+
+                            {scroll.hasNewMessages && (
+                                <span className="multi-chat-panel__scroll-paused-count">
+                                    {t("chatView.newMessages", { count: scroll.newMessagesCount })}
+                                </span>
+                            )}
+                        </span>
+
+                        <span className="multi-chat-panel__scroll-paused-hover">
+                            <ArrowDown size={12} />
+                            <span>{t("chatView.scrollToTheEndOfThe")}</span>
+                        </span>
+                    </button>
+                )}
             </div>
-
-            {scroll.chatPaused && (
-                <button
-                    type="button"
-                    className="multi-chat-panel__scroll-paused"
-                    onClick={() => scroll.scrollToBottom(true)}
-                >
-                    <span className="multi-chat-panel__scroll-paused-status">
-                        <PausedStatus
-                            reason={scroll.pausedReason}
-                            countdown={scroll.cursorCountdown}
-                            animationKey={scroll.cursorAnimationKey}
-                        />
-
-                        {scroll.hasNewMessages && (
-                            <span className="multi-chat-panel__scroll-paused-count">
-                                {t("chatView.newMessages", { count: scroll.newMessagesCount })}
-                            </span>
-                        )}
-                    </span>
-
-                    <span className="multi-chat-panel__scroll-paused-hover">
-                        <ArrowDown size={12} />
-                        <span>{t("chatView.scrollToTheEndOfThe")}</span>
-                    </span>
-                </button>
-            )}
 
             {userCard.message && (
                 <UserCard
@@ -471,6 +473,8 @@ export default function ChatView({
                     onConfirm={(durationSeconds, text) => void pin.confirmPin(durationSeconds, text)}
                 />
             )}
+
+            {tooltip.portal}
         </>
     );
 }

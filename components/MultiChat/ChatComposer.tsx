@@ -30,10 +30,12 @@ import {
 } from "../../lib/chat/chatSuggestions";
 import { buildCommand, commandParams, findCommand, missingParam, typedCommand } from "../../lib/chat/slashCommands";
 
+import { type ChatEmoteGroup, insertEmote } from "../../lib/chat/emotes";
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, type SendPlatform, type SendResult } from "../../lib/chat/send";
 
 import type { StreamCategory } from "../../shared/StreamCategory";
 import { Platform } from "../../shared/Platform";
+import EmotePicker from "./EmotePicker";
 
 const PLATFORM_INFO: Record<SendPlatform, { label: string; icon: SimpleIcon; color: string }> = {
     [Platform.Twitch]: { label: "Twitch", icon: siTwitch, color: `#${siTwitch.hex}` },
@@ -76,6 +78,8 @@ export interface ChatComposerProps {
      * clic: ahí, se abre desde el aviso).
      */
     openPageAtOnce?: boolean;
+    /** Los emotes que se pueden escribir en los chats indicados. Sin ella, no hay selector. */
+    loadEmotes?: (platforms: SendPlatform[]) => Promise<ChatEmoteGroup[]>;
 }
 
 /** Un comando escrito en bloques, como en Discord: su nombre y un recuadro por parámetro. */
@@ -109,7 +113,8 @@ export default function ChatComposer({
     isOwnTarget = () => true,
     openLink,
     openPage = openLink,
-    openPageAtOnce = false
+    openPageAtOnce = false,
+    loadEmotes
 }: Readonly<ChatComposerProps>) {
     const toast = useToast();
 
@@ -215,6 +220,18 @@ export default function ChatComposer({
         else textareaRef.current?.focus({ preventScroll: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al terminar de enviar
     }, [sending]);
+
+    /** Escribe un emote donde está el cursor. */
+    function addEmote(name: string) {
+        const textarea = textareaRef.current;
+        const result = insertEmote(text, name, textarea?.selectionStart ?? text.length, textarea?.selectionEnd ?? text.length);
+        if (result.text.trimEnd().length > SEND_MAX_LENGTH) return;
+
+        setText(result.text.slice(0, SEND_MAX_LENGTH));
+        setSuggestionsClosed(true);
+        // Sin quitar el foco del buscador: así se eligen varios seguidos
+        requestAnimationFrame(() => textarea?.setSelectionRange(result.cursor, result.cursor));
+    }
 
     /** Pasa a escribir el comando en bloques, en su primer parámetro. */
     function startSlash(command: ChatCommandInfo) {
@@ -710,6 +727,15 @@ export default function ChatComposer({
                 >
                     <Pin size={14} />
                 </button>
+            )}
+
+            {loadEmotes && (
+                <EmotePicker
+                    load={() => loadEmotes(targets)}
+                    chats={targets.join(",")}
+                    disabled={sending || slash !== null || targets.length === 0}
+                    onPick={addEmote}
+                />
             )}
 
             {slash ? (
