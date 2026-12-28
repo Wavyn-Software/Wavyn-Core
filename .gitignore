@@ -3,3 +3,10 @@ dist/
 .env
 .env.*
 !.env.example
+
+# agentes de IA
+.agent/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
