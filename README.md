@@ -1,22 +1,24 @@
+<div align="center">
+
 # Wavyn-Core
 
-Componentes, hooks, modelos y estilos comunes de las aplicaciones de Wavyn: **Wavyn - APP**, **Wavyn - Moderation** y las
-que vengan. Así todas tienen el mismo diseño, el de Wavyn - APP, sin copiar código entre repos.
+Los componentes, hooks, modelos y estilos que comparten las aplicaciones de Wavyn.
+
+[![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](LICENSE)
+
+</div>
+
+[Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP) y
+[Wavyn - Moderation](https://github.com/Wavyn-Software/Wavyn-Moderation) usan este paquete para tener el mismo diseño sin
+copiar código. Está pensado para ellas: puede cambiar sin avisar y no se publica en npm.
 
 ## Uso
 
-En la app:
-
-```jsonc
-// package.json
-"dependencies": {
-    "@wavyn/core": "github:Wavyn-Software/Wavyn-Core"
-}
+```bash
+pnpm add github:Wavyn-Software/Wavyn-Core
 ```
 
-El lockfile de la app fija el commit. Tras subir un cambio del core a `main`, en cada app: `pnpm update @wavyn/core`.
-Mientras este repositorio sea privado, GitHub Actions necesita en cada app el secreto `WAVYN_CORE_TOKEN` (un token con
-permiso de lectura de su contenido); si es público, no hace falta.
+Cada archivo se importa por su ruta:
 
 ```ts
 import Select from "@wavyn/core/components/ui/Select";
@@ -25,45 +27,52 @@ import { Platform } from "@wavyn/core/shared/Platform";
 ```
 
 ```scss
-// src/styles/main.scss
+// src/styles/main.scss, antes que los estilos de la app
 @use "@wavyn/core/styles";
 
-// En los estilos de la app
+// En los demás archivos de estilos
 @use "@wavyn/core/styles/variables" as *;
 @use "@wavyn/core/styles/mixins" as *;
 ```
 
-El core es código fuente y se compila con la app. Para que use el React de la app y no el suyo, cada app tiene en
-`vite.config.ts` un `resolve.dedupe` y en `tsconfig.json` unos `paths` con los paquetes del core (ver `peerDependencies`).
+El paquete es código fuente sin compilar: lo compila cada app con su Vite. Para que haya una sola copia de React, la app
+necesita los paquetes de `peerDependencies`, y ponerlos en `resolve.dedupe` (`vite.config.ts`) y en `paths` (`tsconfig.json`).
+El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP/blob/dev/vite.config.ts) sirve de ejemplo.
 
 ## Contenido
 
-| Carpeta                 | Qué hay                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `components/ui`         | Select, Modal, ConfirmModal, ConfirmButton, Toast, Skeleton, Loading, NumberInput, Pagination, ColorPicker, CopyButton |
-| `components/Layout`     | AppTooltip, PageHeader                                                                      |
-| `components/Panel`      | PanelSection, HeaderToggle, PlatformTabs, Fields, AlignmentButtons, ResetButton             |
-| `components/Update`     | Página de actualización y changelog                                                         |
-| `components/Icons`      | SimpleIconComponent                                                                         |
-| `components/MultiChat`  | Mensaje del chat, ficha del usuario, barra de respuesta, modales de moderación y de fijar, insignia y logo de plataforma |
-| `toast`                 | ToastProvider y useToast                                                                    |
-| `hooks`                 | useTooltip, useDropdownPosition, useImageColor, useChatScrollPause                          |
-| `lib`                   | Colores, `apiRequest` y, en `lib/chat`, fragmentos, plataformas, moderación, fijar, respuestas, avisos y ficha del usuario |
-| `shared`                | Platform, Alignment y los modelos del chat (ChatMessage, AutoMod, encuestas, recompensas de Kick, desbaneos, modos, canjes) |
-| `services`, `config`    | Emotes de 7TV y las URL externas comunes (emojis, 7TV)                                      |
-| `styles`                | Variables, mixins, scrollbar y los estilos de todo lo anterior                              |
+| Carpeta | Qué hay |
+| --- | --- |
+| `components/ui` | Piezas básicas: Select, Modal, Toast, Skeleton, Pagination, ColorPicker... |
+| `components/Layout`, `components/Panel` | Cabeceras, tooltips, secciones y campos de los paneles. |
+| `components/MultiChat` | Mensajes, campo para escribir, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
+| `components/Moderation` | Historial, modos del chat, términos bloqueados y solicitudes de desbaneo. |
+| `components/Activity` | Las filas y los días del feed de actividad. |
+| `components/Update` | La página de actualización y los cambios de cada versión. |
+| `components/Icons` | Los iconos de marcas. |
+| `toast` | `ToastProvider` y `useToast`. |
+| `hooks` | Tooltips, posición de los desplegables, color de una imagen y pausa del desplazamiento del chat. |
+| `lib` | Colores, llamadas a la API y, en `lib/chat`, la lógica del chat: comandos, fragmentos, moderación, respuestas... |
+| `shared` | Los modelos comunes: plataformas, mensajes, encuestas, canjes, historial de moderación... |
+| `services`, `config` | Los emotes de 7TV y las direcciones externas. |
+| `styles` | Variables, mixins y los estilos de todo lo anterior. |
 
-## Comprobar
+## Desarrollo
 
 ```bash
-pnpm i
+git clone https://github.com/Wavyn-Software/Wavyn-Core.git
+cd Wavyn-Core
+pnpm install
 pnpm typecheck
 ```
 
-Y, en cada app, `pnpm typecheck` y `pnpm build`.
+Para probar un cambio en una app antes de subirlo, con las dos carpetas juntas, ejecuta en la app `pnpm add ../Wavyn-Core`.
+Al terminar, vuelve a la versión de GitHub con `pnpm add github:Wavyn-Software/Wavyn-Core`.
 
-Para probar un cambio en una app antes de subirlo: `pnpm add ../Wavyn-Core` en la app, y al terminar volver a la
-dependencia de GitHub (`pnpm add github:Wavyn-Software/Wavyn-Core`).
+Un cambio aquí afecta a todas las aplicaciones, así que hay que pasar `pnpm typecheck` y `pnpm build` en cada una. Cada app
+fija en su lockfile el commit que usa; para traer el último, `pnpm update @wavyn/core`.
+
+Los imports dentro del paquete son relativos. Lo que solo necesita una aplicación se queda en ella.
 
 ## Licencia
 
