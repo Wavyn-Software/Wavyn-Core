@@ -5,18 +5,18 @@ que vengan. Así todas tienen el mismo diseño, el de Wavyn - APP, sin copiar c�
 
 ## Uso
 
-El repositorio es privado: pnpm lo clona con las credenciales de git del equipo. En la app:
+En la app:
 
 ```jsonc
 // package.json
 "dependencies": {
-    "@wavyn/core": "github:XtoManuel/Wavyn-Core"
+    "@wavyn/core": "github:Wavyn-Software/Wavyn-Core"
 }
 ```
 
 El lockfile de la app fija el commit. Tras subir un cambio del core a `main`, en cada app: `pnpm update @wavyn/core`.
-En GitHub Actions, el paso «Dar acceso a Wavyn-Core» usa el secreto `WAVYN_CORE_TOKEN` (un token con permiso de lectura
-del contenido de este repositorio).
+Mientras este repositorio sea privado, GitHub Actions necesita en cada app el secreto `WAVYN_CORE_TOKEN` (un token con
+permiso de lectura de su contenido); si es público, no hace falta.
 
 ```ts
 import Select from "@wavyn/core/components/ui/Select";
@@ -63,4 +63,8 @@ pnpm typecheck
 Y, en cada app, `pnpm typecheck` y `pnpm build`.
 
 Para probar un cambio en una app antes de subirlo: `pnpm add ../Wavyn-Core` en la app, y al terminar volver a la
-dependencia de GitHub (`pnpm add github:XtoManuel/Wavyn-Core`).
+dependencia de GitHub (`pnpm add github:Wavyn-Software/Wavyn-Core`).
+
+## Licencia
+
+[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las marcas de otras plataformas, no están incluidos.
