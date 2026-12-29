@@ -2,6 +2,8 @@
 
 <a href="README.md"><img src="docs/readme/flags/en.svg" height="16" alt=""> English</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="docs/readme/README.es.md"><img src="docs/readme/flags/es.svg" height="16" alt=""> Español</a>
 
+<img src="icons/Wavyn-Core.png" alt="Wavyn - Core logo" width="112">
+
 # Wavyn - Core
 
 The components, hooks, models and styles shared by the Wavyn apps.
@@ -60,6 +62,7 @@ The [`vite.config.ts` of Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-AP
 | `shared` | The common models: platforms, messages, polls, redemptions, moderation history... |
 | `services`, `config` | 7TV emotes and external addresses. |
 | `styles` | Variables, mixins and the styles of everything above. |
+| `icons` | The icon of each project and of the organization (`Wavyn-Software`). They are drawn by `scripts/icons.py`, which also copies them into an app. |
 
 ## Translations
 
