@@ -1,9 +1,9 @@
 // components/MultiChat/UserCard.tsx
 
-import { AlertTriangle, Ban, CalendarDays, Clock, ExternalLink, Heart, type LucideIcon, Star, X } from "lucide-react";
+import { AlertTriangle, Ban, CalendarDays, Clock, Crown, ExternalLink, Heart, type LucideIcon, Star, X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 
-import { formatDate, t } from "../../i18n";
+import { formatDate, formatNumber, t } from "../../i18n";
 import { describeSanction, type Sanction, timeSince, type UserMessage, type ViewerInfo } from "../../lib/chat/userCard";
 import type { ModerationAction } from "../../lib/chat/moderation";
 import { getAuthorColor } from "../../lib/colors";
@@ -99,7 +99,7 @@ export default function UserCard({
     onOpenLink = openInNewWindow,
     onClose
 }: Readonly<Props>) {
-    const { platform, user, badges } = message;
+    const { platform, user, badges, isBroadcaster } = message;
     const avatar = info?.avatarUrl ?? user.profileImageUrl;
 
     useEffect(() => {
@@ -176,22 +176,41 @@ export default function UserCard({
                 <div className="user-card__body">
                     {platform !== Platform.YouTube && (
                         <ul className="user-card__facts">
-                            <Fact
-                                icon={Heart}
-                                label={t("userCard.followsTheChannel")}
-                            >
-                                {!info ? (
-                                    t("userCard.loading")
-                                ) : info.followedAt ? (
-                                    <Since at={info.followedAt} />
-                                ) : info.followedAt === null ? (
-                                    t("userCard.no")
-                                ) : info.needsReconnect && reconnect ? (
-                                    reconnect
-                                ) : (
-                                    t("userCard.notAvailable")
-                                )}
-                            </Fact>
+                            {/* Nadie puede seguir su propio canal */}
+                            {isBroadcaster ? (
+                                <Fact
+                                    icon={Crown}
+                                    label={t("userCard.channel")}
+                                >
+                                    {t("userCard.owner")}
+                                </Fact>
+                            ) : (
+                                <Fact
+                                    icon={Heart}
+                                    label={t("userCard.followsTheChannel")}
+                                >
+                                    {!info ? (
+                                        t("userCard.loading")
+                                    ) : info.followedAt ? (
+                                        <Since at={info.followedAt} />
+                                    ) : info.followedAt === null ? (
+                                        t("userCard.no")
+                                    ) : info.needsReconnect && reconnect ? (
+                                        reconnect
+                                    ) : (
+                                        t("userCard.notAvailable")
+                                    )}
+                                </Fact>
+                            )}
+
+                            {isBroadcaster && info?.followers !== undefined && (
+                                <Fact
+                                    icon={Heart}
+                                    label={t("userCard.followers")}
+                                >
+                                    {formatNumber(info.followers)}
+                                </Fact>
+                            )}
 
                             {info?.createdAt && (
                                 <Fact
@@ -213,7 +232,7 @@ export default function UserCard({
                         </ul>
                     )}
 
-                    {platform !== Platform.YouTube && (
+                    {platform !== Platform.YouTube && !isBroadcaster && (
                         <section>
                             <h3>
                                 {t("userCard.sanctions")}

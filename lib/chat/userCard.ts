@@ -90,6 +90,8 @@ export interface ViewerInfo {
     /** Desde cuándo sigue el canal: null si no lo sigue y, si falta, no se sabe. */
     followedAt?: number | null;
     subscribedMonths?: number;
+    /** Los seguidores del canal, en la ficha de su dueño. */
+    followers?: number;
     /** No se sabe si sigue el canal porque a la cuenta conectada le falta el permiso. */
     needsReconnect?: boolean;
 }
