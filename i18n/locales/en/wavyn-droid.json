@@ -7,6 +7,7 @@
     "droid.android.cantRotate": "Couldn't rotate it",
     "droid.android.cantStop": "Couldn't turn it off",
     "droid.android.downloaded": "{done} of {total} GB. It is only downloaded the first time.",
+    "droid.android.nothingRunning": "No app is running. Open one in Wavyn - Droid.",
     "droid.android.phone": "Phone",
     "droid.android.rotate": "Rotate",
     "droid.android.run": "Run",

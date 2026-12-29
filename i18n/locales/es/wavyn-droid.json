@@ -7,6 +7,7 @@
     "droid.android.cantRotate": "No se pudo girar",
     "droid.android.cantStop": "No se pudo apagar",
     "droid.android.downloaded": "{done} de {total} GB. Solo se descarga la primera vez.",
+    "droid.android.nothingRunning": "No hay ninguna aplicación ejecutándose. Ábrela en Wavyn - Droid.",
     "droid.android.phone": "Móvil",
     "droid.android.rotate": "Girar",
     "droid.android.run": "Ejecutar",
