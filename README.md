@@ -1,24 +1,27 @@
 <div align="center">
 
-# Wavyn-Core
+<a href="README.md"><img src="docs/readme/flags/en.svg" height="16" alt=""> English</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="docs/readme/README.es.md"><img src="docs/readme/flags/es.svg" height="16" alt=""> Español</a>
 
-Los componentes, hooks, modelos y estilos que comparten las aplicaciones de Wavyn.
+# Wavyn - Core
 
-[![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](LICENSE)
+The components, hooks, models and styles shared by the Wavyn apps.
+
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 </div>
 
-[Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP) y
-[Wavyn - Moderation](https://github.com/Wavyn-Software/Wavyn-Moderation) usan este paquete para tener el mismo diseño sin
-copiar código. Está pensado para ellas: puede cambiar sin avisar y no se publica en npm.
+[Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP),
+[Wavyn - Moderation](https://github.com/Wavyn-Software/Wavyn-Moderation) and
+[Wavyn - Droid](https://github.com/Wavyn-Software/Wavyn-Droid) use this package to share the same design without copying code. It
+is made for them: it can change without notice and it isn't published on npm.
 
-## Uso
+## Usage
 
 ```bash
 pnpm add github:Wavyn-Software/Wavyn-Core
 ```
 
-Cada archivo se importa por su ruta:
+Each file is imported by its path:
 
 ```ts
 import Select from "@wavyn/core/components/ui/Select";
@@ -27,78 +30,78 @@ import { Platform } from "@wavyn/core/shared/Platform";
 ```
 
 ```scss
-// src/styles/main.scss, antes que los estilos de la app
+// src/styles/main.scss, before the styles of the app
 @use "@wavyn/core/styles";
 
-// En los demás archivos de estilos
+// In the other style files
 @use "@wavyn/core/styles/variables" as *;
 @use "@wavyn/core/styles/mixins" as *;
 ```
 
-El paquete es código fuente sin compilar: lo compila cada app con su Vite. Para que haya una sola copia de React, la app
-necesita los paquetes de `peerDependencies`, y ponerlos en `resolve.dedupe` (`vite.config.ts`) y en `paths` (`tsconfig.json`).
-El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP/blob/dev/vite.config.ts) sirve de ejemplo.
+The package is uncompiled source code: each app compiles it with its own Vite. To have a single copy of React, the app needs the
+packages in `peerDependencies`, and has to list them in `resolve.dedupe` (`vite.config.ts`) and in `paths` (`tsconfig.json`).
+The [`vite.config.ts` of Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP/blob/dev/vite.config.ts) is an example.
 
-## Contenido
+## Contents
 
-| Carpeta | Qué hay |
+| Folder | What is in it |
 | --- | --- |
-| `i18n` | Las traducciones de todas las aplicaciones. |
-| `components/ui` | Piezas básicas: Select, Modal, Toast, Skeleton, Pagination, ColorPicker... |
-| `components/Layout`, `components/Panel` | Cabeceras, tooltips, secciones y campos de los paneles. |
-| `components/MultiChat` | La vista entera del chat (`ChatView`), mensajes, campo para escribir, selector de emotes, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
-| `components/Moderation` | Historial, modos del chat, términos bloqueados y solicitudes de desbaneo. |
-| `components/Activity` | Las filas y los días del feed de actividad. |
-| `components/Update` | La página de actualización y los cambios de cada versión. |
-| `components/Icons` | Los iconos de marcas. |
-| `toast` | `ToastProvider` y `useToast`. |
-| `hooks` | Tooltips, posición de los desplegables, color de una imagen y pausa del desplazamiento del chat. |
-| `lib` | Colores, llamadas a la API y, en `lib/chat`, la lógica del chat: comandos, fragmentos, moderación, respuestas... |
-| `shared` | Los modelos comunes: plataformas, mensajes, encuestas, canjes, historial de moderación... |
-| `services`, `config` | Los emotes de 7TV y las direcciones externas. |
-| `styles` | Variables, mixins y los estilos de todo lo anterior. |
+| `i18n` | The translations of all the apps. |
+| `components/ui` | Basic pieces: Select, Modal, Toast, Skeleton, Pagination, ColorPicker... |
+| `components/Layout`, `components/Panel` | Headers, tooltips, and the sections and fields of the panels. |
+| `components/MultiChat` | The whole chat view (`ChatView`), messages, message box, emote picker, user card, polls, Kick rewards and stream information. |
+| `components/Moderation` | History, chat modes, blocked terms and unban requests. |
+| `components/Activity` | The rows and days of the activity feed. |
+| `components/Update` | The update page and the changes in each version. |
+| `components/Icons` | The brand icons. |
+| `toast` | `ToastProvider` and `useToast`. |
+| `hooks` | Tooltips, dropdown position, the color of an image and pausing the chat scroll. |
+| `lib` | Colors, API calls and, in `lib/chat`, the chat logic: commands, fragments, moderation, replies... |
+| `shared` | The common models: platforms, messages, polls, redemptions, moderation history... |
+| `services`, `config` | 7TV emotes and external addresses. |
+| `styles` | Variables, mixins and the styles of everything above. |
 
-## Traducciones
+## Translations
 
-El sistema es el mismo para todas las aplicaciones y está aquí, con sus textos, en `i18n/locales/<idioma>`:
+All the apps use the same system. It lives here, with their texts, in `i18n/locales/<language>`:
 
-| Archivo | Textos |
+| File | Texts |
 | --- | --- |
-| `core.json` | Los comunes. |
-| `wavyn-app.json` | Los de Wavyn - APP (`app.*`). |
-| `wavyn-moderation.json` | Los de Wavyn - Moderation (`moderation.*`). |
-| `wavyn-droid.json` | Los de Wavyn - Droid (`droid.*`). |
+| `core.json` | The common ones. |
+| `wavyn-app.json` | The ones of Wavyn - APP (`app.*`). |
+| `wavyn-moderation.json` | The ones of Wavyn - Moderation (`moderation.*`). |
+| `wavyn-droid.json` | The ones of Wavyn - Droid (`droid.*`). |
 
 ```tsx
 import useTranslation from "@wavyn/core/i18n/useTranslation";
 
 const { t, formatDate, setLocale } = useTranslation();
 
-t("common.cancel"); // Cancelar
-t("changelog.changes", { count: 3 }); // 3 cambios (claves changelog.changes_one y changelog.changes_other)
+t("common.cancel"); // Cancel
+t("changelog.changes", { count: 3 }); // 3 changes (keys changelog.changes_one and changelog.changes_other)
 ```
 
-Fuera de los componentes, `t` se importa de `@wavyn/core/i18n`. Al cambiar de idioma se vuelve a montar la página, así que los
-textos de las constantes de un módulo tienen que ser getters o funciones.
+Outside components, import `t` from `@wavyn/core/i18n`. Changing the language mounts the page again, so the texts in the
+constants of a module have to be getters or functions.
 
-El idioma se elige en el instalador o en los ajustes (`components/ui/LanguageSelect`). La app de escritorio lo guarda en el
-registro de Windows y sirve la página con él en `<html lang>`, de donde lo toma el sistema. La parte de Rust usa estos mismos
-archivos (`desktop/src/i18n.rs`, claves `desktop.*`, `app.desktop.*`, `moderation.desktop.*` y `droid.desktop.*`).
+The language is chosen in the installer or in the settings (`components/ui/LanguageSelect`). The desktop app stores it in the
+Windows registry and serves the page with it in `<html lang>`, where the system reads it. The Rust part uses these same files
+(`desktop/src/i18n.rs`, keys `desktop.*`, `app.desktop.*`, `moderation.desktop.*` and `droid.desktop.*`).
 
-El español es el idioma de partida. Un texto nuevo se añade primero en `es`; si a otro idioma le falta, se muestra en español.
-Para añadir un idioma, crea su carpeta y ponlo en `LOCALES` y `MESSAGES` (`i18n/index.ts`). `pnpm locales` avisa de lo que
-falta y falla si hay claves que no existen o si cambian los `{datos}`.
+Spanish is the source language. Add a new text to `es` first; if another language doesn't have it, it is shown in Spanish. To
+add a language, create its folder and list it in `LOCALES` and `MESSAGES` (`i18n/index.ts`). `pnpm locales` reports what is
+missing, and fails if there are unknown keys or the `{data}` doesn't match.
 
-En el `CHANGELOG.json` de cada app, `description` va en español y los demás idiomas, en `translations`:
+In the `CHANGELOG.json` of each app, `description` is in Spanish and the other languages go in `translations`:
 
 ```json
 { "version": "1.8.0", "description": "...", "translations": { "en": "..." } }
 ```
 
-Lo escribe `scripts/changelog.mjs` en cada versión: el español sale del asunto de los commits y el inglés, de su línea
-`Changelog-en: ...`, al final del mensaje.
+`scripts/changelog.mjs` writes it for each version: Spanish comes from the subject of the commits, and English from their
+`Changelog-en: ...` line, at the end of the message.
 
-## Desarrollo
+## Development
 
 ```bash
 git clone https://github.com/Wavyn-Software/Wavyn-Core.git
@@ -109,14 +112,14 @@ pnpm locales
 pnpm test
 ```
 
-Para probar un cambio en una app antes de subirlo, con las dos carpetas juntas, ejecuta en la app `pnpm add ../Wavyn-Core`.
-Al terminar, vuelve a la versión de GitHub con `pnpm add github:Wavyn-Software/Wavyn-Core`.
+To try a change in an app before pushing it, with the two folders side by side, run `pnpm add ../Wavyn-Core` in the app. When
+you finish, go back to the GitHub version with `pnpm add github:Wavyn-Software/Wavyn-Core`.
 
-Un cambio aquí afecta a todas las aplicaciones, así que hay que pasar `pnpm typecheck` y `pnpm build` en cada una. Cada app
-fija en su lockfile el commit que usa; para traer el último, `pnpm update @wavyn/core`.
+A change here affects every app, so run `pnpm typecheck` and `pnpm build` in each one. Each app pins the commit it uses in its
+lockfile; to get the latest one, `pnpm update @wavyn/core`.
 
-Los imports dentro del paquete son relativos. Lo que solo necesita una aplicación se queda en ella.
+Imports inside the package are relative. What only one app needs stays in that app.
 
-## Licencia
+## License
 
-[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las marcas de otras plataformas, no están incluidos.
+[GPL-3.0](LICENSE). The Wavyn name and logo, and the trademarks of other platforms, are not included.
