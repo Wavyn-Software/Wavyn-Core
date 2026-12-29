@@ -10,7 +10,7 @@ import { addRecent, filterGroups, findRecent, mergeGroups, type PickedEmote, rec
 import type { SendPlatform } from "../../lib/chat/send";
 import { Platform, PLATFORM_LABELS } from "../../shared/Platform";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
-import HoverScroll from "../ui/HoverScroll";
+import WheelScroll from "../ui/WheelScroll";
 
 type Tab = "recent" | "all" | `${"global" | "7tv" | "channel"}-${SendPlatform}`;
 
@@ -223,7 +223,7 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                         }}
                     />
 
-                    <HoverScroll
+                    <WheelScroll
                         className="multi-chat-panel__emotes-tabs"
                         label="Emotes"
                     >
@@ -244,7 +244,7 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                                 text
                             );
                         })}
-                    </HoverScroll>
+                    </WheelScroll>
 
                     <div className="multi-chat-panel__emotes-list">
                         {groups === null ? (

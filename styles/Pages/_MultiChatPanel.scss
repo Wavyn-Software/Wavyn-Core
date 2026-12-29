@@ -924,17 +924,14 @@ button.multi-chat-panel__author-name {
     overflow-y: auto;
   }
 
-  // De dónde son: en una sola fila, que se desliza (HoverScroll)
+  // De dónde son: en una sola fila, que se desliza (WheelScroll)
   &-tabs {
+    @include thin-scrollbar;
+
     display: flex;
     flex: 0 0 auto;
     overflow-x: auto;
     border-bottom: 1px solid $border-soft;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
 
     button {
       position: relative;

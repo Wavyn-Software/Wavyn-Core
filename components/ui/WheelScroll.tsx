@@ -1,4 +1,4 @@
-// components/ui/HoverScroll.tsx
+// components/ui/WheelScroll.tsx
 
 import { type ReactNode, useEffect, useRef } from "react";
 
@@ -8,9 +8,6 @@ interface Props {
     children: ReactNode;
 }
 
-/** Lo que se desliza por cada píxel que se mueve el ratón. */
-const MOUSE_SPEED = 0.45;
-
 /** Lo que se desliza por cada píxel de la rueda. */
 const WHEEL_SPEED = 0.6;
 
@@ -18,10 +15,10 @@ const WHEEL_SPEED = 0.6;
 const SMOOTHNESS = 160;
 
 /**
- * Una fila que no cabe a lo ancho, sin barra: se desliza poco a poco hacia donde se mueve el ratón por encima, con la
- * rueda y, en una pantalla táctil, con el dedo.
+ * Una fila que no cabe a lo ancho: se desliza con su barra, poco a poco con la rueda del ratón y, en una pantalla táctil,
+ * con el dedo. Al pasar el cursor por encima no se mueve.
  */
-export default function HoverScroll({ className, label, children }: Readonly<Props>) {
+export default function WheelScroll({ className, label, children }: Readonly<Props>) {
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -66,11 +63,6 @@ export default function HoverScroll({ className, label, children }: Readonly<Pro
             target = Math.min(max, Math.max(0, target + distance));
         };
 
-        const onPointerMove = (event: PointerEvent) => {
-            // Con el dedo ya se desliza solo
-            if (event.pointerType === "mouse") slide(event.movementX * MOUSE_SPEED);
-        };
-
         const onWheel = (event: WheelEvent) => {
             if (row.scrollWidth <= row.clientWidth) return;
 
@@ -78,13 +70,11 @@ export default function HoverScroll({ className, label, children }: Readonly<Pro
             slide((event.deltaY || event.deltaX) * WHEEL_SPEED);
         };
 
-        row.addEventListener("pointermove", onPointerMove);
         // React los registra como pasivos: no dejaría evitar que se desplace lo de debajo
         row.addEventListener("wheel", onWheel, { passive: false });
 
         return () => {
             cancelAnimationFrame(frame);
-            row.removeEventListener("pointermove", onPointerMove);
             row.removeEventListener("wheel", onWheel);
         };
     }, []);

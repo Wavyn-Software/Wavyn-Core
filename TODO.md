@@ -24,12 +24,11 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 - [x] Instalador: pide el idioma y lo guarda en el registro de Windows. Las actualizaciones no preguntan ni lo cambian.
 - [x] Ajustes: el idioma se cambia al momento (`components/ui/LanguageSelect`), en `/settings` de Wavyn-APP y en los ajustes del perfil de Wavyn-Moderation.
 - [x] Changelog en todos los idiomas (`scripts/changelog.mjs`), con la línea `Changelog-en: ...` de los commits. El historial también está traducido.
-- [ ] Probar a mano el instalador y el cambio de idioma en las aplicaciones instaladas.
+- [x] Probar a mano el instalador y el cambio de idioma en las aplicaciones instaladas.
 
 ## Fuera del Multi Chat
 
 - server-backend: mongodb 8 necesita Node 22.24 o superior en producción.
-- Probar el selector de emotes con las cuentas de verdad, también que Kick muestre como imagen los suyos: hasta ahora, solo con datos simulados.
 - `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7.
 
 ## Cómo probar un cambio del core sin subirlo
