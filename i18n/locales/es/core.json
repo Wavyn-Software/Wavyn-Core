@@ -348,6 +348,7 @@
     "emotePicker.noMatches": "Ningún emote con ese nombre",
     "emotePicker.none": "No hay emotes para los chats elegidos",
     "emotePicker.search": "Buscar un emote",
+    "emotePicker.subscribersOnly": "{name} (solo para suscriptores)",
     "error.back": "Volver atrás",
     "error.home": "Ir al inicio",
     "error.message": "Algo ha fallado al cargar la página. Vuelve a intentarlo en unos segundos.",

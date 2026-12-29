@@ -1,10 +1,10 @@
 // components/MultiChat/EmotePicker.tsx
 
-import { Smile } from "lucide-react";
+import { Lock, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
-import { type ChatEmoteGroup, filterEmotes } from "../../lib/chat/emotes";
+import { type ChatEmote, type ChatEmoteGroup, filterEmotes } from "../../lib/chat/emotes";
 import { PLATFORM_LABELS } from "../../shared/Platform";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
     /** Los chats elegidos, para volver a pedirlos. */
     chats: string;
     disabled?: boolean;
-    onPick: (name: string) => void;
+    onPick: (emote: ChatEmote, group: ChatEmoteGroup) => void;
 }
 
 /** El botón de los emotes del campo para escribir y su lista, con buscador. Se queda abierta para elegir varios. */
@@ -80,6 +80,9 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
         return t(scope === "channel" ? "emotePicker.fromTheChannel" : "emotePicker.forEveryone", { name: label });
     };
 
+    const nameOf = ({ name, subscribersOnly }: ChatEmote) =>
+        subscribersOnly ? t("emotePicker.subscribersOnly", { name }) : name;
+
     return (
         <div ref={rootRef}>
             <button
@@ -113,8 +116,8 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
 
                             // Enter elige el primero: no envía el mensaje
                             event.preventDefault();
-                            const first = search.trim() && found[0]?.emotes[0];
-                            if (first) onPick(first.name);
+                            const group = search.trim() ? found[0] : undefined;
+                            if (group) onPick(group.emotes[0], group);
                         }}
                     />
 
@@ -133,15 +136,16 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                                             <button
                                                 key={emote.id}
                                                 type="button"
-                                                title={emote.name}
-                                                aria-label={emote.name}
-                                                onClick={() => onPick(emote.name)}
+                                                title={nameOf(emote)}
+                                                aria-label={nameOf(emote)}
+                                                onClick={() => onPick(emote, group)}
                                             >
                                                 <img
                                                     src={emote.imageUrl}
                                                     alt=""
                                                     loading="lazy"
                                                 />
+                                                {emote.subscribersOnly && <Lock size={10} />}
                                             </button>
                                         ))}
                                     </div>

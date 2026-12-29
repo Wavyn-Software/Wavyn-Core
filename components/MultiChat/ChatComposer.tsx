@@ -30,7 +30,8 @@ import {
 } from "../../lib/chat/chatSuggestions";
 import { buildCommand, commandParams, findCommand, missingParam, typedCommand } from "../../lib/chat/slashCommands";
 
-import { type ChatEmoteGroup, insertEmote } from "../../lib/chat/emotes";
+import { type ChatEmote, type ChatEmoteGroup, insertEmote } from "../../lib/chat/emotes";
+import { toKickMessage } from "../../lib/chat/kickEmotes";
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, type SendPlatform, type SendResult } from "../../lib/chat/send";
 
 import type { StreamCategory } from "../../shared/StreamCategory";
@@ -143,6 +144,8 @@ export default function ChatComposer({
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const paramRefs = useRef<(HTMLInputElement | null)[]>([]);
+    // Los emotes de Kick elegidos (nombre → id): en su chat se escriben con un código
+    const kickEmotes = useRef(new Map<string, string>());
 
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
 
@@ -222,10 +225,18 @@ export default function ChatComposer({
     }, [sending]);
 
     /** Escribe un emote donde está el cursor. */
-    function addEmote(name: string) {
+    function addEmote({ id, name }: ChatEmote, { source, platform }: ChatEmoteGroup) {
         const textarea = textareaRef.current;
         const result = insertEmote(text, name, textarea?.selectionStart ?? text.length, textarea?.selectionEnd ?? text.length);
-        if (result.text.trimEnd().length > SEND_MAX_LENGTH) return;
+        const emotes = new Map(kickEmotes.current);
+        if (source === "platform" && platform === Platform.Kick) emotes.set(name, id);
+
+        // En Kick cuenta el código, más largo que el nombre
+        const message = result.text.trimEnd();
+        const longest = targets.includes(Platform.Kick) ? toKickMessage(message, emotes) : message;
+        if (longest.length > SEND_MAX_LENGTH) return;
+
+        kickEmotes.current = emotes;
 
         setText(result.text.slice(0, SEND_MAX_LENGTH));
         setSuggestionsClosed(true);
@@ -272,6 +283,27 @@ export default function ChatComposer({
         );
     }
 
+    /** Envía el mensaje a los chats elegidos: a Kick, aparte si lleva emotes suyos, que en los demás se verían como código. */
+    async function sendToTargets(message: string): Promise<SendResult[]> {
+        const kickMessage = toKickMessage(message, kickEmotes.current);
+        const others = targets.filter(platform => platform !== Platform.Kick);
+
+        if (kickMessage === message || others.length === targets.length) return sendMessage(targets, message);
+        if (others.length === 0) return sendMessage(targets, kickMessage);
+
+        // Si uno falla del todo, el otro puede haberse enviado
+        const attempt = (platforms: SendPlatform[], content: string) =>
+            sendMessage(platforms, content).catch((error: unknown): SendResult[] =>
+                platforms.map(platform => ({
+                    platform,
+                    success: false,
+                    error: error instanceof Error ? error.message : undefined
+                }))
+            );
+
+        return (await Promise.all([attempt(others, message), attempt([Platform.Kick], kickMessage)])).flat();
+    }
+
     async function send() {
         if (!canSend) return;
 
@@ -303,7 +335,7 @@ export default function ChatComposer({
 
         try {
             // "//texto" envía "/texto" como mensaje
-            const results = await sendMessage(targets, message.replace(/^\/\//, "/"));
+            const results = await sendToTargets(message.replace(/^\/\//, "/"));
             const failed = results.filter(result => !result.success);
 
             if (failed.length < results.length) {

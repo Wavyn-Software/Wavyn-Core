@@ -348,6 +348,7 @@
     "emotePicker.noMatches": "No emote with that name",
     "emotePicker.none": "There are no emotes for the selected chats",
     "emotePicker.search": "Search for an emote",
+    "emotePicker.subscribersOnly": "{name} (subscribers only)",
     "error.back": "Go back",
     "error.home": "Go to the home page",
     "error.message": "Something went wrong while loading the page. Try again in a few seconds.",
