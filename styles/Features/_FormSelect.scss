@@ -112,7 +112,7 @@
     opacity: 0.6;
   }
 
-  // En línea (cabeceras, junto a un interruptor): más bajo y del ancho de su texto.
+  // En línea (cabeceras, junto a un interruptor): más bajo y del ancho de su opción más larga.
   &--sm {
     width: auto;
     max-width: 100%;
@@ -126,6 +126,25 @@
     padding: 0 8px 0 10px;
 
     font-size: 12px;
+  }
+
+  // Todas las opciones, invisibles y en el mismo sitio: la más larga decide el ancho. El margen es lo que ocupa de más una
+  // opción en el menú, con su marca, para que los dos midan lo mismo.
+  &-sizer {
+    display: grid;
+    min-width: 0;
+    margin-right: 11px;
+    visibility: hidden;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &--sm &-sizer + &-value {
+    position: absolute;
+    left: 11px;
+    right: 30px;
   }
 }
 

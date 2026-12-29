@@ -1,10 +1,10 @@
 // components/ui/Select.tsx
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type ComponentType, type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
 
-import { Check, ChevronDown, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 import useTranslation from "../../i18n/useTranslation";
 import useDropdownPosition from "../../hooks/useDropdownPosition";
@@ -14,8 +14,8 @@ export interface SelectOption<T extends string | number = string> {
     label: string;
     tag?: string;
     description?: string;
-    /** Icono delante de la etiqueta (p. ej. el tipo de alerta). */
-    icon?: LucideIcon;
+    /** Icono delante de la etiqueta (p. ej. el tipo de alerta): de lucide, o un dibujo propio (la bandera de un idioma). */
+    icon?: ComponentType<{ size?: number; className?: string; style?: CSSProperties }>;
     /** Color del icono (p. ej. el del tipo de evento). */
     iconColor?: string;
 }
@@ -26,7 +26,7 @@ interface SelectProps<T extends string | number> {
     value: T;
     options: SelectOption<T>[];
     disabled?: boolean;
-    /** `sm`: más bajo y del ancho de su texto, para ponerlo en línea (en una cabecera, junto a un interruptor...). */
+    /** `sm`: más bajo y del ancho de su opción más larga, para ponerlo en línea (en una cabecera, junto a un interruptor...). */
     size?: "md" | "sm";
     onChange(value: NoInfer<T>): void;
 }
@@ -48,7 +48,10 @@ export default function Select<T extends string | number = string>({
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
+    const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef, {
+        // Por si las opciones llevan algo más que su texto
+        fitContent: size === "sm"
+    });
     const visible = dropdownStyle !== null && dropdownStyle.visibility !== "hidden";
 
     const selectedOption = options.find(option => option.value === value);
@@ -197,6 +200,25 @@ export default function Select<T extends string | number = string>({
                         setOpen(true);
                     }}
                 >
+                    {/* El selector pequeño mide lo que su opción más larga, para no cambiar de tamaño al elegir otra. */}
+                    {size === "sm" && (
+                        <span
+                            className="form-select-sizer"
+                            aria-hidden="true"
+                        >
+                            {options.map(option => (
+                                <span
+                                    key={option.value}
+                                    className="form-select-value"
+                                >
+                                    {option.icon && <option.icon size={14} />}
+                                    <span>{option.label}</span>
+                                    {option.tag && <small>{option.tag}</small>}
+                                </span>
+                            ))}
+                        </span>
+                    )}
+
                     <span className="form-select-value">
                         {selectedOption?.icon && (
                             <selectedOption.icon

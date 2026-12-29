@@ -288,6 +288,8 @@
     "moderation.sections.noGroups": "Todavía no tienes ningún grupo.",
     "moderation.settings.language": "Idioma",
     "moderation.settings.languageDescription": "El idioma de la aplicación.",
+    "moderation.settings.version": "Versión",
+    "moderation.settings.versionDescription": "Las novedades y la última versión de Wavyn - Moderation.",
     "moderation.streamInfoSection.linkTwitchKickOrYouTubeTo": "Vincula Twitch, Kick o YouTube para cambiar el título del directo.",
     "moderation.streamInfoService.kickOnlyLetsYouChangeIt": "Kick solo deja cambiarlo en el canal propio desde otras aplicaciones: sus moderadores, desde el canal.",
     "moderation.streamInfoService.thereIsNoYouTubeStreamLive": "No hay ningún directo de YouTube en emisión ni programado.",

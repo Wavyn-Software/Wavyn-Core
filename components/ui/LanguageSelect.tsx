@@ -6,12 +6,17 @@ import { type Locale, LOCALES, setLocale } from "../../i18n";
 import useTranslation from "../../i18n/useTranslation";
 import { apiRequest } from "../../lib/api";
 import { useToast } from "../../toast/ToastContext";
+import { FLAGS } from "./flags";
 import Select from "./Select";
 
 /** El ajuste del idioma en las apps. Lo guarda la app de escritorio, que también cambia la bandeja y las notificaciones. */
 const SETTING = "application.language";
 
-const OPTIONS = (Object.keys(LOCALES) as Locale[]).map(value => ({ value, label: LOCALES[value].name }));
+const OPTIONS = (Object.keys(LOCALES) as Locale[]).map(value => ({
+    value,
+    label: LOCALES[value].name,
+    icon: FLAGS[value]
+}));
 
 /** Elige el idioma de la app: se guarda en el equipo y se cambia al momento. */
 export default function LanguageSelect() {

@@ -288,6 +288,8 @@
     "moderation.sections.noGroups": "You don't have any groups yet.",
     "moderation.settings.language": "Language",
     "moderation.settings.languageDescription": "The language of the app.",
+    "moderation.settings.version": "Version",
+    "moderation.settings.versionDescription": "What's new and the latest version of Wavyn - Moderation.",
     "moderation.streamInfoSection.linkTwitchKickOrYouTubeTo": "Link Twitch, Kick or YouTube to change the stream title.",
     "moderation.streamInfoService.kickOnlyLetsYouChangeIt": "Kick only lets you change it on your own channel from other apps: moderators can do it from the channel.",
     "moderation.streamInfoService.thereIsNoYouTubeStreamLive": "There is no YouTube stream live or scheduled.",
