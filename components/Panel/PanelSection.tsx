@@ -10,12 +10,17 @@ interface Props {
     /** Atenúa la sección, p. ej. cuando el elemento está oculto. */
     muted?: boolean;
     className?: string;
+    /** Cómo la encuentran los pasos del tutorial de la página: `[data-tutorial="..."]`. */
+    tutorial?: string;
     children?: ReactNode;
 }
 
-export default function PanelSection({ title, description, actions, muted = false, className, children }: Readonly<Props>) {
+export default function PanelSection({ title, description, actions, muted = false, className, tutorial, children }: Readonly<Props>) {
     return (
-        <section className={`panel-section ${muted ? "panel-section--muted" : ""} ${className ?? ""}`}>
+        <section
+            className={`panel-section ${muted ? "panel-section--muted" : ""} ${className ?? ""}`}
+            data-tutorial={tutorial}
+        >
             <header className="panel-section__header">
                 <div className="panel-section__heading">
                     <h2>{title}</h2>

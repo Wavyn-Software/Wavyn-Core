@@ -301,6 +301,7 @@ export default function PollsSection({
         return (
             <PanelSection
                 title={sectionTitle}
+                tutorial="polls"
                 description="Twitch"
             >
                 <div className="polls__columns">
@@ -480,6 +481,7 @@ export default function PollsSection({
     return (
         <PanelSection
             title={sectionTitle}
+            tutorial="polls"
             description={
                 only === "poll"
                     ? t("pollsSection.thereCanOnlyBeOnePoll")

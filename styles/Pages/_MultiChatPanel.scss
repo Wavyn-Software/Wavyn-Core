@@ -846,6 +846,18 @@ button.multi-chat-panel__author-name {
   }
 }
 
+// Una sola línea: lo que no cabe se desliza de lado, sin barra
+textarea.multi-chat-panel__composer-input {
+  height: $control-height;
+  overflow: hidden;
+  white-space: pre;
+
+  &::placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 // Colores del anuncio, sobre el campo mientras el modo anuncio está activo
 .multi-chat-panel__announcement-colors {
   position: absolute;

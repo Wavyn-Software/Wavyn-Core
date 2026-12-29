@@ -5,18 +5,31 @@ import { Link } from "react-router";
 import type { ReactNode } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
+import type { TutorialDefinition } from "../Tutorial/steps";
+import Tutorial from "../Tutorial/Tutorial";
 
 interface Props {
     title: string;
     subtitle?: string;
     actions?: ReactNode;
     actionsClassName?: string;
+    /** El tutorial de la página: se abre la primera vez y se repite con su botón. */
+    tutorial?: TutorialDefinition;
+    /** false mientras la página carga lo que señala el tutorial. */
+    tutorialReady?: boolean;
 }
 
 /**
  * Cabecera de las páginas principales con enlace de vuelta al inicio.
  */
-export default function PageHeader({ title, subtitle, actions, actionsClassName }: Readonly<Props>) {
+export default function PageHeader({
+    title,
+    subtitle,
+    actions,
+    actionsClassName,
+    tutorial,
+    tutorialReady
+}: Readonly<Props>) {
     const { t } = useTranslation();
 
     return (
@@ -37,7 +50,18 @@ export default function PageHeader({ title, subtitle, actions, actionsClassName 
                 </div>
             </div>
 
-            {actions && <div className={`page-header__actions ${actionsClassName ?? ""}`}>{actions}</div>}
+            {(actions || tutorial) && (
+                <div className={`page-header__actions ${actionsClassName ?? ""}`}>
+                    {actions}
+
+                    {tutorial && (
+                        <Tutorial
+                            tutorial={tutorial}
+                            ready={tutorialReady}
+                        />
+                    )}
+                </div>
+            )}
         </header>
     );
 }

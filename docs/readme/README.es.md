@@ -53,6 +53,7 @@ El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP
 | `components/MultiChat` | La vista entera del chat (`ChatView`), mensajes, campo para escribir, selector de emotes, ficha del usuario, encuestas, recompensas de Kick e información del directo. |
 | `components/Moderation` | Historial, modos del chat, términos bloqueados y solicitudes de desbaneo. |
 | `components/Activity` | Las filas y los días del feed de actividad. |
+| `components/Tutorial` | El tutorial por pasos de una página (lo recibe `PageHeader`): se abre la primera vez y se repite con un botón. Las imágenes van en `public/tutorial/<idioma>` de cada app. |
 | `components/Update` | La página de actualización y los cambios de cada versión. |
 | `components/Icons` | Los iconos de marcas. |
 | `toast` | `ToastProvider` y `useToast`. |

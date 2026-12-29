@@ -1,10 +1,12 @@
 // components/MultiChat/ChatComposer.tsx
 
 import { Megaphone, Pin, SendHorizontal } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
+import useSavedState from "../../hooks/useSavedState";
 import { t } from "../../i18n";
+import { isFlags, isOneOf } from "../../lib/savedState";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 import { useToast } from "../../toast/ToastContext";
 
@@ -43,11 +45,13 @@ const PLATFORM_INFO: Record<SendPlatform, { label: string; icon: SimpleIcon; col
     [Platform.Kick]: { label: "Kick", icon: siKick, color: `#${siKick.hex}` }
 };
 
+/** A qué chats se escribe, hasta que se elija otra cosa. */
+const ALL_SELECTED: Record<SendPlatform, boolean> = { [Platform.Twitch]: true, [Platform.Kick]: true };
+const isSelection = isFlags(SEND_PLATFORMS);
+const isAnnouncementColor = isOneOf(ANNOUNCEMENT_COLORS.map(({ color }) => color));
+
 /** Espera tras dejar de escribir antes de buscar las categorías. */
 const CATEGORY_SEARCH_DELAY = 300;
-
-/** Altura máxima del campo antes de mostrar scroll (unas 4 líneas). */
-const MAX_HEIGHT = 96;
 
 export interface ChatComposerProps {
     /** Si la cuenta de cada plataforma está conectada y puede escribir. */
@@ -81,6 +85,8 @@ export interface ChatComposerProps {
     openPageAtOnce?: boolean;
     /** Los emotes que se pueden escribir en los chats indicados. Sin ella, no hay selector. */
     loadEmotes?: (platforms: SendPlatform[]) => Promise<ChatEmoteGroup[]>;
+    /** Los chats elegidos se guardan aparte para cada valor: lo elegido con unos chats no vale para otros. */
+    stateId?: string;
 }
 
 /** Un comando escrito en bloques, como en Discord: su nombre y un recuadro por parámetro. */
@@ -115,22 +121,24 @@ export default function ChatComposer({
     openLink,
     openPage = openLink,
     openPageAtOnce = false,
-    loadEmotes
+    loadEmotes,
+    stateId
 }: Readonly<ChatComposerProps>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
     const [sending, setSending] = useState(false);
-    const [selected, setSelected] = useState<Record<SendPlatform, boolean>>({
-        [Platform.Twitch]: true,
-        [Platform.Kick]: true
-    });
+    const [selected, setSelected] = useSavedState(`wavyn.chat.send${stateId ? `:${stateId}` : ""}`, ALL_SELECTED, isSelection);
 
     const [highlighted, setHighlighted] = useState(0);
     const [suggestionsClosed, setSuggestionsClosed] = useState(false);
     // Modo anuncio (botón del megáfono): el texto se envía como /announcement con el color elegido
     const [announcing, setAnnouncing] = useState(false);
-    const [announcementColor, setAnnouncementColor] = useState<AnnouncementColor>("primary");
+    const [announcementColor, setAnnouncementColor] = useSavedState<AnnouncementColor>(
+        "wavyn.chat.announcementColor",
+        "primary",
+        isAnnouncementColor
+    );
     // Posiciones atrás en lo enviado al recorrerlo con ↑ y ↓; 0, escribiendo.
     const [historyBack, setHistoryBack] = useState(0);
 
@@ -205,15 +213,6 @@ export default function ChatComposer({
 
     const slashReady = slash !== null && missingParam(params, slash.values) === -1;
     const canSend = !sending && targets.length > 0 && (slash ? slashReady : text.trim().length > 0);
-
-    // El campo crece con el texto hasta MAX_HEIGHT.
-    useLayoutEffect(() => {
-        const textarea = textareaRef.current;
-        if (!textarea) return;
-
-        textarea.style.height = "auto";
-        textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_HEIGHT)}px`;
-    }, [text, slash]);
 
     // Al terminar de enviar, se devuelve el foco al campo.
     useEffect(() => {
@@ -823,6 +822,7 @@ export default function ChatComposer({
                     ref={textareaRef}
                     className="panel-input multi-chat-panel__composer-input"
                     rows={1}
+                    wrap="off"
                     value={text}
                     maxLength={SEND_MAX_LENGTH}
                     placeholder={placeholder}
