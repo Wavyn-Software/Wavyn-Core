@@ -889,7 +889,7 @@ button.multi-chat-panel__author-name {
   left: 12px;
   bottom: calc(100% + 4px);
   z-index: 6;
-  width: min(360px, calc(100% - 24px));
+  width: min(380px, calc(100% - 24px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -921,6 +921,41 @@ button.multi-chat-panel__author-name {
     gap: 10px;
     max-height: 260px;
     overflow-y: auto;
+  }
+
+  // De dónde son
+  &-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid $border-soft;
+      border-radius: 6px;
+      background: transparent;
+      color: $text-muted;
+      font-size: 11px;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(#fff, 0.06);
+      }
+
+      &.active {
+        border-color: $primary;
+        background: rgba($primary, 0.15);
+        color: $text;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
   }
 
   &-grid {

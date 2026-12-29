@@ -1,22 +1,59 @@
 // components/MultiChat/EmotePicker.tsx
 
-import { Lock, Smile } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Clock, LayoutGrid, Lock, Smile } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { siKick, siTwitch } from "simple-icons";
 
 import useTranslation from "../../i18n/useTranslation";
 import { type ChatEmote, type ChatEmoteGroup, filterEmotes } from "../../lib/chat/emotes";
-import { PLATFORM_LABELS } from "../../shared/Platform";
+import { addRecent, filterGroups, findRecent, mergeGroups, type PickedEmote, recentKey } from "../../lib/chat/emoteTabs";
+import type { SendPlatform } from "../../lib/chat/send";
+import { Platform, PLATFORM_LABELS } from "../../shared/Platform";
+import SimpleIconComponent from "../Icons/SimpleIconComponent";
+
+type Tab = "recent" | "all" | `${"global" | "7tv" | "channel"}-${SendPlatform}`;
+
+const PLATFORM_ICONS = { [Platform.Twitch]: siTwitch, [Platform.Kick]: siKick };
+
+/** Las pestañas de un solo origen, en su orden. */
+const SOURCES = (["global", "7tv", "channel"] as const).flatMap(kind =>
+    ([Platform.Twitch, Platform.Kick] as const).map(platform => ({ id: `${kind}-${platform}` as const, kind, platform }))
+);
+
+/** Los últimos emotes elegidos (recentKey), en este equipo. */
+const RECENT_KEY = "wavyn.emotes.recent";
+
+function readRecent(): string[] {
+    try {
+        const recent: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+
+        return Array.isArray(recent) ? recent.filter(key => typeof key === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveRecent(picked: PickedEmote) {
+    try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(addRecent(readRecent(), recentKey(picked))));
+    } catch {
+        // Sin almacenamiento, no hay recientes
+    }
+}
 
 interface Props {
     /** Los emotes de los chats elegidos; se piden al abrir el selector y si cambian los chats (`chats`). */
     load: () => Promise<ChatEmoteGroup[]>;
-    /** Los chats elegidos, para volver a pedirlos. */
-    chats: string;
+    /** Los chats elegidos: sus pestañas, y cuándo volver a pedirlos. */
+    chats: readonly SendPlatform[];
     disabled?: boolean;
     onPick: (emote: ChatEmote, group: ChatEmoteGroup) => void;
 }
 
-/** El botón de los emotes del campo para escribir y su lista, con buscador. Se queda abierta para elegir varios. */
+/**
+ * El botón de los emotes del campo para escribir y su lista, con buscador y pestañas por su origen. Se queda abierta para
+ * elegir varios.
+ */
 export default function EmotePicker({ load, chats, disabled = false, onPick }: Readonly<Props>) {
     const { t } = useTranslation();
 
@@ -24,16 +61,22 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
     const [search, setSearch] = useState("");
     /** Null mientras se cargan. */
     const [groups, setGroups] = useState<ChatEmoteGroup[] | null>(null);
+    /** Null hasta elegir una: los recientes si hay, y si no, todos. */
+    const [chosenTab, setChosenTab] = useState<Tab | null>(null);
+    // Se leen al abrir y al cambiar de pestaña, y no al elegir uno: se moverían bajo el ratón
+    const [recent, setRecent] = useState<string[]>([]);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const latest = useRef(load);
     latest.current = load;
+    const chatsKey = chats.join(",");
 
     useEffect(() => {
         if (!open) return;
 
         let active = true;
         setGroups(null);
+        setRecent(readRecent());
 
         void latest
             .current()
@@ -47,7 +90,7 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
         return () => {
             active = false;
         };
-    }, [open, chats]);
+    }, [open, chatsKey]);
 
     useEffect(() => {
         if (!open) return;
@@ -70,7 +113,12 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
         };
     }, [open]);
 
-    const found = useMemo(() => filterEmotes(groups ?? [], search), [groups, search]);
+    const recentEmotes = useMemo(() => findRecent(recent, groups ?? []), [recent, groups]);
+
+    const sources = SOURCES.filter(({ platform }) => chats.includes(platform));
+    const hasRecent = groups ? recentEmotes.length > 0 : recent.length > 0;
+    const available = chosenTab === "recent" || chosenTab === "all" || sources.some(({ id }) => id === chosenTab);
+    const tab: Tab = chosenTab && available ? chosenTab : hasRecent ? "recent" : "all";
 
     const title = ({ source, scope, platform }: ChatEmoteGroup) => {
         const name = source === "7tv" ? "7TV" : platform ? PLATFORM_LABELS[platform] : "";
@@ -80,8 +128,61 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
         return t(scope === "channel" ? "emotePicker.fromTheChannel" : "emotePicker.forEveryone", { name: label });
     };
 
+    /** Lo que se ve: al buscar en los recientes, se busca en todos. */
+    const sections = useMemo((): { group: ChatEmoteGroup | null; emotes: PickedEmote[] }[] => {
+        if (tab === "recent" && !search.trim()) {
+            return recentEmotes.length > 0 ? [{ group: null, emotes: recentEmotes }] : [];
+        }
+
+        const source = SOURCES.find(({ id }) => id === tab);
+        const inTab = source
+            ? filterGroups(groups ?? [], {
+                  source: source.kind === "7tv" ? "7tv" : "platform",
+                  platform: source.platform,
+                  scope: source.kind === "7tv" ? undefined : source.kind
+              })
+            : mergeGroups(groups ?? []);
+
+        return filterEmotes(inTab, search).map(group => ({
+            group,
+            emotes: group.emotes.map(emote => ({ emote, group }))
+        }));
+    }, [groups, recentEmotes, search, tab]);
+
     const nameOf = ({ name, subscribersOnly }: ChatEmote) =>
         subscribersOnly ? t("emotePicker.subscribersOnly", { name }) : name;
+
+    function pick(picked: PickedEmote) {
+        saveRecent(picked);
+        onPick(picked.emote, picked.group);
+    }
+
+    function tabButton(id: Tab, label: string, icon: ReactNode, text: string) {
+        return (
+            <button
+                key={id}
+                type="button"
+                className={tab === id ? "active" : undefined}
+                aria-pressed={tab === id}
+                aria-label={label}
+                title={label}
+                onClick={() => {
+                    setChosenTab(id);
+                    setRecent(readRecent());
+                }}
+            >
+                {icon}
+                {text}
+            </button>
+        );
+    }
+
+    const emptyText = () => {
+        if (search.trim()) return t("emotePicker.noMatches");
+        if (tab === "recent") return t("emotePicker.noRecent");
+
+        return t(tab === "all" ? "emotePicker.none" : "emotePicker.noneHere");
+    };
 
     return (
         <div ref={rootRef}>
@@ -116,36 +217,60 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
 
                             // Enter elige el primero: no envía el mensaje
                             event.preventDefault();
-                            const group = search.trim() ? found[0] : undefined;
-                            if (group) onPick(group.emotes[0], group);
+                            const first = search.trim() ? sections[0]?.emotes[0] : undefined;
+                            if (first) pick(first);
                         }}
                     />
+
+                    <div
+                        className="multi-chat-panel__emotes-tabs"
+                        role="group"
+                        aria-label="Emotes"
+                    >
+                        {tabButton("recent", t("emotePicker.recent"), <Clock size={12} />, t("emotePicker.recent"))}
+                        {tabButton("all", t("emotePicker.all"), <LayoutGrid size={12} />, t("emotePicker.all"))}
+
+                        {sources.map(({ id, kind, platform }) => {
+                            const text =
+                                kind === "7tv" ? "7TV" : t(kind === "global" ? "emotePicker.global" : "emotePicker.channel");
+
+                            return tabButton(
+                                id,
+                                `${text} · ${PLATFORM_LABELS[platform]}`,
+                                <SimpleIconComponent
+                                    icon={PLATFORM_ICONS[platform]}
+                                    size={12}
+                                />,
+                                text
+                            );
+                        })}
+                    </div>
 
                     <div className="multi-chat-panel__emotes-list">
                         {groups === null ? (
                             <p>{t("emotePicker.loading")}</p>
-                        ) : found.length === 0 ? (
-                            <p>{t(groups.length === 0 ? "emotePicker.none" : "emotePicker.noMatches")}</p>
+                        ) : sections.length === 0 ? (
+                            <p>{emptyText()}</p>
                         ) : (
-                            found.map(group => (
-                                <section key={`${group.source}-${group.scope}-${group.platform ?? "all"}`}>
-                                    <h3>{title(group)}</h3>
+                            sections.map(({ group, emotes }) => (
+                                <section key={group ? `${group.source}-${group.scope}-${group.platform ?? "all"}` : "recent"}>
+                                    {group && <h3>{title(group)}</h3>}
 
                                     <div className="multi-chat-panel__emotes-grid">
-                                        {group.emotes.map(emote => (
+                                        {emotes.map(picked => (
                                             <button
-                                                key={emote.id}
+                                                key={recentKey(picked)}
                                                 type="button"
-                                                title={nameOf(emote)}
-                                                aria-label={nameOf(emote)}
-                                                onClick={() => onPick(emote, group)}
+                                                title={nameOf(picked.emote)}
+                                                aria-label={nameOf(picked.emote)}
+                                                onClick={() => pick(picked)}
                                             >
                                                 <img
-                                                    src={emote.imageUrl}
+                                                    src={picked.emote.imageUrl}
                                                     alt=""
                                                     loading="lazy"
                                                 />
-                                                {emote.subscribersOnly && <Lock size={10} />}
+                                                {picked.emote.subscribersOnly && <Lock size={10} />}
                                             </button>
                                         ))}
                                     </div>

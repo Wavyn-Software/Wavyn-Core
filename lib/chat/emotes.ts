@@ -73,19 +73,11 @@ export async function loadChatEmotes({ channels, loadTwitch, loadKick }: Sources
         SevenTVEmoteService.loadGlobal()
     ]);
 
-    // El mismo canal puede usar los mismos emotes de 7TV en Twitch y en Kick: entonces, una sola vez
-    const shared = new Set(twitch7tv.map(({ id }) => id));
-    const same = twitch7tv.length > 0 && twitch7tv.length === kick7tv.length && kick7tv.every(({ id }) => shared.has(id));
-
     const groups: ChatEmoteGroup[] = [
         { source: "platform", scope: "channel", platform: Platform.Twitch, emotes: twitchEmotes.channel },
         { source: "platform", scope: "channel", platform: Platform.Kick, emotes: kickEmotes.channel },
-        ...(same
-            ? [{ source: "7tv" as const, scope: "channel" as const, emotes: twitch7tv }]
-            : [
-                  { source: "7tv" as const, scope: "channel" as const, platform: Platform.Twitch as const, emotes: twitch7tv },
-                  { source: "7tv" as const, scope: "channel" as const, platform: Platform.Kick as const, emotes: kick7tv }
-              ]),
+        { source: "7tv", scope: "channel", platform: Platform.Twitch, emotes: twitch7tv },
+        { source: "7tv", scope: "channel", platform: Platform.Kick, emotes: kick7tv },
         { source: "7tv", scope: "global", emotes: global7tv },
         { source: "platform", scope: "global", platform: Platform.Twitch, emotes: twitchEmotes.global },
         { source: "platform", scope: "global", platform: Platform.Kick, emotes: kickEmotes.global }

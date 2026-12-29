@@ -764,7 +764,7 @@ export default function ChatComposer({
             {loadEmotes && (
                 <EmotePicker
                     load={() => loadEmotes(targets)}
-                    chats={targets.join(",")}
+                    chats={targets}
                     disabled={sending || slash !== null || targets.length === 0}
                     onPick={addEmote}
                 />
