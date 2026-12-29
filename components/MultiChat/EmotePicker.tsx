@@ -10,6 +10,7 @@ import { addRecent, filterGroups, findRecent, mergeGroups, type PickedEmote, rec
 import type { SendPlatform } from "../../lib/chat/send";
 import { Platform, PLATFORM_LABELS } from "../../shared/Platform";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
+import HoverScroll from "../ui/HoverScroll";
 
 type Tab = "recent" | "all" | `${"global" | "7tv" | "channel"}-${SendPlatform}`;
 
@@ -222,13 +223,12 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                         }}
                     />
 
-                    <div
+                    <HoverScroll
                         className="multi-chat-panel__emotes-tabs"
-                        role="group"
-                        aria-label="Emotes"
+                        label="Emotes"
                     >
-                        {tabButton("recent", t("emotePicker.recent"), <Clock size={12} />, t("emotePicker.recent"))}
-                        {tabButton("all", t("emotePicker.all"), <LayoutGrid size={12} />, t("emotePicker.all"))}
+                        {tabButton("recent", t("emotePicker.recent"), <Clock size={16} />, t("emotePicker.recent"))}
+                        {tabButton("all", t("emotePicker.all"), <LayoutGrid size={16} />, t("emotePicker.all"))}
 
                         {sources.map(({ id, kind, platform }) => {
                             const text =
@@ -239,12 +239,12 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                                 `${text} · ${PLATFORM_LABELS[platform]}`,
                                 <SimpleIconComponent
                                     icon={PLATFORM_ICONS[platform]}
-                                    size={12}
+                                    size={16}
                                 />,
                                 text
                             );
                         })}
-                    </div>
+                    </HoverScroll>
 
                     <div className="multi-chat-panel__emotes-list">
                         {groups === null ? (
