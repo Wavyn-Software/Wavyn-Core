@@ -775,6 +775,13 @@ button.multi-chat-panel__author-name {
   }
 }
 
+// El enlace para los moderadores: solo el icono cuando no caben todos los botones de la cabecera
+@media (max-width: 1000px) {
+  .multi-chat-panel__share .copy-button__label {
+    display: none;
+  }
+}
+
 @media (max-width: 500px) {
   .multi-chat-panel__scroll-paused-label {
     display: none;

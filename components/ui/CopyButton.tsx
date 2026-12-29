@@ -15,13 +15,36 @@ interface Props {
     className?: string;
 }
 
+/** Copia un texto; si no hay permiso para usar el portapapeles (p. ej. en un panel de OBS), con la selección de la página. */
+async function copyText(text: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(text);
+
+        return true;
+    } catch {
+        const field = document.createElement("textarea");
+
+        field.value = text;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.append(field);
+        field.select();
+
+        const copied = document.execCommand("copy");
+
+        field.remove();
+
+        return copied;
+    }
+}
+
 export default function CopyButton({ value, children, label, className }: Readonly<Props>) {
     const { t } = useTranslation();
 
     const [copied, setCopied] = useState(false);
 
     async function copy() {
-        await navigator.clipboard.writeText(value);
+        if (!(await copyText(value))) return;
 
         setCopied(true);
 
