@@ -60,7 +60,9 @@
 	.window button:disabled { opacity: 0.35; pointer-events: none; }
 	.window svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.2; fill: none; }
 	.languages { position: absolute; bottom: 24px; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: rgba(8, 13, 22, 0.6); }
-	.languages button { padding: 4px 12px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 12px; font-weight: 600; }
+	.languages button { display: flex; align-items: center; gap: 7px; padding: 4px 12px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 12px; font-weight: 600; }
+	.languages svg { width: 18px; height: 13px; border-radius: 2px; opacity: 0.6; }
+	.languages button:hover svg, .languages button[aria-pressed="true"] svg { opacity: 1; }
 	.languages button:hover { color: var(--text); }
 	.languages button[aria-pressed="true"] { background: #22314a; color: var(--text); }
 
@@ -96,9 +98,10 @@
 		<img src="__ICON__" alt="" draggable="false">
 		<strong>__NAME__</strong>
 		<small id="version"></small>
+		<!-- The flags of components/ui/flags.tsx, drawn: Windows shows the letters of the country instead of their emojis -->
 		<div class="languages" id="languages" role="group" aria-label="{{desktop.setup.language}}">
-			<button type="button" data-language="es" lang="es">Español</button>
-			<button type="button" data-language="en" lang="en">English</button>
+			<button type="button" data-language="es" lang="es"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#c60b1e" d="M0 0h28v20H0z"/><path fill="#ffc400" d="M0 5h28v10H0z"/><path fill="#c60b1e" d="M6.5 7.5h4.5v3.5a2.25 2.25 0 0 1-4.5 0z"/></svg>Español</button>
+			<button type="button" data-language="en" lang="en"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#012169" d="M0 0h28v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 28 20M28 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 28 20M28 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M14 0v20M0 10h28"/><path stroke="#c8102e" stroke-width="4" d="M14 0v20M0 10h28"/></svg>English</button>
 		</div>
 	</aside>
 
