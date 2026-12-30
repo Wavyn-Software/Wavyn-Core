@@ -1,6 +1,6 @@
 {
     "droid.android.back": "Back",
-    "droid.android.backTitle": "Android's \"Back\" button",
+    "droid.android.backTitle": "Android's \"Back\" button (Esc)",
     "droid.android.cantChange": "Couldn't change it",
     "droid.android.cantGoBack": "Couldn't go back",
     "droid.android.cantOpen": "Couldn't open it",
@@ -202,7 +202,7 @@
     "droid.tutorial.home.welcome": "Welcome to Wavyn - Droid",
     "droid.tutorial.home.welcomeText": "Open Android apps on your PC and show them in OBS. In a few steps you'll see how to add the first one.",
     "droid.tutorial.run.controls": "The controls",
-    "droid.tutorial.run.controlsText": "“Back” is the Android button. You can also switch between phone and tablet, or rotate the screen.",
+    "droid.tutorial.run.controlsText": "“Back” is the Android button; the Esc key works too. You can also switch between phone and tablet, or rotate the screen.",
     "droid.tutorial.run.overlay": "Show it on your stream",
     "droid.tutorial.run.overlayText": "Copy the overlay link and add a “Browser” source with it in OBS. Only the app is shown, without buttons.",
     "droid.tutorial.run.panel": "Control it from OBS",

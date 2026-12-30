@@ -1,6 +1,6 @@
 {
     "droid.android.back": "Atrás",
-    "droid.android.backTitle": "Botón «Atrás» de Android",
+    "droid.android.backTitle": "Botón «Atrás» de Android (Esc)",
     "droid.android.cantChange": "No se pudo cambiar",
     "droid.android.cantGoBack": "No se pudo volver",
     "droid.android.cantOpen": "No se pudo abrir",
@@ -202,7 +202,7 @@
     "droid.tutorial.home.welcome": "Te damos la bienvenida a Wavyn - Droid",
     "droid.tutorial.home.welcomeText": "Abre aplicaciones de Android en tu PC y muéstralas en OBS. En unos pasos verás cómo añadir la primera.",
     "droid.tutorial.run.controls": "Los controles",
-    "droid.tutorial.run.controlsText": "«Atrás» es el botón de Android. También puedes cambiar entre móvil y tableta, o girar la pantalla.",
+    "droid.tutorial.run.controlsText": "«Atrás» es el botón de Android; también vale la tecla Esc. Además, puedes cambiar entre móvil y tableta, o girar la pantalla.",
     "droid.tutorial.run.overlay": "Muéstrala en tu directo",
     "droid.tutorial.run.overlayText": "Copia el enlace del overlay y, en OBS, añade una fuente «Navegador» con él. Solo se ve la aplicación, sin botones.",
     "droid.tutorial.run.panel": "Manéjala desde OBS",
