@@ -56,6 +56,7 @@ El [`vite.config.ts` de Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP
 | `components/Tutorial` | El tutorial por pasos de una página (lo recibe `PageHeader`): se abre la primera vez y se repite con un botón. Las imágenes van en `public/tutorial/<idioma>` de cada app. |
 | `components/Update` | La página de actualización y los cambios de cada versión. |
 | `components/Icons` | Los iconos de marcas. |
+| `desktop` | La ventana que instala y actualiza las aplicaciones (`setup.rs`, `setup.html`), que cada una compila en su parte de escritorio. |
 | `toast` | `ToastProvider` y `useToast`. |
 | `hooks` | Tooltips, posición de los desplegables, color de una imagen y pausa del desplazamiento del chat. |
 | `lib` | Colores, llamadas a la API y, en `lib/chat`, la lógica del chat: comandos, fragmentos, moderación, respuestas... |

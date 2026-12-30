@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>__NAME__</title>
+<style>
+	:root { color-scheme: dark; font-family: "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --bg: #080d16; --surface: #0e1623; --raised: #131d2d; --border: #202d40; --text: #edf2fa; --soft: #a5b0c2; --muted: #76849b; --primary: #3978f6; --primary-light: #6a9bff; --ok: #35c98f; --error: #f56c7a; }
+	* { box-sizing: border-box; }
+	html, body { height: 100%; }
+	body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
+	h1, p, ol, pre { margin: 0; }
+	button { font: inherit; color: inherit; cursor: pointer; }
+	:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+
+	/* On the left, the app; on the right, what is being done */
+	main { display: grid; grid-template-columns: 280px minmax(0, 1fr); overflow: hidden; background: var(--surface); }
+	.brand { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 32px 24px; overflow: hidden; border-right: 1px solid var(--border); background: linear-gradient(160deg, #16233a 0%, #0b1220 70%); text-align: center; }
+	.brand::before { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(57, 120, 246, 0.38), transparent 65%); }
+	.brand > * { position: relative; }
+	.brand img { width: 104px; height: 104px; margin-bottom: 16px; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5)); }
+	.brand strong { font-size: 18px; letter-spacing: -0.01em; }
+	.brand small { color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+	.content { display: flex; flex-direction: column; gap: 18px; min-width: 0; min-height: 0; padding: 40px 36px 32px; }
+	h1 { font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+	.lead { margin-top: 6px; white-space: pre-line; color: var(--soft); text-wrap: pretty; }
+
+	.progress-header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-weight: 600; }
+	.progress-header span:last-child { color: var(--soft); font-variant-numeric: tabular-nums; }
+	.bar { height: 8px; border-radius: 99px; background: #1b273a; overflow: hidden; }
+	.bar > div { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--primary-light)); transition: width 0.5s ease; }
+	.failed .bar > div { background: var(--error); }
+	ol { display: grid; gap: 7px; padding: 0; list-style: none; color: var(--muted); }
+	li { display: flex; align-items: center; gap: 10px; }
+	li::before { content: ""; flex: 0 0 16px; height: 16px; border: 1.5px solid #34435a; border-radius: 50%; }
+	li.done { color: var(--soft); }
+	li.done::before { border-color: var(--ok); background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23080d16' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 8.3 2.3 2.3 4.7-5'/%3E%3C/svg%3E") center / 100%; }
+	li.current { color: var(--text); font-weight: 600; }
+	li.current::before { border-color: var(--primary-light) var(--primary-light) transparent; animation: spin 0.9s linear infinite; }
+	li.error { color: var(--error); font-weight: 600; }
+	li.error::before { border-color: var(--error); background: var(--error); box-shadow: inset 0 0 0 3px var(--surface); }
+	@keyframes spin { to { transform: rotate(1turn); } }
+	@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+	details { display: flex; flex-direction: column; min-height: 0; color: var(--soft); }
+	details[open] { flex: 1; }
+	details[open]::details-content { flex: 1; min-height: 0; display: flex; }
+	summary { align-self: flex-start; padding: 2px 0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+	pre { flex: 1; min-width: 0; margin-top: 8px; padding: 10px 12px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: 11px/1.6 "Geist Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.message { padding: 10px 14px; border-radius: 8px; }
+	.message.error { background: rgba(245, 108, 122, 0.12); color: var(--error); }
+	[hidden] { display: none !important; }
+	body { overflow: hidden; user-select: none; }
+	main { height: 100%; }
+	.content { padding-top: 48px; }
+	/* The window has no frame of its own: it is moved from anywhere without a control */
+	.window { position: fixed; top: 0; right: 0; display: flex; z-index: 1; }
+	.window button { width: 44px; height: 34px; display: grid; place-items: center; border: 0; background: none; color: var(--soft); }
+	.window button:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+	.window .close:hover { background: #d9364a; color: #fff; }
+	.window button:disabled { opacity: 0.35; pointer-events: none; }
+	.window svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+	.languages { position: absolute; bottom: 24px; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: rgba(8, 13, 22, 0.6); }
+	.languages button { padding: 4px 12px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 12px; font-weight: 600; }
+	.languages button:hover { color: var(--text); }
+	.languages button[aria-pressed="true"] { background: #22314a; color: var(--text); }
+
+	.options { border: 1px solid var(--border); border-radius: 11px; background: var(--raised); }
+	.option { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+	.option + .option { border-top: 1px solid var(--border); }
+	.option > div { flex: 1; min-width: 0; }
+	.option strong { display: block; font-size: 13px; }
+	.option small { display: block; color: var(--soft); font-size: 12px; overflow-wrap: anywhere; }
+	.switch { flex: 0 0 auto; appearance: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 99px; background: #2a3950; cursor: pointer; transition: background 0.15s ease; }
+	.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s ease; }
+	.switch:checked { background: var(--primary); }
+	.switch:checked::before { transform: translateX(16px); }
+	.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; }
+	.button { min-height: 40px; padding: 0 20px; border: 1px solid #2c3c55; border-radius: 9px; background: #18243a; font-weight: 600; white-space: nowrap; }
+	.button:hover { background: #20304b; }
+	.button.small { min-height: 32px; padding: 0 14px; border-radius: 7px; font-size: 12px; }
+	.button.primary { min-width: 150px; border-color: transparent; background: #2f69df; color: #fff; }
+	.button.primary:hover { background: #3d78ee; }
+	.finished { margin: auto 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+	.finished svg { width: 56px; height: 56px; padding: 14px; border-radius: 50%; background: rgba(53, 201, 143, 0.14); stroke: var(--ok); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.finished path { stroke-dasharray: 30; animation: draw 0.5s ease-out; }
+	@keyframes draw { from { stroke-dashoffset: 30; } }
+</style>
+</head>
+<body>
+<div class="window">
+	<button type="button" id="minimize" aria-label="{{desktop.setup.minimize}}"><svg viewBox="0 0 11 11"><path d="M0 5.5h11"/></svg></button>
+	<button type="button" id="close" class="close" aria-label="{{desktop.setup.close}}"><svg viewBox="0 0 11 11"><path d="m.5.5 10 10m0-10-10 10"/></svg></button>
+</div>
+<main>
+	<aside class="brand">
+		<img src="__ICON__" alt="" draggable="false">
+		<strong>__NAME__</strong>
+		<small id="version"></small>
+		<div class="languages" id="languages" role="group" aria-label="{{desktop.setup.language}}">
+			<button type="button" data-language="es" lang="es">Español</button>
+			<button type="button" data-language="en" lang="en">English</button>
+		</div>
+	</aside>
+
+	<section class="content" id="options" hidden>
+		<div>
+			<h1 id="title"></h1>
+			<p class="lead" id="lead"></p>
+		</div>
+		<div class="options">
+			<div class="option">
+				<div>
+					<strong>{{desktop.setup.folder}}</strong>
+					<small id="folder"></small>
+				</div>
+				<button type="button" class="button small" id="browse">{{desktop.setup.change}}</button>
+			</div>
+			<label class="option">
+				<div>
+					<strong>{{desktop.setup.shortcut}}</strong>
+					<small>{{desktop.setup.shortcutText}}</small>
+				</div>
+				<input type="checkbox" role="switch" class="switch" id="shortcut">
+			</label>
+		</div>
+		<p class="message error" id="folder-error" role="alert" hidden></p>
+		<div class="actions"><button type="button" class="button primary" id="install"></button></div>
+	</section>
+
+	<section class="content" id="progress" hidden>
+		<div>
+			<h1 id="progress-title"></h1>
+			<p class="lead" id="progress-lead"></p>
+		</div>
+		<div aria-live="polite">
+			<div class="progress-header"><span id="step"></span><span id="percent">0%</span></div>
+			<div class="bar"><div id="bar"></div></div>
+		</div>
+		<ol id="steps"></ol>
+		<details id="details">
+			<summary>{{desktop.install.log}}</summary>
+			<pre id="log">{{desktop.install.waiting}}</pre>
+		</details>
+		<div class="actions" id="error-actions" hidden>
+			<button type="button" class="button" id="give-up"></button>
+			<button type="button" class="button primary" id="retry">{{desktop.setup.retry}}</button>
+		</div>
+	</section>
+
+	<section class="content" id="done" hidden>
+		<div class="finished">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 7"/></svg>
+			<div>
+				<h1>{{desktop.setup.doneTitle}}</h1>
+				<p class="lead">{{desktop.setup.doneText}}</p>
+			</div>
+		</div>
+		<div class="actions">
+			<button type="button" class="button" data-send="close">{{desktop.setup.close}}</button>
+			<button type="button" class="button primary" id="open">{{desktop.setup.open}}</button>
+		</div>
+	</section>
+</main>
+<script>
+	// The window of the installer (setup.rs): it asks here, and the installer itself (installer/wavyn.nsi) does the work.
+	let state = __STATE__;
+	// Of an update, also opening the new version
+	const STEPS = [
+		"{{desktop.install.step1}}",
+		"{{desktop.install.step2}}",
+		"{{desktop.install.step3}}",
+		"{{desktop.install.step4}}",
+		"{{desktop.install.step5}}",
+		"{{desktop.install.step6}}"
+	].slice(0, state.update ? 6 : 5);
+	const TEXTS = {
+		install: ["{{desktop.setup.installTitle}}", "{{desktop.setup.installText}}", "{{desktop.setup.install}}"],
+		update: ["{{desktop.setup.updateTitle}}", "{{desktop.setup.keepsData}}", "{{desktop.setup.update}}"],
+		reinstall: ["{{desktop.setup.reinstallTitle}}", "{{desktop.setup.keepsData}}", "{{desktop.setup.reinstall}}"]
+	};
+	const $ = id => document.getElementById(id);
+	const send = (type, value) => window.ipc.postMessage(JSON.stringify({ type, value }));
+	let shown = null;
+
+	/** Called by the window with every change. */
+	function update(next) {
+		state = next;
+		const view = state.view === "failed" ? "progress" : state.view;
+		const installing = state.view === "progress";
+		const failed = state.view === "failed";
+
+		for (const id of ["options", "progress", "done"]) $(id).hidden = id !== view;
+		$("version").textContent = `v${state.version}`;
+		$("languages").hidden = view !== "options";
+		for (const button of document.querySelectorAll("[data-language]")) {
+			button.setAttribute("aria-pressed", String(button.dataset.language === document.documentElement.lang));
+		}
+		$("close").disabled = installing;
+
+		const [title, lead, action] = TEXTS[!state.installed ? "install" : state.installed === state.version ? "reinstall" : "update"];
+		$("title").textContent = title.replace("{version}", state.version);
+		$("lead").textContent = lead;
+		$("install").textContent = action;
+		$("folder").textContent = state.folder;
+		$("shortcut").checked = state.shortcut;
+		$("folder-error").hidden = !state.folderError;
+		$("folder-error").textContent = state.folderError ?? "";
+
+		// "Paso 3/5: ..." lines of the installer, in its language
+		const reached = Math.max(1, ...state.log.map(line => Number(/^(?:Paso|Step) (\d+)\//.exec(line)?.[1] ?? 1)), state.opening ? 6 : 1);
+		const percent = Math.round(((reached - (failed ? 1 : 0.5)) / STEPS.length) * 100);
+		$("progress").classList.toggle("failed", failed);
+		$("progress-title").textContent = failed
+			? state.update ? "{{desktop.setup.updateFailedTitle}}" : "{{desktop.setup.failedTitle}}"
+			: state.update ? "{{desktop.setup.updatingTo}}".replace("{version}", state.version) : "{{desktop.setup.installing}}";
+		$("progress-lead").textContent = failed
+			? `${state.error}\n${state.update ? "{{desktop.setup.updateFailedText}}" : ""}`
+			: state.update ? "{{desktop.setup.updatingText}}" : "{{desktop.setup.installingText}}";
+		$("step").textContent = STEPS[reached - 1];
+		$("percent").textContent = `${percent}%`;
+		$("bar").style.width = `${percent}%`;
+		$("steps").replaceChildren(...STEPS.map((label, index) => {
+			const item = document.createElement("li");
+			item.textContent = label;
+			if (index + 1 < reached) item.className = "done";
+			else if (index + 1 === reached) item.className = failed ? "error" : "current";
+			return item;
+		}));
+		$("steps").hidden = failed;
+		$("error-actions").hidden = !failed;
+		$("give-up").textContent = state.update ? "{{desktop.setup.open}}" : "{{desktop.setup.close}}";
+		if (failed) $("details").open = true;
+		$("log").textContent = state.log.join("\n") || "{{desktop.install.waiting}}";
+		$("log").scrollTop = $("log").scrollHeight;
+
+		if (shown !== state.view) {
+			shown = state.view;
+			$({ options: "install", failed: "retry", done: "open" }[state.view])?.focus({ focusVisible: false });
+		}
+	}
+
+	$("minimize").onclick = () => send("minimize");
+	$("close").onclick = () => send("close");
+	$("browse").onclick = () => send("browse");
+	$("shortcut").onchange = () => send("shortcut", $("shortcut").checked);
+	$("install").onclick = $("retry").onclick = () => send("install");
+	$("open").onclick = () => send("open");
+	$("give-up").onclick = () => send(state.update ? "open" : "close");
+	for (const button of document.querySelectorAll("[data-send]")) button.onclick = () => send(button.dataset.send);
+	for (const button of document.querySelectorAll("[data-language]")) button.onclick = () => send("language", button.dataset.language);
+	addEventListener("mousedown", event => {
+		if (event.button === 0 && !event.target.closest("button, label, input, details, .options")) send("drag");
+	});
+	addEventListener("contextmenu", event => event.preventDefault());
+	update(state);
+</script>
+</body>
+</html>

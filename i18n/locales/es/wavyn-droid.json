@@ -89,7 +89,6 @@
     "droid.desktop.download.damaged": "La descarga está dañada (no coincide su SHA-256). Vuelve a intentarlo.",
     "droid.desktop.download.failed": "No se puede descargar Android. Comprueba la conexión y vuelve a intentarlo: sigue por donde iba.",
     "droid.desktop.download.noSpace": "Hacen falta {size} GB libres en el disco para preparar Android.",
-    "droid.desktop.install.subtitle": "La aplicación se vuelve a abrir al terminar. Puedes recargar esta página: el progreso se mantiene.",
     "droid.desktop.library.added": "{name} está en tu biblioteca",
     "droid.desktop.library.already": "Ya tenías {name}",
     "droid.desktop.library.cantAdd": "No se pudo añadir: {error}",

@@ -89,7 +89,6 @@
     "droid.desktop.download.damaged": "The download is damaged (its SHA-256 doesn't match). Try again.",
     "droid.desktop.download.failed": "Android can't be downloaded. Check the connection and try again: it goes on where it left off.",
     "droid.desktop.download.noSpace": "Preparing Android needs {size} GB of free disk space.",
-    "droid.desktop.install.subtitle": "The app opens again when it finishes. You can reload this page: the progress is kept.",
     "droid.desktop.library.added": "{name} is in your library",
     "droid.desktop.library.already": "You already had {name}",
     "droid.desktop.library.cantAdd": "It couldn't be added: {error}",

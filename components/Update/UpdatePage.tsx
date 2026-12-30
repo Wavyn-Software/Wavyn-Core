@@ -36,25 +36,8 @@ const INITIAL_UPDATE_STATUS: UpdateInfo = {
     total: 0
 };
 
-/** Lo guarda la página de la instalación (desktop/src/install.html) al volver aquí: la actualización ha ido bien. */
-const UPDATED_VERSION_STORAGE_KEY = "wavyn-updated-version";
-
-function readStorage(storage: "localStorage" | "sessionStorage", key: string): string | null {
-    try {
-        return globalThis[storage].getItem(key);
-    } catch {
-        return null;
-    }
-}
-
-function writeStorage(storage: "localStorage" | "sessionStorage", key: string, value: string | null) {
-    try {
-        if (value === null) globalThis[storage].removeItem(key);
-        else globalThis[storage].setItem(key, value);
-    } catch {
-        // Almacenamiento bloqueado: solo se pierde el mensaje tras la actualización.
-    }
-}
+/** Cada cuánto se mira si la aplicación ya responde, tras instalar una actualización. */
+const REOPEN_POLL_MS = 1000;
 
 function InfoRow({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
     return (
@@ -100,15 +83,11 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
         if (fromUrl !== null)
             window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
 
-        const updatedVersion = fromUrl ?? readStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY);
-
-        if (updatedVersion === null) return;
-
-        writeStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY, null);
+        if (fromUrl === null) return;
 
         toast.success({
             title: t("update.applicationUpdated"),
-            message: updatedVersion ? t("update.updatedTo", { app, version: updatedVersion }) : undefined
+            message: fromUrl ? t("update.updatedTo", { app, version: fromUrl }) : undefined
         });
     }, [app, toast]);
 
@@ -268,9 +247,22 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
                 throw new Error(typeof data?.error === "string" ? data.error : `HTTP ${response.status}`);
             }
 
-            // La página estática de la instalación (desktop/src/install.html): la sirve la app y, mientras el
-            // instalador la sustituye, su actualizador. Vuelve aquí cuando la nueva versión responde.
-            globalThis.location.assign("/install");
+            // La instalación tiene su propia ventana (desktop/setup.rs) y la de la aplicación se cierra. Abierta en un
+            // navegador, esta página sigue: se recarga cuando responde la nueva versión.
+            const timer = window.setInterval(async () => {
+                try {
+                    const { version } = (await (await fetch("/api/update/current", { cache: "no-store" })).json()) as {
+                        version?: string;
+                    };
+
+                    if (!version || version === currentVersion) return;
+
+                    window.clearInterval(timer);
+                    window.location.replace(`/update?updated=${encodeURIComponent(version)}`);
+                } catch {
+                    // Todavía no responde
+                }
+            }, REOPEN_POLL_MS);
         } catch (error) {
             console.error("❌ Error instalando actualización:", error);
 
