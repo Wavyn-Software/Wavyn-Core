@@ -8,7 +8,7 @@
     </radialGradient>
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter>
     <clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
-    <g id="symbol"><path fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="round" stroke-width="104" d="M218 372V540a147 147 0 0 0 294 0V500V540a147 147 0 0 0 294 0V372"/><circle cx="512" cy="330" r="70" fill="url(#ink)"/></g>
+    <g id="symbol"><path fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="round" stroke-width="56" d="M192 310v144M272 435v144M352 570v144M432 480v144M512 390v144M592 480v144M672 570v144M752 435v144M832 310v144"/></g>
   </defs>
   <g clip-path="url(#tile)">
     <rect width="1024" height="1024" fill="#0a0720"/>
