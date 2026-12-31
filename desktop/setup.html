@@ -118,7 +118,7 @@
 				</div>
 				<button type="button" class="button small" id="browse">{{desktop.setup.change}}</button>
 			</div>
-			<label class="option">
+			<label class="option" id="shortcut-option">
 				<div>
 					<strong>{{desktop.setup.shortcut}}</strong>
 					<small>{{desktop.setup.shortcutText}}</small>
@@ -127,7 +127,10 @@
 			</label>
 		</div>
 		<p class="message error" id="folder-error" role="alert" hidden></p>
-		<div class="actions"><button type="button" class="button primary" id="install"></button></div>
+		<div class="actions">
+			<button type="button" class="button" id="cancel" data-send="close">{{desktop.uninstall.cancel}}</button>
+			<button type="button" class="button primary" id="install"></button>
+		</div>
 	</section>
 
 	<section class="content" id="progress" hidden>
@@ -141,8 +144,8 @@
 		</div>
 		<ol id="steps"></ol>
 		<details id="details">
-			<summary>{{desktop.install.log}}</summary>
-			<pre id="log">{{desktop.install.waiting}}</pre>
+			<summary id="log-title"></summary>
+			<pre id="log"></pre>
 		</details>
 		<div class="actions" id="error-actions" hidden>
 			<button type="button" class="button" id="give-up"></button>
@@ -154,8 +157,8 @@
 		<div class="finished">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 7"/></svg>
 			<div>
-				<h1>{{desktop.setup.doneTitle}}</h1>
-				<p class="lead">{{desktop.setup.doneText}}</p>
+				<h1 id="done-title"></h1>
+				<p class="lead" id="done-lead"></p>
 			</div>
 		</div>
 		<div class="actions">
@@ -168,7 +171,11 @@
 	// The window of the installer (setup.rs): it asks here, and the installer itself (installer/wavyn.nsi) does the work.
 	let state = __STATE__;
 	// Of an update, also opening the new version
-	const STEPS = [
+	const STEPS = state.uninstall ? [
+		"{{desktop.install.step1}}",
+		"{{desktop.uninstall.step2}}",
+		"{{desktop.uninstall.step3}}"
+	] : [
 		"{{desktop.install.step1}}",
 		"{{desktop.install.step2}}",
 		"{{desktop.install.step3}}",
@@ -179,6 +186,7 @@
 	const TEXTS = {
 		install: ["{{desktop.setup.installTitle}}", "{{desktop.setup.installText}}", "{{desktop.setup.install}}"],
 		update: ["{{desktop.setup.updateTitle}}", "{{desktop.setup.keepsData}}", "{{desktop.setup.update}}"],
+		uninstall: ["{{desktop.uninstall.title}}", "{{desktop.uninstall.text}}", "{{desktop.uninstall.uninstall}}"],
 		reinstall: ["{{desktop.setup.reinstallTitle}}", "{{desktop.setup.keepsData}}", "{{desktop.setup.reinstall}}"]
 	};
 	const $ = id => document.getElementById(id);
@@ -194,16 +202,18 @@
 
 		for (const id of ["options", "progress", "done"]) $(id).hidden = id !== view;
 		$("version").textContent = `v${state.version}`;
-		$("languages").hidden = view !== "options";
+		$("languages").hidden = view !== "options" || state.uninstall;
 		for (const button of document.querySelectorAll("[data-language]")) {
 			button.setAttribute("aria-pressed", String(button.dataset.language === document.documentElement.lang));
 		}
 		$("close").disabled = installing;
 
-		const [title, lead, action] = TEXTS[!state.installed ? "install" : state.installed === state.version ? "reinstall" : "update"];
+		const [title, lead, action] = TEXTS[state.uninstall ? "uninstall" : !state.installed ? "install" : state.installed === state.version ? "reinstall" : "update"];
 		$("title").textContent = title.replace("{version}", state.version);
 		$("lead").textContent = lead;
 		$("install").textContent = action;
+		$("browse").hidden = $("shortcut-option").hidden = state.uninstall;
+		$("cancel").hidden = !state.uninstall;
 		$("folder").textContent = state.folder;
 		$("shortcut").checked = state.shortcut;
 		$("folder-error").hidden = !state.folderError;
@@ -214,8 +224,8 @@
 		const percent = Math.round(((reached - (failed ? 1 : 0.5)) / STEPS.length) * 100);
 		$("progress").classList.toggle("failed", failed);
 		$("progress-title").textContent = failed
-			? state.update ? "{{desktop.setup.updateFailedTitle}}" : "{{desktop.setup.failedTitle}}"
-			: state.update ? "{{desktop.setup.updatingTo}}".replace("{version}", state.version) : "{{desktop.setup.installing}}";
+			? state.update ? "{{desktop.setup.updateFailedTitle}}" : state.uninstall ? "{{desktop.uninstall.failedTitle}}" : "{{desktop.setup.failedTitle}}"
+			: state.update ? "{{desktop.setup.updatingTo}}".replace("{version}", state.version) : state.uninstall ? "{{desktop.uninstall.uninstalling}}" : "{{desktop.setup.installing}}";
 		$("progress-lead").textContent = failed
 			? `${state.error}\n${state.update ? "{{desktop.setup.updateFailedText}}" : ""}`
 			: state.update ? "{{desktop.setup.updatingText}}" : "{{desktop.setup.installingText}}";
@@ -229,16 +239,20 @@
 			else if (index + 1 === reached) item.className = failed ? "error" : "current";
 			return item;
 		}));
+		$("log-title").textContent = state.uninstall ? "{{desktop.uninstall.log}}" : "{{desktop.install.log}}";
+		$("done-title").textContent = state.uninstall ? "{{desktop.uninstall.doneTitle}}" : "{{desktop.setup.doneTitle}}";
+		$("done-lead").textContent = state.uninstall ? "{{desktop.uninstall.doneText}}" : "{{desktop.setup.doneText}}";
+		$("open").hidden = state.uninstall;
 		$("steps").hidden = failed;
 		$("error-actions").hidden = !failed;
 		$("give-up").textContent = state.update ? "{{desktop.setup.open}}" : "{{desktop.setup.close}}";
 		if (failed) $("details").open = true;
-		$("log").textContent = state.log.join("\n") || "{{desktop.install.waiting}}";
+		$("log").textContent = state.log.join("\n") || (state.uninstall ? "{{desktop.uninstall.waiting}}" : "{{desktop.install.waiting}}");
 		$("log").scrollTop = $("log").scrollHeight;
 
 		if (shown !== state.view) {
 			shown = state.view;
-			$({ options: "install", failed: "retry", done: "open" }[state.view])?.focus({ focusVisible: false });
+			$({ options: state.uninstall ? "cancel" : "install", failed: "retry", done: "open" }[state.view])?.focus({ focusVisible: false });
 		}
 	}
 

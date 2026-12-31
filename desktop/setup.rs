@@ -3,9 +3,12 @@
 //! the language, runs that same Setup.exe silently with them, shows its log and offers to open the app. If this window
 //! can't be shown (there is no WebView2), the installer goes on with its own pages.
 //!
-//! It is also the window of the updates (updater.rs of the app): it goes straight to the installation, with the folder and
-//! the shortcut there were, and opens the new version when it ends. It needs of the app: app::PORT, i18n, updater, window
-//! and winsys.
+//! It is also the window of the updates (updater.rs of the app): once it is on screen the app closes, its process ends, and
+//! only then the installation starts, with the folder and the shortcut there were. It opens the new version when it ends,
+//! or the one there was if it fails.
+//!
+//! And the one of the uninstaller, which runs a copy of the app with `--uninstall <uninstaller> <folder>`: it asks, and
+//! runs that same uninstaller silently. It needs of the app: i18n, updater, window and winsys.
 
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -19,13 +22,14 @@ use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoop, EventLoopBuilder};
 use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 use tao::window::{Window, WindowBuilder};
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{CloseHandle, HWND, WAIT_OBJECT_0};
 use windows::Win32::Graphics::Dwm::{
     DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute,
 };
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
 };
+use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
 use windows::Win32::UI::Shell::{
     FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog, IShellItem,
     SHCreateItemFromParsingName, SIGDN_FILESYSPATH,
@@ -45,6 +49,10 @@ const SIZE: LogicalSize<f64> = LogicalSize::new(820.0, 520.0);
 const COLOR: (u8, u8, u8, u8) = (0x0e, 0x16, 0x23, 0xff);
 /// What the installer reads: it goes on with its own pages.
 const NOT_SHOWN: i32 = 2;
+/// What the app is given to close before an update: turning Android off takes Wavyn - Droid up to 43 seconds.
+const CLOSING: Duration = Duration::from_secs(60);
+/// An update that failed with nobody in front of the PC: the version there was opens again.
+const GIVE_UP: Duration = Duration::from_secs(60);
 
 #[derive(Clone, Copy, Serialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
@@ -69,6 +77,8 @@ struct State {
     error: Option<String>,
     /// The app updates itself, and is not installed by the user.
     update: bool,
+    /// The app is removed.
+    uninstall: bool,
     /// Updated: the new version is opening.
     opening: bool,
 }
@@ -86,7 +96,9 @@ enum UiEvent {
     Message(Message),
     Log(Vec<String>),
     Finished(Result<(), String>),
-    /// The window of the new version is on screen.
+    /// Nobody answers to the update that failed (the number of the attempt).
+    GiveUp(u32),
+    /// The window of the installed app is on screen.
     Opened,
 }
 
@@ -146,6 +158,7 @@ fn initial_state() -> State {
         log: Vec::new(),
         error: None,
         update: false,
+        uninstall: false,
         opening: false,
     }
 }
@@ -198,12 +211,16 @@ fn choose_folder(owner: &Window, current: &Path) -> Option<PathBuf> {
     }
 }
 
-/// What to install, in the thread that does it.
+/// What to install (or uninstall), in the thread that does it.
 struct Job {
+    /// The installer, or the uninstaller.
     installer: PathBuf,
     folder: PathBuf,
     shortcut: bool,
     update: bool,
+    uninstall: bool,
+    /// The process of the app that is being updated.
+    app: Option<u32>,
 }
 
 impl Job {
@@ -211,8 +228,18 @@ impl Job {
     fn run(&self, on_log: impl Fn(Vec<String>)) -> Result<(), String> {
         let directory = updater::directory();
         let arguments = if self.update {
-            wait_for_port();
+            // Nothing is changed while the app is still open
+            if let Some(app) = self.app
+                && !wait_for_exit(app, CLOSING)
+            {
+                tracing::warn!("La aplicación sigue abierta: la cierra el instalador.");
+            }
             "/S --updated --log".to_string()
+        } else if self.uninstall {
+            updater::forget_last_install(&directory);
+            // It is already the temporary copy of the uninstaller: with _? (last and without quotes, also with spaces) it
+            // doesn't make another one, and it can be waited for
+            format!("/S --log _?={}", self.folder.display())
         } else {
             updater::forget_last_install(&directory);
             // /D goes last and without quotes, also with spaces
@@ -223,7 +250,11 @@ impl Job {
                 self.folder.display()
             )
         };
-        tracing::info!("Ejecutando el instalador: {}", self.installer.display());
+        tracing::info!(
+            "Ejecutando el {}: {}",
+            self.program(),
+            self.installer.display()
+        );
         let result = Command::new(&self.installer)
             .raw_arg(arguments)
             .spawn()
@@ -238,8 +269,16 @@ impl Job {
                 }
             });
         let result = match result {
-            Ok(status) if status.success() && self.is_copied() => Ok(()),
+            Ok(status) if status.success() && self.is_done() => Ok(()),
+            Ok(status) if status.success() && self.uninstall => {
+                Err(tr!("desktop.uninstall.notDeleted").to_string())
+            }
             Ok(status) if status.success() => Err(tr!("desktop.setup.notCopied").to_string()),
+            Ok(status) if self.uninstall => Err(tr!(
+                "desktop.uninstall.finishedWithCode",
+                code = status.code().unwrap_or(-1)
+            )),
+            Err(e) if self.uninstall => Err(tr!("desktop.uninstall.couldntRun", error = e)),
             Ok(status) => Err(tr!(
                 "desktop.app.theInstallerFinishedWithCode",
                 code = status.code().unwrap_or(-1)
@@ -247,38 +286,53 @@ impl Job {
             Err(e) => Err(tr!("desktop.app.couldntRunTheInstaller", error = e)),
         };
         match &result {
-            Ok(()) => tracing::info!("Instalación completada."),
+            Ok(()) => tracing::info!("El {} ha terminado bien.", self.program()),
             Err(error) => tracing::error!("{error}"),
         }
         if self.update {
             updater::finish(&directory, result.as_ref().err());
         }
+        if self.uninstall && result.is_ok() {
+            // The downloads of the updates and the logs of the installations
+            let _ = std::fs::remove_dir_all(&directory);
+        }
         result
     }
 
-    /// Silent, the installer says nothing about what it couldn't copy. Installed by the user, the app is this same exe;
-    /// in an update this one is the previous version.
-    fn is_copied(&self) -> bool {
+    fn program(&self) -> &'static str {
+        if self.uninstall {
+            "desinstalador"
+        } else {
+            "instalador"
+        }
+    }
+
+    /// Silent, the installer says nothing about what it couldn't copy, nor the uninstaller about what it couldn't delete.
+    /// Installed by the user, the app is this same exe; in an update this one is the previous version.
+    fn is_done(&self) -> bool {
         let size = |exe: &Path| std::fs::metadata(exe).map(|file| file.len()).ok();
         let exe = exe_in(&self.folder);
+        if self.uninstall {
+            return !exe.exists();
+        }
         exe.is_file()
             && (self.update
                 || std::env::current_exe().is_ok_and(|current| size(&exe) == size(&current)))
     }
 }
 
-/// The app that is being updated closes once this window is on screen, and frees its port then.
-fn wait_for_port() {
-    for _ in 0..120 {
-        if std::net::TcpListener::bind(("127.0.0.1", crate::app::PORT)).is_ok() {
-            return;
-        }
-        std::thread::sleep(Duration::from_millis(250));
+/// Waits (up to the time given) until a process ends. Returns whether it has.
+fn wait_for_exit(pid: u32, timeout: Duration) -> bool {
+    // SAFETY: the handle is closed after waiting for it
+    unsafe {
+        // Without a process there is nothing to wait for
+        let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) else {
+            return true;
+        };
+        let result = WaitForSingleObject(process, timeout.as_millis() as u32);
+        let _ = CloseHandle(process);
+        result == WAIT_OBJECT_0
     }
-    tracing::warn!(
-        "El puerto {} sigue ocupado: se instala igualmente.",
-        crate::app::PORT
-    );
 }
 
 /// Opens the app after an update (or the previous version, if it failed) and waits for its window: it knows that it has to
@@ -339,14 +393,28 @@ fn open_window(
 
 /// `--setup <Setup.exe>`. The process ends with 0, or with NOT_SHOWN if there was no window.
 pub fn install(installer: PathBuf) -> ! {
-    run(installer, initial_state())
+    run(installer, None, initial_state())
 }
 
-/// `--update <Setup.exe>`, from the app (updater::start). It installs even if there is no window.
-pub fn update(installer: PathBuf) -> ! {
+/// `--uninstall <uninstaller> <folder>`, from the uninstaller. As install, it ends with NOT_SHOWN if there was no window.
+pub fn uninstall(uninstaller: PathBuf, folder: PathBuf) -> ! {
+    run(
+        uninstaller,
+        None,
+        State {
+            folder,
+            uninstall: true,
+            ..initial_state()
+        },
+    )
+}
+
+/// `--update <Setup.exe> --pid <the app>`, from the app (updater::start). It installs even if there is no window.
+pub fn update(installer: PathBuf, app: Option<u32>) -> ! {
     let state = initial_state();
     run(
         installer,
+        app,
         State {
             view: View::Progress,
             version: updater::version_to_install().unwrap_or(state.version),
@@ -356,7 +424,7 @@ pub fn update(installer: PathBuf) -> ! {
     )
 }
 
-fn run(installer: PathBuf, mut state: State) -> ! {
+fn run(installer: PathBuf, app: Option<u32>, mut state: State) -> ! {
     let event_loop = EventLoopBuilder::<UiEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
     let job = move |state: &State| Job {
@@ -364,6 +432,8 @@ fn run(installer: PathBuf, mut state: State) -> ! {
         folder: state.folder.clone(),
         shortcut: state.shortcut,
         update: state.update,
+        uninstall: state.uninstall,
+        app,
     };
     let start = {
         let proxy = proxy.clone();
@@ -374,6 +444,16 @@ fn run(installer: PathBuf, mut state: State) -> ! {
                     let _ = proxy.send_event(UiEvent::Log(log));
                 });
                 let _ = proxy.send_event(UiEvent::Finished(result));
+            });
+        }
+    };
+    let open_app = {
+        let proxy = proxy.clone();
+        move |folder: PathBuf| {
+            let proxy = proxy.clone();
+            std::thread::spawn(move || {
+                open_updated(&folder);
+                let _ = proxy.send_event(UiEvent::Opened);
             });
         }
     };
@@ -405,6 +485,7 @@ fn run(installer: PathBuf, mut state: State) -> ! {
         let _ = late.send_event(UiEvent::Loaded);
     });
     let mut shown = false;
+    let mut attempt = 0;
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
@@ -443,12 +524,23 @@ fn run(installer: PathBuf, mut state: State) -> ! {
                 state.opening = state.update && result.is_ok();
                 state.error = result.err();
                 if state.opening {
-                    let (folder, proxy) = (state.folder.clone(), proxy.clone());
+                    open_app(state.folder.clone());
+                } else if state.update {
+                    attempt += 1;
+                    let proxy = proxy.clone();
                     std::thread::spawn(move || {
-                        open_updated(&folder);
-                        let _ = proxy.send_event(UiEvent::Opened);
+                        std::thread::sleep(GIVE_UP);
+                        let _ = proxy.send_event(UiEvent::GiveUp(attempt));
                     });
                 }
+            }
+            Event::UserEvent(UiEvent::GiveUp(of)) => {
+                if of != attempt || state.view != View::Failed || state.opening {
+                    return;
+                }
+                state.opening = true;
+                open_app(state.folder.clone());
+                return;
             }
             Event::UserEvent(UiEvent::Opened) => {
                 open.take();
@@ -479,8 +571,10 @@ fn run(installer: PathBuf, mut state: State) -> ! {
                         state.folder_error = None;
                     }
                 }
-                "install" if matches!(state.view, View::Options | View::Failed) => {
-                    if state.update || is_writable(&state.folder) {
+                "install"
+                    if matches!(state.view, View::Options | View::Failed) && !state.opening =>
+                {
+                    if state.update || state.uninstall || is_writable(&state.folder) {
                         state.view = View::Progress;
                         state.log.clear();
                         state.folder_error = None;
@@ -490,7 +584,14 @@ fn run(installer: PathBuf, mut state: State) -> ! {
                         state.folder_error = Some(tr!("desktop.setup.folderNotWritable"));
                     }
                 }
-                "open" if matches!(state.view, View::Done | View::Failed) => {
+                "open" if state.view == View::Failed && state.update => {
+                    if !state.opening {
+                        state.opening = true;
+                        open_app(state.folder.clone());
+                    }
+                    return;
+                }
+                "open" if state.view == View::Done && !state.uninstall => {
                     // With this it opens its window, and not only its icon in the tray
                     let page = format!("{}://notification/open", winsys::NOTIFICATION_PROTOCOL);
                     if let Err(e) = winsys::spawn_detached(&exe_in(&state.folder), &[&page]) {
@@ -501,6 +602,14 @@ fn run(installer: PathBuf, mut state: State) -> ! {
                 _ => return,
             },
             _ => return,
+        }
+        if close && state.view == View::Failed && state.update {
+            // The app was closed to update it: it isn't left closed
+            if !state.opening {
+                state.opening = true;
+                open_app(state.folder.clone());
+            }
+            return;
         }
         // Closing it halfway would leave the installer working on its own
         if close && state.view != View::Progress {
@@ -531,6 +640,17 @@ mod tests {
     fn a_folder_that_does_not_exist_yet_can_be_writable() {
         assert!(is_writable(&std::env::temp_dir().join("wavyn").join("new")));
         assert!(!is_writable(Path::new(r"?:\nothing")));
+    }
+
+    #[test]
+    fn a_process_is_waited_for() {
+        assert!(!wait_for_exit(
+            std::process::id(),
+            Duration::from_millis(10)
+        ));
+        let mut child = Command::new("cmd").args(["/c", "exit"]).spawn().unwrap();
+        assert!(wait_for_exit(child.id(), Duration::from_secs(10)));
+        let _ = child.wait();
     }
 
     #[test]
