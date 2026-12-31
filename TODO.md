@@ -6,7 +6,6 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 
 ## Fuera del Multi Chat
 
-- server-backend: mongodb 8 necesita Node 22.24 o superior en producción.
 - `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7.
 
 ## Cómo probar un cambio del core sin subirlo

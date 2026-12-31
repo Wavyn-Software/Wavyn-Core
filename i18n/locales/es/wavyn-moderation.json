@@ -329,7 +329,7 @@
     "moderation.tutorial.profile.groups": "Crea grupos",
     "moderation.tutorial.profile.groupsText": "Une los canales de una misma persona en Twitch, Kick y YouTube para moderarlos juntos, aunque tengan nombres distintos.",
     "moderation.tutorial.settings.app": "Ajustes de la aplicación",
-    "moderation.tutorial.settings.appText": "El idioma y si Wavyn se inicia con Windows. Se guardan en este equipo.",
+    "moderation.tutorial.settings.appText": "El idioma, si Wavyn se inicia con Windows y cómo se actualiza. Se guardan en este equipo.",
     "moderation.tutorial.settings.version": "Versión y novedades",
     "moderation.tutorial.settings.versionText": "Mira qué ha cambiado en cada versión y actualiza cuando haya una nueva.",
     "moderation.twitch.announcementFrom": "Anuncio de {name}",

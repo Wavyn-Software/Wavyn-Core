@@ -905,7 +905,7 @@
     "app.tutorial.polls.visible": "Show or hide the overlay",
     "app.tutorial.polls.visibleText": "With this button you take it off the stream without touching OBS.",
     "app.tutorial.settings.general": "General settings",
-    "app.tutorial.settings.generalText": "Choose whether Wavyn starts with Windows, whether it opens its window and its language.",
+    "app.tutorial.settings.generalText": "Choose whether Wavyn starts with Windows, whether it opens its window, how it updates and its language.",
     "app.tutorial.settings.programs": "Open your programs together",
     "app.tutorial.settings.programsText": "Each tab is a main app: turn on the ones that will open with it, and add another with “Add app”. For example, when you open OBS, Streamer.bot and Discord too. The ones already open aren't opened twice.",
     "app.tutorial.settings.storage": "Save a backup",

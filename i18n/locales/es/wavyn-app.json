@@ -905,7 +905,7 @@
     "app.tutorial.polls.visible": "Muestra u oculta el overlay",
     "app.tutorial.polls.visibleText": "Con este botón lo quitas del directo sin tocar OBS.",
     "app.tutorial.settings.general": "Configuración general",
-    "app.tutorial.settings.generalText": "Elige si Wavyn se inicia con Windows, si abre su ventana y en qué idioma está.",
+    "app.tutorial.settings.generalText": "Elige si Wavyn se inicia con Windows, si abre su ventana, cómo se actualiza y en qué idioma está.",
     "app.tutorial.settings.programs": "Abre tus programas a la vez",
     "app.tutorial.settings.programsText": "Cada pestaña es una app principal: activa las que se abrirán con ella, y añade otra con «Añadir app». Por ejemplo, al abrir OBS, también Streamer.bot y Discord. Las que ya estén abiertas no se abren dos veces.",
     "app.tutorial.settings.storage": "Guarda una copia",

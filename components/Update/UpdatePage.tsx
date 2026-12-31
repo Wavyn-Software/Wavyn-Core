@@ -26,6 +26,8 @@ type UpdateInfo = {
     downloaded: number;
     total: number;
     installerPath?: string;
+    /** La versión descargada, si se sabe. */
+    version?: string;
     error?: string;
 };
 
@@ -38,6 +40,9 @@ const INITIAL_UPDATE_STATUS: UpdateInfo = {
 
 /** Cada cuánto se mira si la aplicación ya responde, tras instalar una actualización. */
 const REOPEN_POLL_MS = 1000;
+
+/** Cada cuánto se mira si la aplicación ha empezado a descargarla por su cuenta. */
+const FOLLOW_POLL_MS = 2000;
 
 function InfoRow({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
     return (
@@ -70,8 +75,14 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
     const [status, setStatus] = useState<VersionStatus>("checking");
     const [error, setError] = useState<string | null>(null);
 
-    const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
+    const [download, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
     const [updating, setUpdating] = useState(false);
+
+    // Lo descargado es de una versión anterior a la última: hay que descargar la nueva.
+    const update =
+        download.status === "ready" && download.version && latestVersion && download.version !== latestVersion
+            ? INITIAL_UPDATE_STATUS
+            : download;
 
     const toast = useToast();
 
@@ -178,6 +189,36 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
     useEffect(() => {
         void checkLatestVersion();
     }, [checkLatestVersion]);
+
+    // La aplicación también descarga por su cuenta (los ajustes de las actualizaciones): se sigue lo que hace.
+    useEffect(() => {
+        if (status !== "available" || update.status !== "idle" || updating) return;
+
+        let active = true;
+
+        async function follow() {
+            try {
+                const response = await fetch("/api/update/status", { cache: "no-store" });
+
+                if (!response.ok) return;
+
+                const data = (await response.json()) as UpdateInfo;
+
+                if (active && data.status !== "idle") setUpdate(data);
+            } catch {
+                // Se vuelve a mirar enseguida
+            }
+        }
+
+        void follow();
+
+        const interval = window.setInterval(() => void follow(), FOLLOW_POLL_MS);
+
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
+    }, [status, update.status, updating]);
 
     useEffect(() => {
         if (update.status !== "downloading") {
@@ -297,7 +338,8 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
-                }
+                },
+                body: JSON.stringify({ version: latestVersion })
             });
 
             if (!response.ok) {
