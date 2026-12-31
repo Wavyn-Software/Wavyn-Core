@@ -173,8 +173,6 @@
     "droid.settings.checkAppsDescription": "Every 12 hours, for the ones you downloaded from APKMirror. You are told in the library.",
     "droid.settings.languageDescription": "Of the application and of Android.",
     "droid.settings.loadError": "Error loading the settings.",
-    "droid.settings.openWindow": "Open the window on startup",
-    "droid.settings.openWindowDescription": "Opens the app window automatically on startup; otherwise, it stays in the tray.",
     "droid.settings.saveError": "Error saving the setting.",
     "droid.settings.section": "App",
     "droid.settings.sectionDescription": "They are saved on this computer.",

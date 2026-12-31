@@ -173,8 +173,6 @@
     "droid.settings.checkAppsDescription": "Cada 12 horas, de las que descargaste en APKMirror. Te avisa en la biblioteca.",
     "droid.settings.languageDescription": "El de la aplicación y el de Android.",
     "droid.settings.loadError": "Error al cargar los ajustes.",
-    "droid.settings.openWindow": "Abrir la ventana al iniciar",
-    "droid.settings.openWindowDescription": "Abre automáticamente la ventana de la aplicación al iniciar; si no, se queda en la bandeja.",
     "droid.settings.saveError": "Error al guardar el ajuste.",
     "droid.settings.section": "Aplicación",
     "droid.settings.sectionDescription": "Se guardan en este equipo.",
