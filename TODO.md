@@ -6,7 +6,7 @@ Cada app conserva solo sus llamadas a su servidor (servicios y adaptadores peque
 
 ## Fuera del Multi Chat
 
-- `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7.
+-   `pnpm lint` de Wavyn-APP usa la API de TypeScript 6 (`@typescript/typescript6`) porque typescript-eslint aún no admite la 7.
 
 ## Cómo probar un cambio del core sin subirlo
 
