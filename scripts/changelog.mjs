@@ -1,15 +1,19 @@
 // scripts/changelog.mjs
 //
-// Añade una versión al CHANGELOG.json de una aplicación con los commits subidos, en todos los idiomas. Lo usa el workflow
+// Añade una versión al changelog de una aplicación con los commits subidos, en todos los idiomas. Lo usa el workflow
 // `auto-version-bump.yml` de cada una:
 //
 //   node node_modules/@wavyn/core/scripts/changelog.mjs --from <commit> --to <commit> --version 1.2.3 --type minor
+//
+// Está en la carpeta `changelog`: un archivo por serie (`1.2.json`, con 1.2.0, 1.2.1...) e `index.json`, con la lista de
+// series. Con --split solo reparte en ella el CHANGELOG.json de antes, que se borra.
 //
 // En español se usa el asunto de cada commit. En los demás idiomas, su línea `Changelog-<idioma>` (en inglés, Changelog-en),
 // que va al final del mensaje, junto a Co-Authored-By. Si falta, se avisa y se deja el asunto en español.
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -132,7 +136,7 @@ export function describe(commits, language) {
     };
 }
 
-/** La versión para CHANGELOG.json. `description` va siempre en español: es lo único que leen las aplicaciones antiguas. */
+/** La versión para el changelog. `description` va siempre en español: es lo único que leen las aplicaciones antiguas. */
 export function createEntry({ commits, version, type, date }) {
     const describeIn = language => {
         const { summary, details } = describe(commits, language);
@@ -151,6 +155,60 @@ export function createEntry({ commits, version, type, date }) {
     };
 }
 
+/** 1.9.3 -> 1.9 */
+export const seriesOf = version => version.replace(/^v/, "").split(".").slice(0, 2).join(".");
+
+const summaryOf = (name, entries) => ({ name, versions: entries.length, latest: entries[0].version, date: entries[0].date });
+
+const readJson = file => JSON.parse(readFileSync(file, "utf8"));
+const writeJson = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+
+/** Reparte el CHANGELOG.json de antes en la carpeta `changelog` y lo borra. */
+export function splitLegacy(root = ".") {
+    const legacy = join(root, "CHANGELOG.json");
+    if (!existsSync(legacy)) return false;
+
+    const directory = join(root, "changelog");
+    if (existsSync(join(directory, "index.json"))) throw new Error("Hay un CHANGELOG.json y una carpeta changelog: sobra uno.");
+
+    const groups = new Map();
+
+    for (const entry of readJson(legacy)) {
+        const name = seriesOf(entry.version);
+        groups.set(name, [...(groups.get(name) ?? []), entry]);
+    }
+
+    mkdirSync(directory, { recursive: true });
+    for (const [name, entries] of groups) writeJson(join(directory, `${name}.json`), entries);
+    writeJson(join(directory, "index.json"), { series: [...groups].map(([name, entries]) => summaryOf(name, entries)) });
+    rmSync(legacy);
+
+    return true;
+}
+
+/** Añade una versión: solo cambian el archivo de su serie y el índice. */
+export function addEntry(entry, root = ".") {
+    splitLegacy(root);
+
+    const directory = join(root, "changelog");
+    const indexFile = join(directory, "index.json");
+    const name = seriesOf(entry.version);
+    const seriesFile = join(directory, `${name}.json`);
+    const index = existsSync(indexFile) ? readJson(indexFile) : { series: [] };
+    const entries = [entry, ...(existsSync(seriesFile) ? readJson(seriesFile) : [])];
+
+    mkdirSync(directory, { recursive: true });
+    writeJson(seriesFile, entries);
+    writeJson(indexFile, { series: [summaryOf(name, entries), ...index.series.filter(series => series.name !== name)] });
+}
+
+/** El texto de la release de GitHub: en inglés, y en español en un desplegable. Sin el título, que ya es el de la release. */
+export function releaseNotes(commits) {
+    const body = language => describe(commits, language).details.split("\n\n").slice(1).join("\n\n");
+
+    return `${body("en")}\n\n<details>\n<summary>Español</summary>\n\n${body(SOURCE)}\n\n</details>`;
+}
+
 function commitExists(commit) {
     try {
         execFileSync("git", ["cat-file", "-e", `${commit}^{commit}`], { stdio: "ignore" });
@@ -167,9 +225,16 @@ function main() {
             from: { type: "string" },
             to: { type: "string" },
             version: { type: "string" },
-            type: { type: "string" }
+            type: { type: "string" },
+            split: { type: "boolean" }
         }
     });
+
+    if (values.split) {
+        console.log(splitLegacy() ? "✅ CHANGELOG.json repartido en changelog/" : "ℹ️ No hay CHANGELOG.json");
+        return;
+    }
+
     const { from, to, version, type } = values;
 
     if (!from || !to || !version || !(type in VERSION_TITLES)) {
@@ -189,11 +254,9 @@ function main() {
         }
     }
 
-    const changelog = existsSync("CHANGELOG.json") ? JSON.parse(readFileSync("CHANGELOG.json", "utf8")) : [];
     const date = new Date().toISOString().slice(0, 10);
 
-    changelog.unshift(createEntry({ commits, version, type, date }));
-    writeFileSync("CHANGELOG.json", `${JSON.stringify(changelog, null, 2)}\n`);
+    addEntry(createEntry({ commits, version, type, date }));
 
     const { summary, details } = describe(commits, SOURCE);
 
@@ -205,7 +268,7 @@ function main() {
 
         appendFileSync(
             process.env.GITHUB_OUTPUT,
-            `short_summary<<${end}\n${summary}\n${end}\ndetailed_changes<<${end}\n${details}\n${end}\n`
+            `short_summary<<${end}\n${summary}\n${end}\ndetailed_changes<<${end}\n${details}\n${end}\nrelease_notes<<${end}\n${releaseNotes(commits)}\n${end}\n`
         );
     }
 }

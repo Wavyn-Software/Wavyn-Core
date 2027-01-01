@@ -1,11 +1,11 @@
 // components/Update/UpdatePage.tsx
 
 import { CalendarDays, CheckCircle2, CircleCheck, Download, LoaderCircle, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { formatNumber, t } from "../../i18n";
-import { type ChangelogEntry, changelogText } from "../../lib/changelog";
+import { type ChangelogEntry, changelogText, fetchChangelogVersion } from "../../lib/changelog";
 import { compareVersions } from "../../lib/compareVersions";
 import { useToast } from "../../toast/ToastContext";
 import PageHeader from "../Layout/PageHeader";
@@ -68,7 +68,7 @@ interface Props {
 
 /** La página de actualización de las aplicaciones: comprobar, descargar e instalar la última versión. */
 export default function UpdatePage({ app, currentVersion, announcedVersion, onInstall }: Readonly<Props>) {
-    const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
+    const [latestChange, setLatestChange] = useState<ChangelogEntry | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     const [latestVersion, setLatestVersion] = useState<string | null>(null);
@@ -109,47 +109,35 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
         setStatus(compareVersions(currentVersion, announcedVersion) < 0 ? "available" : "up-to-date");
     }, [announcedVersion, currentVersion]);
 
-    /*
-     * Una sola petición con todo el changelog: el último cambio no depende de
-     * que la comprobación de versión termine (si falla, se muestra el más reciente).
+    /**
+     * Los cambios de la última versión disponible o, si no se conoce (falló la comprobación) o aún no los tiene, los más
+     * recientes.
      */
     useEffect(() => {
-        async function fetchChangelog() {
-            try {
-                const response = await fetch("/api/changelog", {
-                    method: "GET",
-                    cache: "no-store"
-                });
+        if (!latestVersion && status === "checking") return;
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+        let active = true;
 
-                const data = (await response.json()) as ChangelogEntry[];
+        fetchChangelogVersion(latestVersion)
+            .catch(error => {
+                if (!latestVersion) throw error;
 
-                setChangelog(Array.isArray(data) ? data : []);
-            } catch (error) {
+                return fetchChangelogVersion();
+            })
+            .then(entry => {
+                if (active) setLatestChange(entry);
+            })
+            .catch(error => {
                 console.error("❌ Error obteniendo el changelog:", error);
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
 
-                setChangelog([]);
-            } finally {
-                setIsLoading(false);
-            }
-        }
-
-        void fetchChangelog();
-    }, []);
-
-    /** Cambios de la última versión disponible o, si no se conoce, los más recientes. */
-    const latestChange = useMemo(() => {
-        const normalize = (version: string) => version.replace(/^v/, "");
-
-        return (
-            (latestVersion && changelog.find(entry => normalize(entry.version) === normalize(latestVersion))) ||
-            changelog[0] ||
-            null
-        );
-    }, [changelog, latestVersion]);
+        return () => {
+            active = false;
+        };
+    }, [latestVersion, status]);
 
     /** Comprueba la última versión publicada: al abrir la página y con "Buscar actualizaciones". */
     const checkLatestVersion = useCallback(async () => {

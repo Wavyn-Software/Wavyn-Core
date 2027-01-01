@@ -101,7 +101,8 @@ Spanish is the source language. Add a new text to `es` first; if another languag
 add a language, create its folder and list it in `LOCALES` and `MESSAGES` (`i18n/index.ts`). `pnpm locales` reports what is
 missing, and fails if there are unknown keys or the `{data}` doesn't match.
 
-In the `CHANGELOG.json` of each app, `description` is in Spanish and the other languages go in `translations`:
+The changelog of each app is in its `changelog` folder: one file for each series (`1.9.json`, with 1.9.0, 1.9.1...) and `index.json`,
+with the list of series. In each version, `description` is in Spanish and the other languages go in `translations`:
 
 ```json
 { "version": "1.8.0", "description": "...", "translations": { "en": "..." } }

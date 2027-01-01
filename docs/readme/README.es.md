@@ -100,7 +100,8 @@ El español es el idioma de partida. Un texto nuevo se añade primero en `es`; s
 Para añadir un idioma, crea su carpeta y ponlo en `LOCALES` y `MESSAGES` (`i18n/index.ts`). `pnpm locales` avisa de lo que
 falta y falla si hay claves que no existen o si cambian los `{datos}`.
 
-En el `CHANGELOG.json` de cada app, `description` va en español y los demás idiomas, en `translations`:
+El changelog de cada app está en su carpeta `changelog`: un archivo por serie (`1.9.json`, con 1.9.0, 1.9.1...) e `index.json`, con
+la lista de series. En cada versión, `description` va en español y los demás idiomas, en `translations`:
 
 ```json
 { "version": "1.8.0", "description": "...", "translations": { "en": "..." } }

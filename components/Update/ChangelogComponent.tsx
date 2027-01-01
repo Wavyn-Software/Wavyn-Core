@@ -1,9 +1,15 @@
 // components/Update/ChangelogComponent.tsx
 
 import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useTranslation from "../../i18n/useTranslation";
-import { type ChangelogEntry, changelogText } from "../../lib/changelog";
+import {
+    type ChangelogEntry,
+    type ChangelogSeries,
+    changelogText,
+    fetchChangelogIndex,
+    fetchChangelogSeries
+} from "../../lib/changelog";
 import Skeleton, { SkeletonList } from "../ui/Skeleton";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
@@ -12,24 +18,6 @@ const TAB_WIDTH = 88;
 const TAB_GAP = 4;
 
 const DATE: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
-
-/**
- * Agrupa:
- * 0.13.0 -> 0.13
- * 0.13.1 -> 0.13
- * 0.13.2 -> 0.13
- *
- * De esta forma cada tab representa una serie completa.
- */
-function getVersionGroup(version: string) {
-    const parts = version.replace(/^v/, "").split(".");
-
-    if (parts.length >= 2) {
-        return `${parts[0]}.${parts[1]}`;
-    }
-
-    return version.replace(/^v/, "");
-}
 
 function getVersionType(type: ChangelogEntry["type"]) {
     switch (type) {
@@ -70,7 +58,10 @@ export default function ChangelogComponent() {
     const { t, formatDate } = useTranslation();
 
     const [isLoading, setIsLoading] = useState(true);
-    const [changelogData, setChangelogData] = useState<ChangelogEntry[]>([]);
+    const [series, setSeries] = useState<ChangelogSeries[]>([]);
+    /** Las versiones de cada serie ya abierta. */
+    const [entries, setEntries] = useState<Record<string, ChangelogEntry[]>>({});
+    const [failed, setFailed] = useState<string | null>(null);
 
     const [currentPage, setCurrentPage] = useState(0);
     const [versionsPerPage, setVersionsPerPage] = useState(8);
@@ -101,73 +92,51 @@ export default function ChangelogComponent() {
         return () => observer.disconnect();
     }, [isLoading]);
 
-    const groups = useMemo(() => {
-        const grouped = new Map<string, ChangelogEntry[]>();
+    const totalPages = Math.max(1, Math.ceil(series.length / versionsPerPage));
 
-        for (const entry of changelogData) {
-            const group = getVersionGroup(entry.version);
-
-            if (!grouped.has(group)) {
-                grouped.set(group, []);
-            }
-
-            grouped.get(group)!.push(entry);
-        }
-
-        return Array.from(grouped.entries());
-    }, [changelogData]);
-
-    const totalPages = Math.max(1, Math.ceil(groups.length / versionsPerPage));
-
-    const visibleGroups = useMemo(
-        () => groups.slice(currentPage * versionsPerPage, (currentPage + 1) * versionsPerPage),
-        [groups, currentPage, versionsPerPage] // Añadir versionsPerPage
-    );
+    const visibleSeries = series.slice(currentPage * versionsPerPage, (currentPage + 1) * versionsPerPage);
 
     const [activeVersion, setActiveVersion] = useState("");
 
-    const activeEntries = useMemo(() => {
-        return groups.find(([version]) => version === activeVersion)?.[1] ?? [];
-    }, [groups, activeVersion]);
+    const activeSeries = series.find(({ name }) => name === activeVersion);
+    const activeEntries = entries[activeVersion] ?? [];
+    const loadingSeries = activeVersion !== "" && !entries[activeVersion] && failed !== activeVersion;
+
+    /** Si antes falló, lo vuelve a intentar. */
+    const openSeries = (name: string) => {
+        setFailed(null);
+        setActiveVersion(name);
+    };
 
     useEffect(() => {
-        async function fetchChangelog() {
-            try {
-                const response = await fetch("/api/changelog", {
-                    method: "GET",
-                    cache: "no-store"
-                });
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-
-                setChangelogData(data);
-            } catch {
-                setChangelogData([]);
-            }
-        }
-
-        void fetchChangelog();
+        fetchChangelogIndex()
+            .then(index => {
+                setSeries(index);
+                setActiveVersion(index[0]?.name ?? "");
+            })
+            .catch(error => console.error("❌ Error obteniendo el changelog:", error))
+            .finally(() => setIsLoading(false));
     }, []);
 
+    // Cada serie se pide al abrir su pestaña, una sola vez
     useEffect(() => {
-        if (groups.length === 0) {
-            setActiveVersion("");
-            return;
-        }
+        if (!loadingSeries) return;
 
-        setActiveVersion(current => {
-            if (groups.some(([version]) => version === current)) {
-                return current;
-            }
+        let active = true;
 
-            return groups[0][0];
-        });
-        setIsLoading(false);
-    }, [groups]);
+        fetchChangelogSeries(activeVersion)
+            .then(loaded => {
+                if (active) setEntries(current => ({ ...current, [activeVersion]: loaded }));
+            })
+            .catch(error => {
+                console.error("❌ Error obteniendo el changelog:", error);
+                if (active) setFailed(activeVersion);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [activeVersion, loadingSeries]);
 
     useEffect(() => {
         setCurrentPage(page => Math.min(page, Math.max(0, totalPages - 1)));
@@ -220,17 +189,17 @@ export default function ChangelogComponent() {
                                 role="tablist"
                                 aria-label={t("changelog.versions")}
                             >
-                                {visibleGroups.map(([version, entries]) => (
+                                {visibleSeries.map(({ name, versions }) => (
                                     <button
-                                        key={version}
+                                        key={name}
                                         type="button"
                                         role="tab"
-                                        aria-selected={activeVersion === version}
-                                        className={`changelog-tab ${activeVersion === version ? "changelog-tab--active" : ""}`}
-                                        onClick={() => setActiveVersion(version)}
+                                        aria-selected={activeVersion === name}
+                                        className={`changelog-tab ${activeVersion === name ? "changelog-tab--active" : ""}`}
+                                        onClick={() => openSeries(name)}
                                     >
-                                        <span>v{version}</span>
-                                        <small>{entries.length}</small>
+                                        <span>v{name}</span>
+                                        <small>{versions}</small>
                                     </button>
                                 ))}
                             </div>
@@ -262,11 +231,18 @@ export default function ChangelogComponent() {
                             </div>
 
                             <span className="changelog-version-count">
-                                {t("changelog.changes", { count: activeEntries.length })}
+                                {t("changelog.changes", { count: activeSeries?.versions ?? 0 })}
                             </span>
                         </div>
 
                         <div className="changelog-list">
+                            {loadingSeries && (
+                                <SkeletonList
+                                    count={2}
+                                    height={140}
+                                />
+                            )}
+
                             {activeEntries.map(entry => (
                                 <article
                                     key={`${entry.version}-${entry.date}`}
@@ -300,7 +276,7 @@ export default function ChangelogComponent() {
                             ))}
                         </div>
 
-                        {activeEntries.length === 0 && (
+                        {activeEntries.length === 0 && !loadingSeries && (
                             <div className="changelog-empty">
                                 <PackageOpen size={28} />
 
