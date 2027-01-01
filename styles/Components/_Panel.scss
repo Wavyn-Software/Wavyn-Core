@@ -120,13 +120,9 @@ $panel-transition: $transition;
     font-size: 12px;
   }
 
-  // Editores de código: el editor ocupa el alto restante.
-  &--editor .panel__body {
-    overflow: hidden;
-  }
-
+  // Editores de código: el editor ocupa el alto restante y, si queda poco, se desplaza la página.
   &--editor .code-tabs {
-    flex: 1 1 auto;
+    flex: 1 0 320px;
   }
 }
 
@@ -259,14 +255,39 @@ $panel-transition: $transition;
 
   &--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // El último llena lo que quede de su línea, aquí y en las demás.
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 
   &--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :last-child:nth-child(3n + 1) {
+      grid-column: 1 / -1;
+    }
+
+    > :last-child:nth-child(3n + 2) {
+      grid-column: 2 / -1;
+    }
   }
 
   &--4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    > :last-child:nth-child(4n + 1) {
+      grid-column: 1 / -1;
+    }
+
+    > :last-child:nth-child(4n + 2) {
+      grid-column: 2 / -1;
+    }
+
+    > :last-child:nth-child(4n + 3) {
+      grid-column: 3 / -1;
+    }
   }
 
   // Las tarjetas de campo de una misma fila tienen la misma altura.
@@ -274,13 +295,9 @@ $panel-transition: $transition;
     align-self: stretch;
   }
 
-  // Un interruptor ocupa solo la primera columna, en su propia fila.
+  // Un interruptor ocupa su propia fila.
   > .panel-field--inline {
-    grid-column: 1;
-
-    + * {
-      grid-column-start: 1;
-    }
+    grid-column: 1 / -1;
   }
 
   // Las secciones dentro de un grid se estiran a la misma altura.
@@ -289,8 +306,8 @@ $panel-transition: $transition;
   }
 }
 
-// Fila de campos: los de ancho fijo (fecha, número…) miden lo justo y los
-// demás ocupan el resto del ancho.
+// Fila de campos: entre todos llenan el ancho, sin huecos. Los de valor corto
+// (fecha, número…) parten de menos, para que quepan más en cada línea.
 .panel-row {
   display: flex;
   flex-wrap: wrap;
@@ -308,15 +325,12 @@ $panel-transition: $transition;
   > .panel-field--color,
   > .panel-field--range,
   > .panel-field--wide {
-    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+    flex: 1 1 calc(var(--panel-field-width) + var(--panel-field-extra, 38px));
   }
 
-  // Un interruptor ocupa su propia línea, con el ancho de un campo numérico.
+  // Un interruptor ocupa su propia línea.
   > .panel-field--inline {
-    --panel-field-max: 210px;
-
-    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
-    margin-right: max(0px, calc(100% - var(--panel-field-max) - var(--panel-field-extra, 38px)));
+    flex: 1 1 100%;
   }
 }
 
@@ -364,7 +378,6 @@ $panel-transition: $transition;
   &__control {
     flex: 1 1 auto;
     min-width: 0;
-    max-width: var(--panel-field-max, none);
   }
 
   // Interruptor: centrado en vertical con su reset, que queda a la derecha.
@@ -379,44 +392,28 @@ $panel-transition: $transition;
     align-items: center;
   }
 
-  // Ancho máximo del valor según su tipo: los controles numéricos o de
-  // selección no se estiran sin sentido. Sueltos, su tarjeta se ajusta al valor
-  // más el reset; en columnas ocupa la celda. Los textos ocupan todo el ancho.
+  // El ancho del que parte el valor en una fila, según su tipo. Suelto o en
+  // columnas, cada campo ocupa todo el ancho.
   &--number {
-    --panel-field-max: 210px;
+    --panel-field-width: 210px;
   }
 
   &--align,
   &--select,
   &--date {
-    --panel-field-max: 222px;
+    --panel-field-width: 222px;
   }
 
   &--color {
-    --panel-field-max: 242px;
+    --panel-field-width: 242px;
   }
 
   &--range {
-    --panel-field-max: 362px;
+    --panel-field-width: 362px;
   }
 
   &--wide {
-    --panel-field-max: 402px;
-  }
-
-  &--number,
-  &--align,
-  &--select,
-  &--date,
-  &--color,
-  &--range,
-  &--wide {
-    max-width: calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
-  }
-
-  .panel-grid > &,
-  .panel-group & {
-    max-width: none;
+    --panel-field-width: 402px;
   }
 
   // Cada campo va en su propia tarjeta: se ve dónde empieza y acaba y que el
@@ -933,9 +930,9 @@ $panel-transition: $transition;
     max-width: 420px;
   }
 
-  // Sin reset por campo: el valor ocupa todo el ancho del campo.
-  .panel-field__control {
-    max-width: none;
+  // Lo que ocupa «800 — Extra Bold» con su muestra
+  > .panel-field--select {
+    flex-basis: 180px;
   }
 
   &__value {
@@ -1273,6 +1270,14 @@ $panel-transition: $transition;
   .panel-grid--3,
   .panel-grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child:nth-child(n) {
+      grid-column: auto;
+    }
+
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -1286,6 +1291,10 @@ $panel-transition: $transition;
   .panel-grid--4,
   .panel-list__fields {
     grid-template-columns: minmax(0, 1fr);
+
+    > :last-child:nth-child(n) {
+      grid-column: auto;
+    }
   }
 
   .panel-list__item {

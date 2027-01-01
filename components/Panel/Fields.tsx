@@ -1,6 +1,6 @@
 // components/Panel/Fields.tsx
 
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
 import AlignmentButtons from "./AlignmentButtons";
@@ -200,15 +200,24 @@ export function UnitNumberInput({
     step?: number;
     disabled?: boolean;
 }>) {
+    // Con solo el «-» escrito aún no hay número: se espera al resto, sin borrarlo
+    const [incomplete, setIncomplete] = useState(false);
+
     return (
         <div className={`panel-input panel-number ${disabled ? "panel-input--disabled" : ""}`}>
             <NumberInput
-                value={value}
+                value={incomplete ? "" : value}
                 min={min}
                 max={max}
                 step={step}
                 disabled={disabled}
-                onChange={event => onChange(Number(event.target.value))}
+                onChange={event => {
+                    const { badInput } = event.target.validity;
+
+                    setIncomplete(badInput);
+                    if (!badInput) onChange(Number(event.target.value));
+                }}
+                onBlur={() => setIncomplete(false)}
             />
 
             {unit && <span className="panel-number__unit">{unit}</span>}

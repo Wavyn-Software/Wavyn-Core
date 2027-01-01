@@ -871,6 +871,21 @@ textarea.multi-chat-panel__composer-input {
   height: $control-height;
   overflow: hidden;
   white-space: pre;
+  // Un textarea recorta el texto en el borde, no en el relleno: el margen de los lados es un borde transparente y la
+  // línea del campo, un outline
+  padding-inline: 0;
+  border-inline-width: 12px;
+  border-color: transparent !important;
+  outline: 1px solid $input-border;
+  outline-offset: -1px;
+
+  &:hover:not(:disabled) {
+    outline-color: $glass-border-strong;
+  }
+
+  &:focus {
+    outline: 1px solid $primary;
+  }
 
   &::placeholder {
     overflow: hidden;
