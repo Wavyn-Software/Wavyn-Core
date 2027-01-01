@@ -1,6 +1,11 @@
 // styles/Components/_AppTooltip.scss
 
+@use "sass:color";
+
 @use "../variables" as *;
+
+// Azul oscuro, a juego con el borde
+$fill: color.mix($primary, $bg, 16%);
 
 // Tooltip de toda la aplicación (components/Layout/AppTooltip.tsx): sustituye a los `title` nativos.
 // Distinto del del Multi-Chat (_Tooltip.scss): oscuro, con borde de color, flecha y varias líneas.
@@ -14,7 +19,7 @@
   padding: 7px 11px;
   border: 1px solid rgba($primary, 0.35);
   border-radius: $radius-sm;
-  background: rgba(12, 17, 26, 0.97);
+  background: $fill;
   color: $text;
   font-family: Inter, system-ui, sans-serif;
   font-size: 11.5px;
@@ -54,7 +59,7 @@
     height: 8px;
     border-right: 1px solid rgba($primary, 0.35);
     border-bottom: 1px solid rgba($primary, 0.35);
-    background: rgba(12, 17, 26, 0.97);
+    background: $fill;
     transform: translate(-50%, -50%) rotate(45deg);
   }
 

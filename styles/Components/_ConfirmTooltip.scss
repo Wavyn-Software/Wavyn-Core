@@ -1,5 +1,7 @@
 // styles/Components/_ConfirmTooltip.scss
 
+@use "sass:color";
+
 @use "../variables" as *;
 
 // Confirmación en un tooltip (components/ui/ConfirmButton.tsx), en lugar del `confirm` del navegador.
@@ -12,7 +14,7 @@
   padding: 10px 12px;
   border: 1px solid rgba($danger, 0.4);
   border-radius: $radius-sm;
-  background: rgba(12, 17, 26, 0.98);
+  background: color.mix($danger, $bg, 16%); // Rojo oscuro, a juego con el borde
   color: $text;
   font-family: Inter, system-ui, sans-serif;
   font-size: 12px;
