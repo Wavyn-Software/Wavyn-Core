@@ -453,11 +453,6 @@ $panel-transition: $transition;
 .panel-text {
   padding: 0 11px;
   outline: none;
-
-  &[type="date"],
-  &[type="time"] {
-    color-scheme: dark;
-  }
 }
 
 .panel-color {

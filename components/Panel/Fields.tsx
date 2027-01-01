@@ -4,7 +4,9 @@ import type { ReactNode, RefObject } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
 import AlignmentButtons from "./AlignmentButtons";
+import ClockInput from "../ui/ClockInput";
 import ColorPicker from "../ui/ColorPicker";
+import DateInput from "../ui/DateInput";
 import NumberInput from "../ui/NumberInput";
 import StableLabel from "../ui/StableLabel";
 import TimeInput from "../ui/TimeInput";
@@ -326,30 +328,44 @@ export function TimeField({
 export function TextField({
     type = "text",
     placeholder,
+    description,
     inputRef,
     ...props
 }: Readonly<
     FieldProps<string> & {
         type?: "text" | "url" | "date" | "time";
+        description?: ReactNode;
         placeholder?: string;
         inputRef?: RefObject<HTMLInputElement | null>;
     }
 >) {
+    const Picker = type === "date" ? DateInput : type === "time" ? ClockInput : null;
+
     return (
         <PanelField
-            className={type === "date" || type === "time" ? "panel-field--date" : "panel-field--text"}
+            className={Picker ? "panel-field--date" : "panel-field--text"}
             label={props.label}
+            description={description}
             reset={resetFor(props)}
         >
-            <input
-                ref={inputRef}
-                className="panel-input panel-text"
-                type={type}
-                value={props.value}
-                placeholder={placeholder}
-                disabled={props.disabled}
-                onChange={event => props.onChange(event.target.value)}
-            />
+            {Picker ? (
+                <Picker
+                    label={props.label}
+                    value={props.value}
+                    disabled={props.disabled}
+                    onChange={props.onChange}
+                />
+            ) : (
+                <input
+                    ref={inputRef}
+                    className="panel-input panel-text"
+                    type={type}
+                    value={props.value}
+                    placeholder={placeholder}
+                    disabled={props.disabled}
+                    onChange={event => props.onChange(event.target.value)}
+                />
+            )}
         </PanelField>
     );
 }
