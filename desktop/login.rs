@@ -27,7 +27,8 @@ fn challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(verifier))
 }
 
-/// Starts a login: the address of the backend to open.
+/// Starts a login: the address of the backend to open. With the language of the app, for the pages of Twitch and Google
+/// (Kick only looks at the one of the browser).
 pub fn start(backend: &str, platform: &str, origin: &str) -> String {
     // Two random UUIDs: 244 bits of the generator of the system
     let verifier = format!(
@@ -46,7 +47,10 @@ pub fn start(backend: &str, platform: &str, origin: &str) -> String {
             started: Instant::now(),
         },
     );
-    format!("{backend}/{platform}-oauth/authorize?origin={origin}&challenge={challenge}")
+    let lang = crate::i18n::language();
+    format!(
+        "{backend}/{platform}-oauth/authorize?origin={origin}&lang={lang}&challenge={challenge}"
+    )
 }
 
 /// The secret of a login of this app, only once.
@@ -119,7 +123,8 @@ mod tests {
         let login = |platform: &str| {
             let url = start("https://backend", platform, "wavyn-app");
             assert!(url.starts_with(&format!(
-                "https://backend/{platform}-oauth/authorize?origin=wavyn-app&challenge="
+                "https://backend/{platform}-oauth/authorize?origin=wavyn-app&lang={}&challenge=",
+                crate::i18n::language()
             )));
             url.rsplit_once('=').unwrap().1.to_string()
         };
