@@ -68,7 +68,9 @@ export type ChatCommand =
     | { kind: "unraid" }
     | { kind: "vip"; user: string; on: boolean }
     | { kind: "mod"; user: string; on: boolean }
-    | { kind: "clip" };
+    | { kind: "clip" }
+    /** Lo lee en el directo el texto a voz de Wavyn - APP. */
+    | { kind: "say"; text: string };
 
 export interface ChatCommandInfo {
     /** Nombre sin la barra. */
@@ -179,6 +181,16 @@ export const CHAT_COMMANDS: readonly ChatCommandInfo[] = [
         get description() {
             return t("command.description.clip");
         }
+    },
+    {
+        name: "say",
+        get usage() {
+            return t("command.args.message");
+        },
+        get description() {
+            return t("command.description.say");
+        },
+        aliases: ["tts"]
     },
     {
         name: "marker",
@@ -546,6 +558,10 @@ function readCommand(input: string): ChatCommand {
             return { kind: "mod", user: userAndRest(rest, name, "command.args.user")[0], on: name === "mod" };
         case "clip":
             return { kind: "clip" };
+        case "say":
+        case "tts":
+            if (!rest) throw new UsageError(usageOf("say", "command.args.message"));
+            return { kind: "say", text: rest };
 
         case "unban":
         case "untimeout": {

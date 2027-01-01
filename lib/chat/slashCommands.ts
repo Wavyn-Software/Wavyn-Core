@@ -66,6 +66,7 @@ const COMMAND_PARAMS: Record<string, readonly Param[]> = {
         { name: "command.param.message", kind: "text", rest: true }
     ],
     marker: [{ name: "command.param.note", kind: "text", optional: true, rest: true }],
+    say: [{ name: "command.param.message", kind: "text", rest: true }],
     shoutout: [user("command.param.channel")],
     raid: [user("command.param.channel")],
     commercial: [
