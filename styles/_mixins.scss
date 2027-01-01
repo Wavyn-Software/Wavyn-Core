@@ -231,6 +231,19 @@ $page-max-width: 1180px;
   font-family: Inter, system-ui, sans-serif;
 }
 
+// Contenido centrado que mide $page-max-width si cabe, con barra de desplazamiento o sin ella: la barra ocupa el margen
+// derecho, que es algo menor, y no le quita ancho al contenido. Sin sitio, los márgenes son `$side`.
+@mixin centered-content($top, $side, $bottom) {
+  $margin: calc((100% - #{$page-max-width}) / 2);
+
+  padding: $top max($side, calc(#{$margin} - 24px)) $bottom max($side, $margin);
+
+  // Sin peso, para que cada página pueda cambiarlo
+  :where(&) > * {
+    max-width: $page-max-width;
+  }
+}
+
 // Página desplazable con contenido centrado.
 @mixin app-page {
   @include page-background;
@@ -239,7 +252,8 @@ $page-max-width: 1180px;
   height: 100vh;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: 32px max(20px, calc((100% - #{$page-max-width}) / 2)) 48px;
+
+  @include centered-content(32px, 20px, 48px);
 }
 
 // Insignia pequeña (versión, tipo, contador...).

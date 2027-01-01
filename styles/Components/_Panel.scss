@@ -7,7 +7,7 @@
 
 $panel-control-height: $control-height;
 $panel-gap: 14px;
-$panel-max-width: 1180px;
+$panel-max-width: $page-max-width;
 $panel-transition: $transition;
 
 // ================================================================
@@ -102,8 +102,9 @@ $panel-transition: $transition;
     display: flex;
     flex-direction: column;
     gap: $panel-gap;
-    padding: 18px max(18px, calc((100% - #{$panel-max-width}) / 2));
     box-sizing: border-box;
+
+    @include centered-content(18px, 18px, 18px);
 
     // Área de configuración plegable dentro de paneles "fluid".
     &--collapsible {
