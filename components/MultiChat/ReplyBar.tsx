@@ -10,6 +10,7 @@ import { getReplyMaxLength } from "../../lib/chat/reply";
 
 import type { ChatMessage } from "../../shared/ChatMessage";
 import { Platform } from "../../shared/Platform";
+import StableLabel from "../ui/StableLabel";
 
 interface Props {
     message: ChatMessage;
@@ -94,8 +95,11 @@ export default function ReplyBar({ message, sending, onSend, onCancel }: Readonl
                     className="panel-button panel-button--primary"
                     disabled={sending || !text.trim()}
                 >
-                    <SendHorizontal size={14} />
-                    {sending ? t("replyBar.sending") : t("replyBar.reply")}
+                    <StableLabel
+                        icon={<SendHorizontal size={14} />}
+                        options={[t("replyBar.reply"), t("replyBar.sending")]}
+                        current={sending ? 1 : 0}
+                    />
                 </button>
             </form>
         </div>

@@ -1,6 +1,6 @@
 // components/MultiChat/ModerationModals.tsx
 
-import { X } from "lucide-react";
+import { Check, Pin, X } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "../../i18n";
@@ -10,6 +10,8 @@ import { canPin, PIN_DURATIONS, PIN_UNAVAILABLE_REASONS } from "../../lib/chat/p
 
 import type { ChatMessage } from "../../shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "../../shared/Platform";
+import StableLabel from "../ui/StableLabel";
+import TimeInput from "../ui/TimeInput";
 
 const TIMEOUT_OPTIONS = [
     { label: "1s", seconds: 1 },
@@ -24,6 +26,9 @@ const TIMEOUT_OPTIONS = [
     { label: "7d", seconds: 604800 },
     { label: "14d", seconds: 1209600 }
 ];
+
+/** Dos semanas. */
+const MAX_TIMEOUT = 1_209_600;
 
 interface ModalShellProps {
     variant: "ban-modal" | "warn-modal" | "timeout-modal" | "pin-modal";
@@ -75,6 +80,7 @@ function ModalShell({ variant, title, platform, loading, onClose, children, foot
                         onClick={onClose}
                         disabled={loading}
                     >
+                        <X size={14} />
                         {t("common.cancel")}
                     </button>
 
@@ -203,6 +209,10 @@ interface TimeoutModalProps {
 }
 
 export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<TimeoutModalProps>) {
+    const [seconds, setSeconds] = useState<number | null>(null);
+
+    const confirm = () => seconds !== null && onConfirm(seconds);
+
     return (
         <ModalShell
             variant="timeout-modal"
@@ -226,6 +236,31 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
                         {option.label}
                     </button>
                 ))}
+            </div>
+
+            <div className="custom-time">
+                <span>{t("time.custom")}</span>
+
+                <TimeInput
+                    live
+                    label={t("time.custom")}
+                    value={seconds}
+                    min={1}
+                    max={MAX_TIMEOUT}
+                    disabled={loading}
+                    onChange={setSeconds}
+                    onEnter={confirm}
+                />
+
+                <button
+                    type="button"
+                    className="panel-button"
+                    disabled={loading || seconds === null}
+                    onClick={confirm}
+                >
+                    <Check size={14} />
+                    {t("time.apply")}
+                </button>
             </div>
 
             {loading && (
@@ -279,7 +314,11 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
                     disabled={!canConfirm}
                     onClick={() => duration !== undefined && onConfirm(duration, compose ? text.trim() : undefined)}
                 >
-                    {loading ? t("moderationModals.pinning") : t("chatComposer.pinMessage")}
+                    <StableLabel
+                        icon={<Pin size={14} />}
+                        options={[t("chatComposer.pinMessage"), t("moderationModals.pinning")]}
+                        current={loading ? 1 : 0}
+                    />
                 </button>
             }
         >
@@ -338,6 +377,20 @@ export function PinModal({ message, initialText, loading, onClose, onConfirm }: 
                         {option.label}
                     </button>
                 ))}
+            </div>
+
+            <div className="custom-time">
+                <span>{t("time.custom")}</span>
+
+                <TimeInput
+                    live
+                    label={t("time.custom")}
+                    value={PIN_DURATIONS.some(option => option.seconds === duration) ? null : (duration ?? null)}
+                    min={30}
+                    max={1800}
+                    disabled={loading}
+                    onChange={seconds => setDuration(seconds ?? undefined)}
+                />
             </div>
 
             <span className="pin-modal__hint">

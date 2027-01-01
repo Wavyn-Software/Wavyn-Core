@@ -33,7 +33,7 @@ test("los datos se ponen tal cual, y los que faltan se ven", () => {
 });
 
 test("los textos de cada app", () => {
-    assert.equal(t("app.error.reload"), "Recargar la página");
+    assert.equal(t("app.timers.reset"), "Restablecer");
     assert.equal(t("moderation.profilePage.profile"), "Perfil");
     assert.equal(t("droid.settings.title"), "Ajustes");
 });

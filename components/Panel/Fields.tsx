@@ -6,6 +6,8 @@ import useTranslation from "../../i18n/useTranslation";
 import AlignmentButtons from "./AlignmentButtons";
 import ColorPicker from "../ui/ColorPicker";
 import NumberInput from "../ui/NumberInput";
+import StableLabel from "../ui/StableLabel";
+import TimeInput from "../ui/TimeInput";
 import ResetButton from "./ResetButton";
 
 import type { HorizontalAlignment } from "../../shared/Alignment";
@@ -105,7 +107,12 @@ export function VisibilitySwitch({ visible, onChange }: Readonly<{ visible: bool
         <Switch
             checked={visible}
             onChange={onChange}
-            label={visible ? t("fields.visible") : t("fields.hidden")}
+            label={
+                <StableLabel
+                    options={[t("fields.visible"), t("fields.hidden")]}
+                    current={visible ? 0 : 1}
+                />
+            }
         />
     );
 }
@@ -283,6 +290,34 @@ export function OpacityField(props: Readonly<FieldProps<number>>) {
                 value={value}
                 onChange={onChange}
                 label={props.label ?? t("fields.opacity")}
+            />
+        </PanelField>
+    );
+}
+
+/** Un tiempo en segundos, que se escribe como «10m30s». */
+export function TimeField({
+    description,
+    min,
+    max,
+    ...props
+}: Readonly<FieldProps<number> & { description?: ReactNode; min?: number; max?: number }>) {
+    const { t } = useTranslation();
+
+    return (
+        <PanelField
+            className="panel-field--time"
+            label={props.label}
+            description={description === undefined ? t("time.example") : description}
+            reset={resetFor(props)}
+        >
+            <TimeInput
+                label={props.label}
+                value={props.value}
+                min={min}
+                max={max}
+                disabled={props.disabled}
+                onChange={seconds => seconds !== null && props.onChange(seconds)}
             />
         </PanelField>
     );

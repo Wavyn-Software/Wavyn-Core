@@ -10,6 +10,7 @@ import { compareVersions } from "../../lib/compareVersions";
 import { useToast } from "../../toast/ToastContext";
 import PageHeader from "../Layout/PageHeader";
 import Skeleton from "../ui/Skeleton";
+import StableLabel from "../ui/StableLabel";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
 type VersionResponse = {
@@ -438,11 +439,16 @@ export default function UpdatePage({ app, currentVersion, announcedVersion, onIn
                                     }}
                                     disabled={isChecking}
                                 >
-                                    <RefreshCw
-                                        size={14}
-                                        className={isChecking ? "update-status-spinner" : undefined}
+                                    <StableLabel
+                                        icon={
+                                            <RefreshCw
+                                                size={14}
+                                                className={isChecking ? "update-status-spinner" : undefined}
+                                            />
+                                        }
+                                        options={[t("update.checkForUpdates"), t("update.checkingForUpdates")]}
+                                        current={isChecking ? 1 : 0}
                                     />
-                                    {isChecking ? t("update.checkingForUpdates") : t("update.checkForUpdates")}
                                 </button>
                             </div>
                         )}

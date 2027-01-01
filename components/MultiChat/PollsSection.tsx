@@ -1,6 +1,6 @@
 // components/MultiChat/PollsSection.tsx
 
-import { ExternalLink, Minus, Plus } from "lucide-react";
+import { ExternalLink, Flag, Lock, Minus, Play, Plus, Trash2, Trophy, Undo2 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
 
@@ -8,7 +8,7 @@ import { t } from "../../i18n";
 import SimpleIconComponent from "../Icons/SimpleIconComponent";
 import { Switch } from "../Panel/Fields";
 import NumberInput from "../ui/NumberInput";
-import Select from "../ui/Select";
+import TimeInput from "../ui/TimeInput";
 import PanelSection from "../Panel/PanelSection";
 import { useToast } from "../../toast/ToastContext";
 import { apiRequest } from "../../lib/api";
@@ -18,24 +18,10 @@ import type { Poll, Polls, Prediction } from "../../shared/Polls";
 const ENDPOINT = "/api/twitch/polls";
 const REFRESH_MS = 5000;
 
-const POLL_DURATIONS = [
-    { label: "30 s", seconds: 30 },
-    { label: "1 min", seconds: 60 },
-    { label: "2 min", seconds: 120 },
-    { label: "3 min", seconds: 180 },
-    { label: "5 min", seconds: 300 },
-    { label: "10 min", seconds: 600 },
-    { label: "30 min", seconds: 1800 }
-];
-
-const PREDICTION_WINDOWS = [
-    { label: "30 s", seconds: 30 },
-    { label: "1 min", seconds: 60 },
-    { label: "2 min", seconds: 120 },
-    { label: "5 min", seconds: 300 },
-    { label: "10 min", seconds: 600 },
-    { label: "30 min", seconds: 1800 }
-];
+/** Lo que admite Twitch, en segundos. */
+const MIN_POLL = 15;
+const MIN_PREDICTION = 30;
+const MAX_LENGTH = 1800;
 
 /** Una columna de una plataforma: su icono y nombre, y lo que se puede hacer en ella. */
 function PlatformColumn({ icon, label, children }: Readonly<{ icon: SimpleIcon; label: string; children: ReactNode }>) {
@@ -58,28 +44,23 @@ function PlatformColumn({ icon, label, children }: Readonly<{ icon: SimpleIcon; 
     );
 }
 
-/** Una duración, con el desplegable de Wavyn. */
 function DurationChoice({
     label,
-    options,
+    min,
     value,
     disabled,
     onChange
-}: Readonly<{
-    label: string;
-    options: readonly { label: string; seconds: number }[];
-    value: number;
-    disabled: boolean;
-    onChange: (seconds: number) => void;
-}>) {
+}: Readonly<{ label: string; min: number; value: number; disabled: boolean; onChange: (seconds: number) => void }>) {
     return (
         <div className="polls__field">
             <span className="polls__label">{label}</span>
-            <Select
-                value={String(value)}
-                options={options.map(option => ({ value: String(option.seconds), label: option.label }))}
+            <TimeInput
+                label={label}
+                value={value}
+                min={min}
+                max={MAX_LENGTH}
                 disabled={disabled}
-                onChange={seconds => onChange(Number(seconds))}
+                onChange={seconds => seconds !== null && onChange(seconds)}
             />
         </div>
     );
@@ -372,6 +353,7 @@ export default function PollsSection({
                                 )
                             }
                         >
+                            <Flag size={14} />
                             {t("pollsSection.endAndShowTheResult")}
                         </button>
                         <button
@@ -386,6 +368,7 @@ export default function PollsSection({
                                 )
                             }
                         >
+                            <Trash2 size={14} />
                             {t("pollsSection.removeWithoutAResult")}
                         </button>
                     </div>
@@ -437,6 +420,7 @@ export default function PollsSection({
                                     )
                                 }
                             >
+                                <Lock size={14} />
                                 {t("pollsSection.closePredictions")}
                             </button>
                         )}
@@ -454,6 +438,7 @@ export default function PollsSection({
                                     )
                                 }
                             >
+                                <Trophy size={14} />
                                 {t("polls.wins", { title: outcome.title })}
                             </button>
                         ))}
@@ -470,6 +455,7 @@ export default function PollsSection({
                                 )
                             }
                         >
+                            <Undo2 size={14} />
                             {t("pollsSection.cancelAndRefundThePoints")}
                         </button>
                     </div>
@@ -551,7 +537,7 @@ export default function PollsSection({
 
                                             <DurationChoice
                                                 label={t("moderationModals.duration")}
-                                                options={POLL_DURATIONS}
+                                                min={MIN_POLL}
                                                 value={duration}
                                                 disabled={busy}
                                                 onChange={setDuration}
@@ -592,6 +578,7 @@ export default function PollsSection({
                                                     choices.filter(choice => choice.trim()).length < 2
                                                 }
                                             >
+                                                <Play size={14} />
                                                 {t("pollsSection.startPoll")}
                                             </button>
                                         </form>
@@ -647,7 +634,7 @@ export default function PollsSection({
 
                                             <DurationChoice
                                                 label={t("pollsSection.openFor")}
-                                                options={PREDICTION_WINDOWS}
+                                                min={MIN_PREDICTION}
                                                 value={predictionWindow}
                                                 disabled={busy}
                                                 onChange={setPredictionWindow}
@@ -662,6 +649,7 @@ export default function PollsSection({
                                                     outcomes.filter(outcome => outcome.trim()).length < 2
                                                 }
                                             >
+                                                <Play size={14} />
                                                 {t("pollsSection.startPrediction")}
                                             </button>
                                         </form>

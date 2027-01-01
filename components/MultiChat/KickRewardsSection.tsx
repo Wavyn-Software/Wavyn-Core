@@ -1,6 +1,6 @@
 // components/MultiChat/KickRewardsSection.tsx
 
-import { ExternalLink, EyeOff, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, EyeOff, Pause, Pencil, Play, Plus, Save, Trash2, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { t } from "../../i18n";
@@ -8,6 +8,7 @@ import { ColorInput, Switch } from "../Panel/Fields";
 import PanelSection from "../Panel/PanelSection";
 import ConfirmButton from "../ui/ConfirmButton";
 import NumberInput from "../ui/NumberInput";
+import StableLabel from "../ui/StableLabel";
 import { useToast } from "../../toast/ToastContext";
 import { apiRequest } from "../../lib/api";
 
@@ -274,7 +275,11 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     className="panel-button"
                                     disabled={busy || !draft.title.trim()}
                                 >
-                                    {draft.id ? t("kickRewardsSection.save") : t("kickRewardsSection.createReward")}
+                                    <StableLabel
+                                        icon={draft.id ? <Save size={14} /> : <Plus size={14} />}
+                                        options={[t("kickRewardsSection.createReward"), t("kickRewardsSection.save")]}
+                                        current={draft.id ? 1 : 0}
+                                    />
                                 </button>
                                 <button
                                     type="button"
@@ -282,6 +287,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink, update
                                     disabled={busy}
                                     onClick={() => setDraft(null)}
                                 >
+                                    <X size={14} />
                                     {t("common.cancel")}
                                 </button>
                             </div>

@@ -130,6 +130,8 @@ export default function AppTooltip() {
         document.addEventListener("pointerdown", hide, true);
         document.addEventListener("focusin", onFocusIn, true);
         document.addEventListener("focusout", hide, true);
+        // Al escribir en un campo, su ayuda ya sobra
+        document.addEventListener("input", hide, true);
         document.addEventListener("keydown", onKeyDown, true);
         window.addEventListener("scroll", hide, true);
         window.addEventListener("resize", hide);
@@ -142,6 +144,7 @@ export default function AppTooltip() {
             document.removeEventListener("pointerdown", hide, true);
             document.removeEventListener("focusin", onFocusIn, true);
             document.removeEventListener("focusout", hide, true);
+            document.removeEventListener("input", hide, true);
             document.removeEventListener("keydown", onKeyDown, true);
             window.removeEventListener("scroll", hide, true);
             window.removeEventListener("resize", hide);

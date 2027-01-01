@@ -3,6 +3,7 @@
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 
 import useTranslation from "../../i18n/useTranslation";
+import StableLabel from "../ui/StableLabel";
 
 interface Props {
     active: boolean;
@@ -41,7 +42,12 @@ export default function HeaderToggle({
         >
             <Icon size={15} />
 
-            <span>{active ? (activeLabel ?? t("overlay.visible")) : (inactiveLabel ?? t("overlay.hidden"))}</span>
+            <span>
+                <StableLabel
+                    options={[inactiveLabel ?? t("overlay.hidden"), activeLabel ?? t("overlay.visible")]}
+                    current={active ? 1 : 0}
+                />
+            </span>
         </button>
     );
 }

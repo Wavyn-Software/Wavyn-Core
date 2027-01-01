@@ -1,6 +1,6 @@
 // components/MultiChat/StreamInfoSection.tsx
 
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Save, X } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
@@ -14,6 +14,7 @@ import { useToast } from "../../toast/ToastContext";
 import { PLATFORM_LABELS, Platform } from "../../shared/Platform";
 import type { StreamCategory } from "../../shared/StreamCategory";
 import type { StreamInfoChanges, StreamInfoPlatform, StreamInfoState } from "../../shared/StreamInfo";
+import StableLabel from "../ui/StableLabel";
 
 const PLATFORMS: StreamInfoPlatform[] = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 
@@ -516,7 +517,11 @@ export default function StreamInfoSection({ load: read, save: saveOn, emptyText,
                         disabled={saving || tooLong || (titleChanges.length === 0 && categoryChanges.length === 0)}
                         onClick={() => void save()}
                     >
-                        {saving ? t("streamInfoSection.saving") : t("streamInfoSection.saveChanges")}
+                        <StableLabel
+                            icon={<Save size={14} />}
+                            options={[t("streamInfoSection.saveChanges"), t("streamInfoSection.saving")]}
+                            current={saving ? 1 : 0}
+                        />
                     </button>
                 </div>
             )}

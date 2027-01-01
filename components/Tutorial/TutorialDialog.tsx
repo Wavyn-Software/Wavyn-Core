@@ -8,6 +8,7 @@ import { DEFAULT_LOCALE } from "../../i18n";
 import useTranslation from "../../i18n/useTranslation";
 import { type Box, clipBox, placeCard } from "../../lib/tutorial";
 import { findTarget, type TutorialStep } from "./steps";
+import StableLabel from "../ui/StableLabel";
 
 interface Props {
     steps: readonly TutorialStep[];
@@ -185,7 +186,10 @@ export default function TutorialDialog({ steps, onClose }: Readonly<Props>) {
                         className="panel-button panel-button--primary"
                         onClick={() => (last ? onClose() : setIndex(index + 1))}
                     >
-                        {last ? t("tutorial.finish") : t("tutorial.next")}
+                        <StableLabel
+                            options={[t("tutorial.next"), t("tutorial.finish")]}
+                            current={last ? 1 : 0}
+                        />
                         {last ? <Check size={14} /> : <ArrowRight size={14} />}
                     </button>
                 </footer>

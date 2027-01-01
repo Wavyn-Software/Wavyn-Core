@@ -1,10 +1,9 @@
 // components/Moderation/ChatModesSection.tsx
 
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { t } from "../../i18n";
-import { formatDuration } from "../../lib/chat/userCard";
 import type { ChatModes } from "../../shared/ChatModes";
 import { Platform } from "../../shared/Platform";
 import { useToast } from "../../toast/ToastContext";
@@ -12,21 +11,17 @@ import { Switch } from "../Panel/Fields";
 import PanelSection from "../Panel/PanelSection";
 import PlatformTitle from "../Panel/PlatformTitle";
 import ConfirmModal from "../ui/ConfirmModal";
-import Select from "../ui/Select";
+import TimeInput from "../ui/TimeInput";
 import type { ModerationLayout } from "./TwitchOnlySection";
 
-const SLOW_OPTIONS = [3, 5, 10, 20, 30, 60, 120];
+/** Lo que admite Twitch, en segundos. */
+const MIN_SLOW = 3;
+const MAX_SLOW = 120;
 const DEFAULT_SLOW = 30;
 
-/** Minutos que hay que llevar siguiendo el canal. */
-const FOLLOWER_OPTIONS = [0, 10, 30, 60, 1440, 10_080, 43_200, 129_600];
+/** Minutos que hay que llevar siguiendo el canal: tres meses, como mucho. */
+const MAX_FOLLOWERS = 129_600;
 const DEFAULT_FOLLOWERS = 10;
-
-const formatFollowers = (minutes: number) => (minutes === 0 ? t("chatModesSection.allFollowers") : formatDuration(minutes * 60));
-
-/** Las opciones, con la que está puesta aunque se haya elegido en otro sitio. */
-const withCurrent = (options: number[], value: number) =>
-    options.includes(value) ? options : [...options, value].sort((a, b) => a - b);
 
 /** Lo que se cambia: los modos o el modo escudo. */
 export type ChatModesChange = Partial<ChatModes> | { shield: boolean };
@@ -34,9 +29,10 @@ export type ChatModesChange = Partial<ChatModes> | { shield: boolean };
 interface Limit {
     /** Qué se elige, para los lectores de pantalla. */
     label: string;
+    /** En segundos. */
     value: number;
-    options: number[];
-    format: (value: number) => string;
+    min: number;
+    max: number;
     onChange: (value: number) => void;
 }
 
@@ -48,10 +44,9 @@ interface ModeProps {
     onToggle: (active: boolean) => void;
     /** El tiempo del modo, si está activado. */
     limit?: Limit | null;
-    small: boolean;
 }
 
-function Mode({ label, hint, active, disabled, onToggle, limit, small }: Readonly<ModeProps>) {
+function Mode({ label, hint, active, disabled, onToggle, limit }: Readonly<ModeProps>) {
     return (
         <div className="chat-modes__mode">
             <Switch
@@ -68,13 +63,13 @@ function Mode({ label, hint, active, disabled, onToggle, limit, small }: Readonl
 
             {limit && (
                 <div className="chat-modes__limit">
-                    <Select
+                    <TimeInput
                         value={limit.value}
                         label={limit.label}
-                        size={small ? "sm" : "md"}
+                        min={limit.min}
+                        max={limit.max}
                         disabled={disabled}
-                        options={withCurrent(limit.options, limit.value).map(value => ({ value, label: limit.format(value) }))}
-                        onChange={limit.onChange}
+                        onChange={seconds => seconds !== null && limit.onChange(seconds)}
                     />
                 </div>
             )}
@@ -141,7 +136,6 @@ export default function ChatModesSection({
 
     const { slow = null, followers = null, subscribers = false, emotes = false, unique = false } = modes ?? {};
     const disabled = saving || locked || modes === null;
-    const small = layout === "columns";
 
     const twitchModes = (
         <div className="chat-modes">
@@ -150,7 +144,6 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.timeBetweenMessagesFromEachUser")}
                 active={slow !== null}
                 disabled={disabled}
-                small={small}
                 onToggle={active => void update({ slow: active ? DEFAULT_SLOW : null })}
                 limit={
                     slow === null
@@ -158,8 +151,8 @@ export default function ChatModesSection({
                         : {
                               label: t("chatModesSection.timeBetweenMessages"),
                               value: slow,
-                              options: SLOW_OPTIONS,
-                              format: formatDuration,
+                              min: MIN_SLOW,
+                              max: MAX_SLOW,
                               onChange: value => void update({ slow: value })
                           }
                 }
@@ -170,17 +163,16 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.basedOnHowLongTheyHave")}
                 active={followers !== null}
                 disabled={disabled}
-                small={small}
                 onToggle={active => void update({ followers: active ? DEFAULT_FOLLOWERS : null })}
                 limit={
                     followers === null
                         ? null
                         : {
                               label: t("chatModesSection.howLongTheyHaveFollowedThe"),
-                              value: followers,
-                              options: FOLLOWER_OPTIONS,
-                              format: formatFollowers,
-                              onChange: value => void update({ followers: value })
+                              value: followers * 60,
+                              min: 0,
+                              max: MAX_FOLLOWERS * 60,
+                              onChange: value => void update({ followers: Math.ceil(value / 60) })
                           }
                 }
             />
@@ -190,7 +182,6 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.nobodyElseCanChat")}
                 active={subscribers}
                 disabled={disabled}
-                small={small}
                 onToggle={value => void update({ subscribers: value })}
             />
 
@@ -199,7 +190,6 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.messagesCantContainText")}
                 active={emotes}
                 disabled={disabled}
-                small={small}
                 onToggle={value => void update({ emotes: value })}
             />
 
@@ -208,7 +198,6 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.doesntAllowRepeatingTheSameMessage")}
                 active={unique}
                 disabled={disabled}
-                small={small}
                 onToggle={value => void update({ unique: value })}
             />
 
@@ -217,7 +206,6 @@ export default function ChatModesSection({
                 hint={t("chatModesSection.theRestrictionsTheChannelHasSet")}
                 active={shield ?? false}
                 disabled={saving || locked || shield === null}
-                small={small}
                 onToggle={active => (active ? setConfirmingShield(true) : void update({ shield: false }))}
             />
         </div>
@@ -283,6 +271,7 @@ export default function ChatModesSection({
                 title={t("chatModesSection.turnOnShieldMode")}
                 message={t("chatModesSection.theRestrictionsTheChannelHasSet2")}
                 confirmText={t("chatModesSection.turnOn")}
+                confirmIcon={Check}
                 loadingText={t("chatModesSection.turningOn")}
                 loading={saving}
                 onConfirm={() => void update({ shield: true })}

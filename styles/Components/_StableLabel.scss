@@ -1,0 +1,27 @@
+// styles/Components/_StableLabel.scss
+//
+// Todos los textos en el mismo sitio: el más largo decide el ancho y solo se ve el de ahora, en el centro con su icono.
+
+.stable-label {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    &[aria-hidden="true"] {
+      visibility: hidden;
+    }
+  }
+
+  // Lo que sigue a su propio icono o a un interruptor empieza donde acaba él
+  svg + &,
+  .panel-switch & {
+    > span {
+      justify-content: flex-start;
+    }
+  }
+}

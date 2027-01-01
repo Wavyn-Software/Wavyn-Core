@@ -75,7 +75,7 @@ $transition:
 }
 
 // Botón neutro.
-@mixin button($height: 32px) {
+@mixin button($height: $control-height) {
   height: $height;
   display: inline-flex;
   align-items: center;
@@ -140,7 +140,7 @@ $transition:
 }
 
 // Botón cuadrado solo con icono.
-@mixin icon-button($size: 32px) {
+@mixin icon-button($size: $control-height) {
   @include button($size);
 
   width: $size;
@@ -218,7 +218,7 @@ $transition:
   background: rgba($text, 0.015);
 
   button {
-    @include button(34px);
+    @include button;
   }
 }
 

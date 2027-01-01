@@ -1,0 +1,30 @@
+// styles/Components/_TimeInput.scss
+
+@use "sass:color";
+
+@use "../variables" as *;
+
+.time-input {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+
+  // Como los demás avisos en rojo (_ConfirmTooltip.scss); va en body y lo coloca useDropdownPosition
+  &__error {
+    position: fixed;
+    z-index: 2147483646;
+    width: max-content;
+    padding: 6px 10px;
+    box-sizing: border-box;
+    border: 1px solid rgba($danger, 0.4);
+    border-radius: $radius-sm;
+    background: color.mix($danger, #020409, 6%);
+    color: $text;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.45;
+    white-space: normal;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+}

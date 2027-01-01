@@ -3,6 +3,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
+import StableLabel from "./StableLabel";
 
 interface Props {
     value: string;
@@ -63,7 +64,12 @@ export default function CopyButton({ value, children, label, className }: Readon
         >
             {copied ? <Check size={16} /> : <Copy size={16} />}
 
-            <span className="copy-button__label">{copied ? t("common.copied") : (children ?? t("common.copy"))}</span>
+            <span className="copy-button__label">
+                <StableLabel
+                    options={[children ?? t("common.copy"), t("common.copied")]}
+                    current={copied ? 1 : 0}
+                />
+            </span>
         </button>
     );
 }

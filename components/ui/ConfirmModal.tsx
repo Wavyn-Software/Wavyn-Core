@@ -1,6 +1,8 @@
 // components/ui/ConfirmModal.tsx
 
+import { type LucideIcon, Trash2, X } from "lucide-react";
 import useTranslation from "../../i18n/useTranslation";
+import StableLabel from "./StableLabel";
 
 interface Props {
     open: boolean;
@@ -10,6 +12,9 @@ interface Props {
     message: string;
 
     confirmText?: string;
+
+    /** El icono de confirmar; por defecto, el de eliminar. */
+    confirmIcon?: LucideIcon;
 
     cancelText?: string;
 
@@ -28,6 +33,7 @@ export default function ConfirmModal({
     title,
     message,
     confirmText,
+    confirmIcon: ConfirmIcon = Trash2,
     cancelText,
     loadingText,
     loading = false,
@@ -71,6 +77,7 @@ export default function ConfirmModal({
                         disabled={loading}
                         onClick={onCancel}
                     >
+                        <X size={14} />
                         {cancelText ?? t("common.cancel")}
                     </button>
 
@@ -80,7 +87,11 @@ export default function ConfirmModal({
                         disabled={loading}
                         onClick={onConfirm}
                     >
-                        {loading ? (loadingText ?? t("common.deleting")) : (confirmText ?? t("common.delete"))}
+                        <StableLabel
+                            icon={<ConfirmIcon size={14} />}
+                            options={[confirmText ?? t("common.delete"), loadingText ?? t("common.deleting")]}
+                            current={loading ? 1 : 0}
+                        />
                     </button>
                 </div>
             </div>

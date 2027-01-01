@@ -26,7 +26,7 @@ interface SelectProps<T extends string | number> {
     value: T;
     options: SelectOption<T>[];
     disabled?: boolean;
-    /** `sm`: más bajo y del ancho de su opción más larga, para ponerlo en línea (en una cabecera, junto a un interruptor...). */
+    /** `sm`: del ancho de su opción más larga, para ponerlo en línea (en una cabecera, junto a un interruptor...). */
     size?: "md" | "sm";
     onChange(value: NoInfer<T>): void;
 }

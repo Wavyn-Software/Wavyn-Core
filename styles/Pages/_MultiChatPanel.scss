@@ -539,6 +539,23 @@ button.multi-chat-panel__author-name {
   }
 }
 
+// Un tiempo que no está entre los botones
+.custom-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $text-secondary;
+  font-size: 12px;
+
+  > span:first-child {
+    flex: 0 0 auto;
+  }
+
+  .time-input {
+    flex: 1 1 0;
+  }
+}
+
 .timeout-modal__option {
   @include button(42px);
 

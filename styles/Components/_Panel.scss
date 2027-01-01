@@ -435,6 +435,14 @@ $panel-transition: $transition;
 
   width: 100%;
 
+  &[aria-invalid="true"] {
+    border-color: rgba($danger, 0.6);
+
+    &:focus {
+      @include focus-ring($danger);
+    }
+  }
+
   &--disabled {
     opacity: 0.45;
     pointer-events: none;
@@ -469,6 +477,19 @@ $panel-transition: $transition;
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-size: 11px;
     letter-spacing: 0.04em;
+  }
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: $danger;
+  font-size: 12px;
+  line-height: 1.4;
+
+  svg {
+    flex: 0 0 auto;
   }
 }
 

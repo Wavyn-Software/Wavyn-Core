@@ -3,6 +3,7 @@
 import { type MessageKey, t } from "../../i18n";
 import type { ChatModes } from "../../shared/ChatModes";
 import type { Platform } from "../../shared/Platform";
+import { parseDuration } from "../time";
 
 export type AnnouncementColor = "primary" | "blue" | "green" | "orange" | "purple";
 
@@ -298,18 +299,6 @@ export const CHAT_COMMANDS: readonly ChatCommandInfo[] = [
 
 const DEFAULT_SLOW = 30;
 const DEFAULT_TIMEOUT = 600;
-
-const UNITS: Record<string, number> = { s: 1, m: 60, min: 60, h: 3600, d: 86_400, w: 604_800, mo: 2_592_000 };
-
-/** "30" (en la unidad indicada), "30s", "10m", "2h", "1d", "1w", "3mo": en segundos. */
-export function parseDuration(text: string, unit: number): number | null {
-    const match = /^(\d+)([a-z]*)$/i.exec(text.trim());
-    if (!match) return null;
-
-    const multiplier = match[2] ? UNITS[match[2].toLowerCase()] : unit;
-
-    return multiplier ? Number(match[1]) * multiplier : null;
-}
 
 /** Duración con su unidad (30s, 5m): un número solo no lo es. */
 const durationWithUnit = (word: string) => (/[a-z]$/i.test(word) ? parseDuration(word, 1) : null);
