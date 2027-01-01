@@ -5,7 +5,7 @@
 @use "../variables" as *;
 
 // Azul oscuro, a juego con el borde
-$fill: color.mix($primary, $bg, 16%);
+$fill: color.mix($primary, #020409, 6%);
 
 // Tooltip de toda la aplicación (components/Layout/AppTooltip.tsx): sustituye a los `title` nativos.
 // Distinto del del Multi-Chat (_Tooltip.scss): oscuro, con borde de color, flecha y varias líneas.
