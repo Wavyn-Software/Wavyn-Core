@@ -8,7 +8,7 @@
 //! or the one there was if it fails.
 //!
 //! And the one of the uninstaller, which runs a copy of the app with `--uninstall <uninstaller> <folder>`: it asks, and
-//! runs that same uninstaller silently. It needs of the app: i18n, updater, window and winsys.
+//! runs that same uninstaller silently. It needs of the app: errors, i18n, updater, window and winsys.
 
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -40,7 +40,7 @@ use winreg::enums::HKEY_CURRENT_USER;
 use wry::{WebContext, WebView, WebViewBuilder};
 
 use crate::i18n::{self, tr};
-use crate::{updater, window, winsys};
+use crate::{errors, updater, window, winsys};
 
 const VERSION: &str = env!("WAVYN_VERSION");
 const SETUP_PAGE: &str = include_str!("setup.html");
@@ -72,6 +72,8 @@ struct State {
     installed: Option<String>,
     folder: PathBuf,
     shortcut: bool,
+    /// The errors of the app are sent (errors.rs).
+    errors: bool,
     folder_error: Option<&'static str>,
     log: Vec<String>,
     error: Option<String>,
@@ -154,6 +156,7 @@ fn initial_state() -> State {
         ),
         shortcut: registry_value(updater::INSTALL_REGISTRY_KEY, "WavynDesktopShortcut").as_deref()
             != Some("0"),
+        errors: errors::allowed(),
         folder_error: None,
         log: Vec::new(),
         error: None,
@@ -217,6 +220,7 @@ struct Job {
     installer: PathBuf,
     folder: PathBuf,
     shortcut: bool,
+    errors: bool,
     update: bool,
     uninstall: bool,
     /// The process of the app that is being updated.
@@ -244,9 +248,10 @@ impl Job {
             updater::forget_last_install(&directory);
             // /D goes last and without quotes, also with spaces
             format!(
-                "/S --log --language={} --shortcut={} /D={}",
+                "/S --log --language={} --shortcut={} --errors={} /D={}",
                 i18n::language(),
                 u8::from(self.shortcut),
+                u8::from(self.errors),
                 self.folder.display()
             )
         };
@@ -431,6 +436,7 @@ fn run(installer: PathBuf, app: Option<u32>, mut state: State) -> ! {
         installer: installer.clone(),
         folder: state.folder.clone(),
         shortcut: state.shortcut,
+        errors: state.errors,
         update: state.update,
         uninstall: state.uninstall,
         app,
@@ -565,6 +571,7 @@ fn run(installer: PathBuf, app: Option<u32>, mut state: State) -> ! {
                     return;
                 }
                 "shortcut" => state.shortcut = message.value.as_bool().unwrap_or(true),
+                "errors" => state.errors = message.value.as_bool().unwrap_or(true),
                 "browse" => {
                     if let Some(chosen) = choose_folder(window, &state.folder) {
                         state.folder = app_folder(&chosen);
