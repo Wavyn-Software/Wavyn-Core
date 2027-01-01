@@ -3,7 +3,7 @@
 @use "../variables" as *;
 
 // Tooltip de toda la aplicación (components/Layout/AppTooltip.tsx): sustituye a los `title` nativos.
-// Distinto del del Multi-Chat (_Tooltip.scss): oscuro, con borde, franja de color, flecha y varias líneas.
+// Distinto del del Multi-Chat (_Tooltip.scss): oscuro, con borde de color, flecha y varias líneas.
 .app-tooltip {
   position: fixed;
   z-index: 2147483646;
@@ -11,7 +11,7 @@
   width: max-content;
   max-width: min(420px, calc(100vw - 16px));
   box-sizing: border-box;
-  padding: 7px 10px 7px 12px;
+  padding: 7px 11px;
   border: 1px solid rgba($primary, 0.35);
   border-radius: $radius-sm;
   background: rgba(12, 17, 26, 0.97);
@@ -24,9 +24,7 @@
   overflow-wrap: anywhere;
   pointer-events: none;
   // Corta: si la sombra llega a un reproductor de Twitch, cuenta como taparlo y se para
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.45),
-    inset 3px 0 0 $primary;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   opacity: 0;
   transform: translateY(3px);
   transition:
