@@ -71,6 +71,7 @@
     "moderation.channelSections.default": "Default",
     "moderation.channelSections.editGroups": "Edit groups",
     "moderation.channelSections.groups": "Groups",
+    "moderation.chat.sayUnavailable": "Not available now in this channel",
     "moderation.chatModerationService.theActionCouldNotBeCompleted": "The action could not be completed on {value}.",
     "moderation.chatModesModule.couldntCheckShieldMode": "Couldn't check shield mode.",
     "moderation.chatModesModule.reconnectYourAccount": "Reconnect your account",

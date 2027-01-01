@@ -1,10 +1,11 @@
 // components/MultiChat/ViewersSection.tsx
 
-import { MessageSquare, RefreshCw, Search } from "lucide-react";
+import { Bot, Crown, Gem, type LucideIcon, MessageSquare, RefreshCw, Search, ShieldCheck, Users } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
-import { t } from "../../i18n";
+import { formatNumber, t } from "../../i18n";
 import { apiRequest } from "../../lib/api";
+import { groupOf, hasBotBadge, roleOf, VIEWER_GROUPS, type ViewerGroup } from "../../lib/chat/viewerRoles";
 import type { ChatMessage } from "../../shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "../../shared/Platform";
 import type { Chatters, PlatformViewers, Viewer, Viewers } from "../../shared/PlatformViewers";
@@ -20,6 +21,14 @@ const PROFILE_URLS: Record<Platform, (viewer: Viewer) => string> = {
     [Platform.YouTube]: ({ id }) => `https://www.youtube.com/channel/${encodeURIComponent(id)}`
 };
 
+const GROUP_ICONS: Record<ViewerGroup, LucideIcon> = {
+    broadcaster: Crown,
+    bot: Bot,
+    moderator: ShieldCheck,
+    vip: Gem,
+    viewer: Users
+};
+
 /** Quiénes han escrito en cada chat, de los mensajes que se ven. */
 function getWriters(messages: readonly ChatMessage[]) {
     const writers: Record<Platform, Map<string, Viewer>> = {
@@ -28,13 +37,17 @@ function getWriters(messages: readonly ChatMessage[]) {
         [Platform.YouTube]: new Map()
     };
 
-    for (const { platform, user, system } of messages) {
+    for (const message of messages) {
+        const { platform, user, system, source } = message;
         if (system || !user?.username) continue;
 
         writers[platform]?.set(user.username.toLowerCase(), {
             id: user.id,
             username: user.username,
-            displayName: user.displayName || user.username
+            displayName: user.displayName || user.username,
+            // En un chat compartido, lo que es en otro canal no vale para este
+            role: source?.own === false ? undefined : roleOf(message),
+            bot: hasBotBadge(message)
         });
     }
 
@@ -60,6 +73,23 @@ function ViewerList({ platform, live, viewers, writers, total = viewers.length, 
     const found = viewers.filter(({ username, displayName }) => `${username} ${displayName}`.toLowerCase().includes(search));
     const hidden = search ? found.length - MAX_SHOWN : total - Math.min(found.length, MAX_SHOWN);
 
+    const byGroup = new Map<ViewerGroup, Viewer[]>(VIEWER_GROUPS.map(group => [group, []]));
+    for (const viewer of found) {
+        // En la lista completa, lo que Twitch no dice de quien ha escrito está en su mensaje
+        const written = writers?.get(viewer.username.toLowerCase());
+        byGroup.get(groupOf({ ...viewer, role: viewer.role ?? written?.role, bot: viewer.bot || written?.bot }))?.push(viewer);
+    }
+
+    // Los que se dibujan, contados de arriba abajo: si no caben todos, faltan espectadores
+    let room = MAX_SHOWN;
+    const groups = VIEWER_GROUPS.flatMap(group => {
+        const members = byGroup.get(group) ?? [];
+        const shown = members.slice(0, room);
+        room -= shown.length;
+
+        return shown.length > 0 ? [{ group, count: members.length, shown }] : [];
+    });
+
     return (
         <div className="viewers__platform">
             <p className="viewers__count">
@@ -73,28 +103,47 @@ function ViewerList({ platform, live, viewers, writers, total = viewers.length, 
             {note && <div className="viewers__note">{note}</div>}
 
             {found.length > 0 ? (
-                <ul className="viewers__list">
-                    {found.slice(0, MAX_SHOWN).map(viewer => (
-                        <li key={viewer.username}>
-                            <button
-                                type="button"
-                                title={t("viewers.openProfile", { name: viewer.displayName })}
-                                onClick={() => openLink(PROFILE_URLS[platform](viewer))}
+                <div className="viewers__list">
+                    {groups.map(({ group, count, shown }) => {
+                        const Icon = GROUP_ICONS[group];
+
+                        return (
+                            <section
+                                key={group}
+                                className={`viewers__group viewers__group--${group}`}
                             >
-                                <span>{viewer.displayName}</span>
+                                <h4>
+                                    <Icon size={13} />
+                                    {t(`viewers.group.${group}`)}
+                                    <small>{formatNumber(count)}</small>
+                                </h4>
 
-                                {writers?.has(viewer.username.toLowerCase()) && (
-                                    <MessageSquare
-                                        size={12}
-                                        aria-label={t("viewers.hasWritten")}
-                                    />
-                                )}
-                            </button>
-                        </li>
-                    ))}
+                                <ul>
+                                    {shown.map(viewer => (
+                                        <li key={viewer.username}>
+                                            <button
+                                                type="button"
+                                                title={t("viewers.openProfile", { name: viewer.displayName })}
+                                                onClick={() => openLink(PROFILE_URLS[platform](viewer))}
+                                            >
+                                                <span>{viewer.displayName}</span>
 
-                    {hidden > 0 && <li className="viewers__more">{t("viewers.more", { count: hidden })}</li>}
-                </ul>
+                                                {writers?.has(viewer.username.toLowerCase()) && (
+                                                    <MessageSquare
+                                                        size={12}
+                                                        aria-label={t("viewers.hasWritten")}
+                                                    />
+                                                )}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        );
+                    })}
+
+                    {hidden > 0 && <p className="viewers__more">{t("viewers.more", { count: hidden })}</p>}
+                </div>
             ) : (
                 <p className="viewers__note">{search ? t("viewers.notFound") : t("viewers.nobody")}</p>
             )}

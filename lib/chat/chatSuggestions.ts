@@ -19,7 +19,7 @@ export interface ChatSuggestion {
     swatch?: string;
     /** Portadas de la categoría en cada plataforma. */
     images?: { platform: Platform; url: string }[];
-    /** Solo lo puede hacer el dueño del canal, y no es el de ningún chat seleccionado. */
+    /** No se puede usar en los chats seleccionados (solo es del dueño del canal, o no está disponible): `description` dice por qué. */
     locked?: boolean;
     /** Un usuario del chat de una plataforma (su foto, con el borde del color de la plataforma). */
     user?: Chatter;

@@ -74,8 +74,8 @@ export interface ChatComposerProps {
      * y no se elige. Sin ella, siempre lo es.
      */
     isOwnTarget?: (platforms: SendPlatform[]) => boolean;
-    /** Los comandos (por su nombre) que no se pueden usar en los chats indicados: como si no existieran. */
-    hiddenCommands?: (platforms: SendPlatform[]) => readonly string[];
+    /** Los comandos (por su nombre) que no se pueden usar ahora en los chats indicados, y por qué: se ven, sin elegirse. */
+    disabledCommands?: (platforms: SendPlatform[]) => Readonly<Record<string, string | undefined>>;
     /** Abre una página (la de un clip creado). */
     openLink: (url: string) => void;
     /** Abre la página de la plataforma donde hacer lo que no deja hacer desde aquí. Sin ella, `openLink`. */
@@ -120,7 +120,7 @@ export default function ChatComposer({
     sendMessage,
     runCommand: runOnPlatforms,
     isOwnTarget = () => true,
-    hiddenCommands = () => [],
+    disabledCommands = () => ({}),
     openLink,
     openPage = openLink,
     openPageAtOnce = false,
@@ -200,7 +200,7 @@ export default function ChatComposer({
 
     // Lo que solo puede hacer el dueño del canal se marca si no es el de ningún chat seleccionado
     const ownTarget = isOwnTarget(targets);
-    const hidden = new Set(hiddenCommands(targets));
+    const disabled = new Map(Object.entries(disabledCommands(targets)));
     const suggestions: ChatSuggestion[] = (
         suggestionsClosed || announcing
             ? []
@@ -208,12 +208,17 @@ export default function ChatComposer({
               ? paramSuggestions(param, paramValue, chatters, categories)
               : slash
                 ? []
-                : getSuggestions(text, chatters).filter(({ key }) => !key.startsWith("/") || !hidden.has(key.slice(1)))
-    ).map(suggestion =>
-        !ownTarget && suggestion.key.startsWith("/") && OWNER_ONLY.has(suggestion.key.slice(1))
-            ? { ...suggestion, locked: true, description: t("chatComposer.channelOwnerOnlyOpensItsPage") }
-            : suggestion
-    );
+                : getSuggestions(text, chatters)
+    ).map(suggestion => {
+        if (!suggestion.key.startsWith("/")) return suggestion;
+
+        const name = suggestion.key.slice(1);
+        const reason =
+            disabled.get(name) ??
+            (!ownTarget && OWNER_ONLY.has(name) ? t("chatComposer.channelOwnerOnlyOpensItsPage") : undefined);
+
+        return reason ? { ...suggestion, locked: true, description: reason } : suggestion;
+    });
 
     const slashReady = slash !== null && missingParam(params, slash.values) === -1;
     const canSend = !sending && targets.length > 0 && (slash ? slashReady : text.trim().length > 0);
@@ -372,7 +377,9 @@ export default function ChatComposer({
             // Un comando sobre un usuario va solo a la plataforma donde está
             const parsed = parseCommand(command.trim());
             if ("error" in parsed) throw new Error(parsed.error);
-            if (hidden.has(parsed.kind)) throw new Error(t("command.unknown", { name: parsed.kind }));
+
+            const reason = disabled.get(parsed.kind);
+            if (reason) throw new Error(reason);
 
             const results = await runOnPlatforms(commandPlatforms(command, targets, chatters, pickedUser), parsed);
 
@@ -440,7 +447,7 @@ export default function ChatComposer({
     }
 
     function complete(suggestion: ChatSuggestion) {
-        // Lo que solo puede hacer el dueño del canal no se elige
+        // Lo que no se puede usar no se elige
         if (suggestion.locked) return;
 
         // Un comando de la lista: se escribe en bloques
@@ -836,10 +843,10 @@ export default function ChatComposer({
                         const value = singleLine(event.target.value);
 
                         // "/ban " (el comando y un espacio): se pasa a escribir en bloques
-                        // (lo que solo puede hacer el dueño del canal, no: se queda como texto)
+                        // (lo que no se puede usar, no: se queda como texto)
                         const typed = announcing ? undefined : typedCommand(value);
                         const command =
-                            typed && !hidden.has(typed.name) && (ownTarget || !OWNER_ONLY.has(typed.name)) ? typed : undefined;
+                            typed && !disabled.has(typed.name) && (ownTarget || !OWNER_ONLY.has(typed.name)) ? typed : undefined;
                         if (command) {
                             startSlash(command);
                             return;

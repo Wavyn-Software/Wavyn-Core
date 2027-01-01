@@ -80,7 +80,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    max-width: 320px;
     padding: 0 11px;
     color: $text-muted;
 
@@ -93,13 +92,19 @@
   }
 
   &__list {
-    max-height: 260px;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     overflow-y: auto;
-    list-style: none;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+      list-style: none;
+    }
 
     li {
       min-width: 0;
@@ -138,7 +143,55 @@
     }
   }
 
+  // Streamer, bots, moderadores, VIP y espectadores. Su título se queda arriba mientras se ve la sección.
+  &__group {
+    --group-color: #{$text-muted};
+
+    &--broadcaster {
+      --group-color: #ff5c5c;
+    }
+
+    &--bot {
+      --group-color: #5cb8ff;
+    }
+
+    &--moderator {
+      --group-color: #2fd07a;
+    }
+
+    &--vip {
+      --group-color: #ff6fd8;
+    }
+
+    h4 {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: $surface;
+      color: $text-secondary;
+      font-size: 12px;
+      font-weight: 600;
+
+      svg {
+        color: var(--group-color);
+      }
+
+      small {
+        color: $text-muted;
+        font-size: 11px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
   &__more {
+    margin: 0;
     padding: 4px 6px;
     color: $text-muted;
     font-size: 11px;

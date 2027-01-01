@@ -13,13 +13,22 @@ export interface PlatformViewers {
 
 export type Viewers = Record<Platform, PlatformViewers>;
 
+/** Lo que es alguien en el canal. Sin él, un espectador más (o no se sabe). */
+export type ViewerRole = "broadcaster" | "moderator" | "vip";
+
 export interface Viewer {
     id: string;
     username: string;
     displayName: string;
+    role?: ViewerRole;
+    /** Con la insignia de bot de la plataforma. */
+    bot?: boolean;
 }
 
-/** Quién está en el chat de Twitch (GET /api/twitch/chatters de cada app). */
+/**
+ * Quién está en el chat de Twitch (GET /api/twitch/chatters de cada app). Twitch solo dice quién modera y quién es VIP al
+ * dueño del canal.
+ */
 export interface Chatters {
     users?: Viewer[];
     total?: number;
