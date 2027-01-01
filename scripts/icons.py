@@ -40,11 +40,11 @@ LINE = 'fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="r
 
 # Nombre: (colores, símbolo)
 ICONS = {
-    # La organización: una W hecha de ondas, con el punto de emisión en el centro
+    # La organización: la W de Wavyn, como una cinta plegada. Los dos trazos del centro quedan detrás
     "Wavyn-Software": (
         ("#22e6ff", "#7a5cff", "#ff2fd0"),
-        f'<path {LINE} stroke-width="104" d="M218 372V540a147 147 0 0 0 294 0V500V540a147 147 0 0 0 294 0V372"/>'
-        '<circle cx="512" cy="330" r="70" fill="url(#ink)"/>',
+        f'<g {LINE} stroke-width="118"><path opacity=".55" d="M352 726L512 400L672 726"/>'
+        '<path d="M206 300L352 726M818 300L672 726"/></g>',
     ),
     # La emisión
     "Wavyn-APP": (
