@@ -961,14 +961,21 @@ $panel-transition: $transition;
   flex-wrap: wrap;
   gap: 5px;
 
-  code {
+  button {
     padding: 3px 7px;
     border: 1px solid $glass-border-soft;
     border-radius: 6px;
     background: rgba($primary, 0.06);
     color: $primary-hover;
+    font-family: ui-monospace, monospace;
     font-size: 10px;
-    cursor: help;
+    cursor: pointer;
+    transition: $transition;
+
+    &:hover {
+      border-color: rgba($primary, 0.45);
+      background: rgba($primary, 0.16);
+    }
 
     &:focus-visible {
       @include focus-ring;

@@ -42,6 +42,14 @@ export function getMessageText(message: ChatMessage) {
     );
 }
 
+/** Los espacios y los caracteres que no se ven (U+E0000, de ancho cero...): algunas aplicaciones los envían como mensaje. */
+const INVISIBLE_REGEX = /[\s\p{Cc}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+
+/** Si hay algo que ver en el mensaje: un emote o un texto con algún carácter visible. */
+export function hasVisibleContent(fragments: ChatMessage["fragments"]): boolean {
+    return Boolean(fragments?.some(({ type, text }) => type === "emote" || (text ?? "").replace(INVISIBLE_REGEX, "") !== ""));
+}
+
 /**
  * Un mensaje es "de emotes" cuando solo contiene entre 1 y
  * MAX_EMOTES_TYPES emotes y ningún texto.

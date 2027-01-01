@@ -10,6 +10,7 @@ import PlatformBadge from "./PlatformBadge";
 import SourceLogo from "./SourceLogo";
 
 import { canModerate, type ModerationAction } from "../../lib/chat/moderation";
+import { hasVisibleContent } from "../../lib/chat/fragments";
 import { canPin } from "../../lib/chat/pin";
 
 import type { ChatMessage } from "../../shared/ChatMessage";
@@ -117,8 +118,46 @@ function MultiChatMessage({
     // Mismos iconos que en el feed y las alertas de Wavyn - APP (lib/chat/chatEvents.ts).
     const EventIcon = event ? CHAT_EVENT_ICONS[event.kind] : null;
 
-    // Un aviso sin mensaje del usuario (una suscripción sin texto) es solo la línea del aviso.
-    const showMessage = !message.system || Boolean(message.fragments?.length);
+    // Un aviso sin mensaje del usuario (una raid, una suscripción sin texto) es solo la línea del aviso.
+    const showMessage = (!message.system && !event) || hasVisibleContent(message.fragments);
+
+    const authorStyle = { color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) };
+
+    /** El nombre del autor: abre su ficha, si se sabe quién es. */
+    const author = (text: string) =>
+        message.user.id ? (
+            <button
+                type="button"
+                className="multi-chat-panel__author-name"
+                style={authorStyle}
+                {...tooltip(t("multiChatMessage.viewSCard", { name }))}
+                onClick={() => onOpenUser(message)}
+            >
+                {text}
+            </button>
+        ) : (
+            <strong
+                className="multi-chat-panel__author-name"
+                style={authorStyle}
+            >
+                {text}
+            </strong>
+        );
+
+    /** El texto del aviso. Sin mensaje debajo, el nombre del autor es el que se puede pulsar. */
+    function eventText(text: string) {
+        const at = showMessage || !name ? -1 : text.indexOf(name);
+
+        if (at === -1) return text;
+
+        return (
+            <>
+                {text.slice(0, at)}
+                {author(name)}
+                {text.slice(at + name.length)}
+            </>
+        );
+    }
 
     // Los avisos con mensaje del usuario (un canje con texto, una renovación, KICKs...) se pueden moderar como un mensaje:
     // banear, timeout, advertir y eliminar (lo quita también de los overlays). No se pueden responder ni fijar.
@@ -134,7 +173,7 @@ function MultiChatMessage({
     return (
         <motion.div
             {...MESSAGE_ANIMATION}
-            className={`multi-chat-panel__message ${event ? `multi-chat-panel__message--event multi-chat-panel__message--${event.kind}` : ""}`}
+            className={`multi-chat-panel__message ${event ? `multi-chat-panel__message--event multi-chat-panel__message--${event.kind}` : ""} ${showMessage ? "" : "multi-chat-panel__message--notice"}`}
             onMouseEnter={() => onMouseEnter(message.id)}
             onMouseLeave={() => onMouseLeave(message.id)}
         >
@@ -145,7 +184,7 @@ function MultiChatMessage({
 
                         {message.system && <PlatformBadge platform={message.platform} />}
 
-                        <span className="multi-chat-panel__event-text">{event.text}</span>
+                        <span className="multi-chat-panel__event-text">{eventText(event.text)}</span>
                     </div>
                 )}
 
@@ -219,24 +258,7 @@ function MultiChatMessage({
                                 ) : null
                             )}
 
-                            {message.user.id ? (
-                                <button
-                                    type="button"
-                                    className="multi-chat-panel__author-name"
-                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                                    {...tooltip(t("multiChatMessage.viewSCard", { name }))}
-                                    onClick={() => onOpenUser(message)}
-                                >
-                                    {name}:
-                                </button>
-                            ) : (
-                                <strong
-                                    className="multi-chat-panel__author-name"
-                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                                >
-                                    {name}:
-                                </strong>
-                            )}
+                            {author(`${name}:`)}
                         </div>
 
                         <div className="multi-chat-panel__message-text">

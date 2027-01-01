@@ -1,6 +1,6 @@
 // components/Panel/Fields.tsx
 
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import useTranslation from "../../i18n/useTranslation";
 import AlignmentButtons from "./AlignmentButtons";
@@ -326,8 +326,15 @@ export function TimeField({
 export function TextField({
     type = "text",
     placeholder,
+    inputRef,
     ...props
-}: Readonly<FieldProps<string> & { type?: "text" | "url" | "date" | "time"; placeholder?: string }>) {
+}: Readonly<
+    FieldProps<string> & {
+        type?: "text" | "url" | "date" | "time";
+        placeholder?: string;
+        inputRef?: RefObject<HTMLInputElement | null>;
+    }
+>) {
     return (
         <PanelField
             className={type === "date" || type === "time" ? "panel-field--date" : "panel-field--text"}
@@ -335,6 +342,7 @@ export function TextField({
             reset={resetFor(props)}
         >
             <input
+                ref={inputRef}
                 className="panel-input panel-text"
                 type={type}
                 value={props.value}

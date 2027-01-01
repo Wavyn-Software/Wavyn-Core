@@ -53,7 +53,7 @@ interface Props {
 
 /**
  * El botón de los emotes del campo para escribir y su lista, con buscador y pestañas por su origen. Se queda abierta para
- * elegir varios.
+ * elegir varios, hasta pulsar fuera o enviar el mensaje.
  */
 export default function EmotePicker({ load, chats, disabled = false, onPick }: Readonly<Props>) {
     const { t } = useTranslation();
@@ -66,6 +66,9 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
     const [chosenTab, setChosenTab] = useState<Tab | null>(null);
     // Se leen al abrir y al cambiar de pestaña, y no al elegir uno: se moverían bajo el ratón
     const [recent, setRecent] = useState<string[]>([]);
+
+    // Al enviar el mensaje se deshabilita: se cierra, para que no vuelva a aparecer cuando termine
+    if (open && disabled) setOpen(false);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const latest = useRef(load);
@@ -96,21 +99,23 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
     useEffect(() => {
         if (!open) return;
 
-        // Al pulsar fuera se cierra, salvo en el resto del campo para escribir
+        // Al pulsar fuera se cierra, también en el campo para escribir, y al irse a otra ventana o a un vídeo embebido
         const onPointerDown = (event: PointerEvent) => {
-            const composer = rootRef.current?.closest("form") ?? rootRef.current;
-            if (!composer?.contains(event.target as Node)) setOpen(false);
+            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
         };
+        const onBlur = () => setOpen(false);
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") setOpen(false);
         };
 
         document.addEventListener("pointerdown", onPointerDown);
         document.addEventListener("keydown", onKeyDown);
+        window.addEventListener("blur", onBlur);
 
         return () => {
             document.removeEventListener("pointerdown", onPointerDown);
             document.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("blur", onBlur);
         };
     }, [open]);
 
@@ -199,7 +204,7 @@ export default function EmotePicker({ load, chats, disabled = false, onPick }: R
                 <Smile size={14} />
             </button>
 
-            {open && !disabled && (
+            {open && (
                 <div
                     className="multi-chat-panel__emotes"
                     role="dialog"

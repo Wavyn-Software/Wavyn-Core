@@ -1193,11 +1193,31 @@ textarea.multi-chat-panel__composer-input {
 
   margin: 4px 0;
   padding: 6px 10px;
-  border-left: 3px solid var(--event-color);
-  background: color-mix(in srgb, var(--event-color) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--event-color) 45%, transparent);
+  border-radius: $radius-sm;
+  background: color-mix(in srgb, var(--event-color) 10%, transparent);
 
   &:hover {
-    background: color-mix(in srgb, var(--event-color) 12%, transparent);
+    background: color-mix(in srgb, var(--event-color) 15%, transparent);
+  }
+}
+
+// Un aviso sin mensaje (una raid, una suscripción sin texto): solo su línea, del tamaño del chat y con el icono en un
+// círculo de su color.
+.multi-chat-panel__message--notice {
+  .multi-chat-panel__event {
+    gap: 8px;
+    font-size: 1em;
+    font-weight: 600;
+
+    > svg {
+      box-sizing: border-box;
+      width: 24px;
+      height: 24px;
+      padding: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--event-color) 22%, transparent);
+    }
   }
 }
 
