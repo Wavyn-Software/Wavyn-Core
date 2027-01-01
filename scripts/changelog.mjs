@@ -91,13 +91,25 @@ export function sectionOf(subject) {
     return SECTION_OF[type] ?? "other";
 }
 
-/** Los commits de la salida de `git log -z --pretty=format:%s%n%b`. */
+/** Lo que no cambia la aplicación: con [skip ci] no sale en el changelog. */
+const INTERNAL = new Set(["docs", "style", "tests", "maintenance"]);
+const SKIP_CI = /\s*\[skip ci\]/gi;
+
+/**
+ * Los commits de la salida de `git log -z --pretty=format:%s%n%b`. Los [skip ci] no suben la versión, pero lo que cambia la
+ * aplicación sale en la siguiente.
+ */
 export function parseCommits(log) {
     return log
         .split("\0")
         .filter(message => message.trim())
+        .filter(message => {
+            const [subject] = message.split(/\r?\n/);
+
+            return subject.search(SKIP_CI) === -1 || !INTERNAL.has(sectionOf(subject));
+        })
         .map(message => {
-            const [subject, ...body] = message.split(/\r?\n/);
+            const [subject, ...body] = message.replace(SKIP_CI, "").split(/\r?\n/);
             const translations = {};
 
             for (const line of body) {

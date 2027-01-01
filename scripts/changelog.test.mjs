@@ -23,6 +23,15 @@ test("el tipo de un commit, con ámbito o sin él", () => {
     assert.equal(sectionOf("algo sin tipo"), "other");
 });
 
+test("los [skip ci]: lo que cambia la aplicación, sin la marca; la documentación, no", () => {
+    const log = ["feat: algo [skip ci]\nChangelog-en: feat: something\n", "docs: un texto [skip ci]\n", "docs: otro\n"].join("\0");
+
+    assert.deepEqual(parseCommits(log), [
+        { subject: "feat: algo", translations: { en: "feat: something" } },
+        { subject: "docs: otro", translations: {} }
+    ]);
+});
+
 test("cada idioma con su texto; sin traducir, en español", () => {
     const entry = createEntry({ commits: parseCommits(LOG), version: "1.2.0", type: "minor", date: "2026-12-28" });
 
