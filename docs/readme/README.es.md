@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../../README.md"><img src="flags/en.svg" height="16" alt=""> English</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.es.md"><img src="flags/es.svg" height="16" alt=""> Español</a>
+<a href="../../README.md"><img src="flags/en.svg" height="28" alt="English"></a> <a href="README.es.md"><img src="flags/es-active.svg" height="28" alt="Español"></a>
 
 <img src="../../icons/Wavyn-Core.png" alt="Logo de Wavyn - Core" width="112">
 
@@ -9,6 +9,10 @@
 Los componentes, hooks, modelos y estilos que comparten las aplicaciones de Wavyn.
 
 [![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](../../LICENSE)
+
+[![Wavyn - APP](https://img.shields.io/badge/Wavyn_--_APP-7a5cff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wavyn-Software/Wavyn-APP)
+[![Wavyn - Moderation](https://img.shields.io/badge/Wavyn_--_Moderation-a04bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wavyn-Software/Wavyn-Moderation)
+[![Wavyn - Droid](https://img.shields.io/badge/Wavyn_--_Droid-0f8a68?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wavyn-Software/Wavyn-Droid)
 
 </div>
 
