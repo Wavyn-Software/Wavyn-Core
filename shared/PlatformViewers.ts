@@ -9,6 +9,8 @@ export interface PlatformViewers {
     live: boolean;
     /** Null si no está en directo o la plataforma no lo dice (YouTube, si está oculto). */
     viewers: number | null;
+    /** Quienes tienen abierto el canal en Wavyn - Moderation: cuentan como espectadores. */
+    mods?: Viewer[];
 }
 
 export type Viewers = Record<Platform, PlatformViewers>;

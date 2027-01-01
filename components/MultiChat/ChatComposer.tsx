@@ -67,8 +67,8 @@ export interface ChatComposerProps {
     onCommandResult?: (command: string, results: CommandResult[]) => void;
     /** Envía un mensaje a los chats indicados (cada app, con su cuenta o su canal). */
     sendMessage: (platforms: SendPlatform[], text: string) => Promise<SendResult[]>;
-    /** Ejecuta un comando ya leído en los chats indicados. */
-    runCommand: (platforms: SendPlatform[], command: ChatCommand) => Promise<CommandResult[]>;
+    /** Ejecuta un comando ya leído en los chats indicados. `text`, como se escribió. */
+    runCommand: (platforms: SendPlatform[], command: ChatCommand, text: string) => Promise<CommandResult[]>;
     /**
      * Si alguno de los chats indicados es del dueño del canal. Si no, lo que solo él puede hacer (OWNER_ONLY) se marca
      * y no se elige. Sin ella, siempre lo es.
@@ -381,7 +381,11 @@ export default function ChatComposer({
             const reason = disabled.get(parsed.kind);
             if (reason) throw new Error(reason);
 
-            const results = await runOnPlatforms(commandPlatforms(command, targets, chatters, pickedUser), parsed);
+            const results = await runOnPlatforms(
+                commandPlatforms(command, targets, chatters, pickedUser),
+                parsed,
+                command.trim()
+            );
 
             if (results.some(result => result.success)) {
                 if (!announcing) rememberSent(command);

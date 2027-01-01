@@ -12,6 +12,7 @@ import type { Chatter } from "../../lib/chat/chatSuggestions";
 import { canModerate } from "../../lib/chat/moderation";
 import type { UserMessage } from "../../lib/chat/userCard";
 import type { AutoModMessage } from "../../shared/AutoModMessage";
+import type { ChannelCommand } from "../../shared/ChannelCommand";
 import type { ChatMessage } from "../../shared/ChatMessage";
 import { type Platform, Platform as Platforms } from "../../shared/Platform";
 import ChatComposer, { type ChatComposerProps } from "./ChatComposer";
@@ -89,6 +90,7 @@ function PausedStatus({
 /** Las respuestas a comandos que se guardan en el chat. */
 const MAX_COMMAND_REPLIES = 20;
 
+const NO_COMMANDS: readonly ChannelCommand[] = [];
 const alwaysOwner = () => true;
 const neverSelf = () => false;
 const openInNewWindow = (url: string) => void window.open(url, "_blank", "noopener");
@@ -121,6 +123,9 @@ interface Props {
     removeByUserId: (platform: Platform, userId: string) => void;
     /** Un mensaje retenido por AutoMod ya aprobado o rechazado. */
     resolveHeld: (messageId: string) => void;
+
+    /** Los comandos que otros han hecho en el canal, desde Wavyn - Moderation: se ven como los propios, con quién ha sido. */
+    remoteCommands?: readonly ChannelCommand[];
 
     /** Con la cuenta de la plataforma conectada: se puede escribir y responder. */
     canReply: (platform: Platform) => boolean;
@@ -163,6 +168,7 @@ export default function ChatView({
     remove,
     removeByUserId,
     resolveHeld,
+    remoteCommands = NO_COMMANDS,
     canReply,
     canPin,
     isOwner = alwaysOwner,
@@ -199,9 +205,13 @@ export default function ChatView({
         () =>
             [
                 ...messages.map(message => ({ kind: "message" as const, message, timestamp: message.timestamp })),
-                ...commandReplies.map(entry => ({ kind: "command" as const, entry, timestamp: entry.timestamp }))
+                ...[...commandReplies, ...remoteCommands].map(entry => ({
+                    kind: "command" as const,
+                    entry,
+                    timestamp: entry.timestamp
+                }))
             ].sort((a, b) => a.timestamp - b.timestamp),
-        [messages, commandReplies]
+        [messages, commandReplies, remoteCommands]
     );
 
     // La respuesta a un comando se ve al momento, al final del chat

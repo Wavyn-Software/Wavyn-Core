@@ -2454,6 +2454,17 @@ textarea.multi-chat-panel__composer-input {
   border-left: 3px solid $primary;
   background: color-mix(in srgb, $primary 7%, transparent);
 
+  // El de otro, desde Wavyn - Moderation
+  &--remote {
+    border-left-color: #2fd07a;
+    background: color-mix(in srgb, #2fd07a 7%, transparent);
+
+    strong {
+      color: #2fd07a;
+      white-space: nowrap;
+    }
+  }
+
   &-command {
     display: flex;
     align-items: center;

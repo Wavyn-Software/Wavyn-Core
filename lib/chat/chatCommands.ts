@@ -588,6 +588,8 @@ export type CommandResult = {
     error?: string;
     /** Página donde hacerlo, si la plataforma no deja hacerlo desde aquí. */
     link?: string;
+    /** La categoría que se ha puesto: la encontrada, que puede no llamarse como se escribió. */
+    category?: string;
 };
 
 /**

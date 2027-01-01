@@ -73,11 +73,23 @@ function ViewerList({ platform, live, viewers, writers, total = viewers.length, 
     const found = viewers.filter(({ username, displayName }) => `${username} ${displayName}`.toLowerCase().includes(search));
     const hidden = search ? found.length - MAX_SHOWN : total - Math.min(found.length, MAX_SHOWN);
 
+    /** Los que tienen abierto el canal en Wavyn - Moderation, también si están en el chat. */
+    const mods = new Map(live.mods?.map(viewer => [viewer.username.toLowerCase(), viewer]));
+
     const byGroup = new Map<ViewerGroup, Viewer[]>(VIEWER_GROUPS.map(group => [group, []]));
     for (const viewer of found) {
         // En la lista completa, lo que Twitch no dice de quien ha escrito está en su mensaje
-        const written = writers?.get(viewer.username.toLowerCase());
-        byGroup.get(groupOf({ ...viewer, role: viewer.role ?? written?.role, bot: viewer.bot || written?.bot }))?.push(viewer);
+        const name = viewer.username.toLowerCase();
+        const written = writers?.get(name);
+        byGroup
+            .get(
+                groupOf({
+                    ...viewer,
+                    role: viewer.role ?? written?.role ?? mods.get(name)?.role,
+                    bot: viewer.bot || written?.bot
+                })
+            )
+            ?.push(viewer);
     }
 
     // Los que se dibujan, contados de arriba abajo: si no caben todos, faltan espectadores
@@ -127,6 +139,13 @@ function ViewerList({ platform, live, viewers, writers, total = viewers.length, 
                                                 onClick={() => openLink(PROFILE_URLS[platform](viewer))}
                                             >
                                                 <span>{viewer.displayName}</span>
+
+                                                {mods.has(viewer.username.toLowerCase()) && (
+                                                    <ShieldCheck
+                                                        size={12}
+                                                        aria-label={t("viewers.inModeration")}
+                                                    />
+                                                )}
 
                                                 {writers?.has(viewer.username.toLowerCase()) && (
                                                     <MessageSquare
@@ -204,7 +223,11 @@ export default function ViewersSection({
     /** La elegida; hasta entonces, la primera que esté en directo. */
     const selected =
         connected.find(platform => platform === chosen) ?? connected.find(platform => viewers?.[platform].live) ?? connected[0];
-    const list = selected === Platform.Twitch && all ? all : selected ? [...writers[selected].values()] : [];
+    const known = selected === Platform.Twitch && all ? all : selected ? [...writers[selected].values()] : [];
+
+    // Los que moderan desde Wavyn - Moderation no siempre están en el chat de la plataforma
+    const names = new Set(known.map(({ username }) => username.toLowerCase()));
+    const added = (selected && viewers?.[selected].mods)?.filter(({ username }) => !names.has(username.toLowerCase())) ?? [];
 
     /** Por qué la lista no es completa. */
     function getNote(platform: Platform) {
@@ -266,9 +289,13 @@ export default function ViewersSection({
                             key={selected}
                             platform={selected}
                             live={viewers[selected]}
-                            viewers={[...list].sort(byName)}
-                            writers={list === all ? writers[selected] : undefined}
-                            total={list === all && chatters && "total" in chatters ? chatters.total : undefined}
+                            viewers={[...known, ...added].sort(byName)}
+                            writers={known === all ? writers[selected] : undefined}
+                            total={
+                                known === all && chatters && "total" in chatters && chatters.total !== undefined
+                                    ? chatters.total + added.length
+                                    : undefined
+                            }
                             search={search}
                             note={getNote(selected)}
                             openLink={openLink}
