@@ -200,14 +200,10 @@ button.multi-chat-panel__author-name {
   }
 
   &--link {
-    padding: 0;
-    border: 0;
-    background: none;
     color: $primary-hover;
-    font: inherit;
-    text-align: left;
-    overflow-wrap: anywhere;
-    cursor: pointer;
+    text-decoration: none;
+    // Si no cabe, empieza en la misma línea y se parte donde acaba
+    word-break: break-all;
 
     &:hover {
       text-decoration: underline;

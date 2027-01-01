@@ -300,14 +300,18 @@ function MultiChatMessage({
 
                                     case "link":
                                         return (
-                                            <button
+                                            // No un botón: no se parte entre líneas, y uno largo empezaría en otra
+                                            <a
                                                 key={key}
-                                                type="button"
+                                                href={fragment.url ?? fragment.text}
                                                 className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
-                                                onClick={() => onOpenLink(fragment.url ?? fragment.text)}
+                                                onClick={event => {
+                                                    event.preventDefault();
+                                                    onOpenLink(fragment.url ?? fragment.text);
+                                                }}
                                             >
                                                 {fragment.text}
-                                            </button>
+                                            </a>
                                         );
 
                                     default:
