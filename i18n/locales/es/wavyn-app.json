@@ -551,8 +551,6 @@
     "app.event.time": "Hora",
     "app.event.timeLeft": "Tiempo restante",
     "app.eventFormatters.days": "{days} DÍAS {hours}:{minutes}:{seconds}",
-    "app.fontSelector.download": "Sin instalar · Descargar",
-    "app.fontSelector.downloadHint": "Esta fuente no viene con Wavyn: descárgala e instálala en Windows («Instalar para todos los usuarios») y vuelve a abrir esta lista. Si OBS está en otro PC, instálala también en él. Es gratis para uso personal.",
     "app.fontSelector.forTimers": "Números iguales de anchos: para temporizadores",
     "app.fontSelector.noFontsFound": "No se encontraron tipografías.",
     "app.fontSelector.searchForAFont": "Buscar tipografía...",
