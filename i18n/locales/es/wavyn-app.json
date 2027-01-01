@@ -613,7 +613,6 @@
     "app.getMetadata.update": "Actualización",
     "app.getMetadata.updateTheApplicationToTheLatest": "Actualiza la aplicación a la última versión.",
     "app.getMetadata.whatsappStyleChatForTheStream": "Chat con formato de WhatsApp para el stream.",
-    "app.home.updateTo": "Actualizar a la v{version}",
     "app.iconPicker.noIconsFound": "No se encontraron iconos.",
     "app.iconPicker.searchForAnIcon": "Buscar icono...",
     "app.iconPicker.searchForAnIcon2": "Buscar icono",

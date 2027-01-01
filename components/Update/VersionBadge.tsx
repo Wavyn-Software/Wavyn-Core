@@ -18,9 +18,9 @@ export default function VersionBadge({ version, available }: Readonly<Props>) {
     return (
         <>
             <Link
-                to="/changelog"
+                to="/update"
                 className="version-badge"
-                title={t("update.seeAllChanges")}
+                title={t("update.title")}
             >
                 v{version}
             </Link>
