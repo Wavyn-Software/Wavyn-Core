@@ -129,6 +129,10 @@ fija en su lockfile el commit que usa; para traer el último, `pnpm update @wavy
 
 Los imports dentro del paquete son relativos. Lo que solo necesita una aplicación se queda en ella.
 
+## Uso de IA
+
+El código inicial de Wavyn se escribió a mano. Después se ha refactorizado, mejorado y optimizado usando IA.
+
 ## Licencia
 
 [GPL-3.0](../../LICENSE). El nombre y el logo de Wavyn, y las marcas de otras plataformas, no están incluidos.

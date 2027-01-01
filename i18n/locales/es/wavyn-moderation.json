@@ -356,6 +356,7 @@
     "moderation.userMenu.signOut": "Cerrar sesión",
     "moderation.userMenu.signingOut": "Cerrando sesión...",
     "moderation.userMenu.yourProfile": "Tu perfil",
+    "moderation.viewers.noChannel": "Elige un canal para ver sus espectadores.",
     "moderation.youtube.becameAMemberOfTheChannel": "{name} se ha unido a los miembros del canal",
     "moderation.youtube.cantReadTheYouTubeChat": "No se puede leer el chat de YouTube.",
     "moderation.youtube.isStillAMemberOfThe": "{name} sigue siendo miembro del canal",

@@ -11,6 +11,8 @@ import Tutorial from "../Tutorial/Tutorial";
 interface Props {
     title: string;
     subtitle?: string;
+    /** Al lado del título; en pantallas estrechas, en el margen derecho de su fila. */
+    titleExtra?: ReactNode;
     actions?: ReactNode;
     actionsClassName?: string;
     /** El tutorial de la página: se abre la primera vez y se repite con su botón. */
@@ -25,6 +27,7 @@ interface Props {
 export default function PageHeader({
     title,
     subtitle,
+    titleExtra,
     actions,
     actionsClassName,
     tutorial,
@@ -48,6 +51,8 @@ export default function PageHeader({
 
                     {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
                 </div>
+
+                {titleExtra}
             </div>
 
             {(actions || tutorial) && (

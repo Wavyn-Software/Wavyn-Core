@@ -130,6 +130,10 @@ lockfile; to get the latest one, `pnpm update @wavyn/core`.
 
 Imports inside the package are relative. What only one app needs stays in that app.
 
+## Use of AI
+
+The initial code of Wavyn was written by hand. Since then, it has been refactored, improved and optimized using AI.
+
 ## License
 
 [GPL-3.0](LICENSE). The Wavyn name and logo, and the trademarks of other platforms, are not included.

@@ -356,6 +356,7 @@
     "moderation.userMenu.signOut": "Sign out",
     "moderation.userMenu.signingOut": "Signing out...",
     "moderation.userMenu.yourProfile": "Your profile",
+    "moderation.viewers.noChannel": "Choose a channel to see its viewers.",
     "moderation.youtube.becameAMemberOfTheChannel": "{name} became a member of the channel",
     "moderation.youtube.cantReadTheYouTubeChat": "Can't read the YouTube chat.",
     "moderation.youtube.isStillAMemberOfThe": "{name} is still a member of the channel",
