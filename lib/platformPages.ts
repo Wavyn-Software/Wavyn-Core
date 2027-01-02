@@ -2,7 +2,7 @@
 
 /**
  * Las páginas de Twitch y Kick donde se hace algo que no dejan hacer desde otra aplicación, y el tamaño de su ventana. Las
- * aplicaciones las abren en una ventana suya, y no en el navegador: las mismas que en desktop/src/window.rs de cada una.
+ * aplicaciones las abren en una ventana suya, y no en el navegador: las mismas que en desktop/platform.rs.
  */
 const PAGES = [
     {
@@ -21,7 +21,8 @@ export const pointsUrl = (login: string) => `https://www.twitch.tv/popout/${enco
 
 /**
  * Abre una página: las de las plataformas, cada una en su ventana (si ya está abierta, en la misma); las demás, en una
- * pestaña. Devuelve si se ha abierto la ventana.
+ * pestaña. Devuelve si se ha abierto la ventana: en la de las aplicaciones (con `window.ipc`), siempre, porque la crean ellas
+ * y el navegador no lo sabe.
  */
 export function openPage(url: string): boolean {
     const page = findPage(url);
@@ -31,5 +32,7 @@ export function openPage(url: string): boolean {
         return false;
     }
 
-    return window.open(url, `wavyn-${url.replace(/\W+/g, "-")}`, `popup,${page.size}`) !== null;
+    const opened = window.open(url, `wavyn-${url.replace(/\W+/g, "-")}`, `popup,${page.size}`);
+
+    return opened !== null || "ipc" in window;
 }
