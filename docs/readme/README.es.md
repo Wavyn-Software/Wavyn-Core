@@ -131,7 +131,19 @@ Los imports dentro del paquete son relativos. Lo que solo necesita una aplicaci�
 
 ## Uso de IA
 
-El código inicial de Wavyn se escribió a mano. Después se ha refactorizado, mejorado y optimizado usando IA.
+Wavyn empezó escrito a mano y ahora sigue con ayuda de la IA:
+
+| Sin IA | Con IA |
+| --- | --- |
+| La idea y las primeras herramientas para OBS. | Refactorizar, optimizar y corregir el código. |
+| El código inicial de Wavyn - APP. | Programar funciones nuevas y sus tests. |
+| Decidir qué se hace y cómo tiene que funcionar. | Las traducciones de los textos. |
+| Probarlo en la aplicación y pedir los cambios. | La documentación, los README, la web y el historial de cambios. |
+| Dar el visto bueno a cada versión. | El logo de Wavyn Software y las imágenes para redes sociales. |
+
+Este paquete salió de [Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP), la aplicación que empezó escrita a mano, y se ha separado y ampliado con ayuda de la IA.
+
+La IA se equivoca, también al traducir. Si ves un error o un texto raro, [avisa](https://github.com/Wavyn-Software/Wavyn-Core/issues).
 
 ## Licencia
 

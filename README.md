@@ -132,7 +132,20 @@ Imports inside the package are relative. What only one app needs stays in that a
 
 ## Use of AI
 
-The initial code of Wavyn was written by hand. Since then, it has been refactored, improved and optimized using AI.
+Wavyn started as code written by hand, and it goes on with the help of AI:
+
+| Without AI | With AI |
+| --- | --- |
+| The idea and the first tools for OBS. | Refactoring, optimizing and fixing the code. |
+| The initial code of Wavyn - APP. | Programming new features and their tests. |
+| Deciding what is made and how it has to work. | The translations of the texts. |
+| Trying it in the app and asking for changes. | The documentation, the READMEs, the website and the changelog. |
+| Approving each version. | The Wavyn Software logo and the images for social media. |
+
+This package came out of [Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP), the app that started as code written by hand, and it has been split off and extended
+with the help of AI.
+
+AI makes mistakes, in translations too. If you find a bug or a text that sounds odd, [report it](https://github.com/Wavyn-Software/Wavyn-Core/issues).
 
 ## License
 
