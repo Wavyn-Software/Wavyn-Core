@@ -10,7 +10,7 @@ interface Props {
     /** Lo que se cuenta de cada una al pasar por encima (p. ej. lo que sale ahora). */
     describe: (variable: string) => string;
     /** El campo del formato: al pulsar una se escribe en él, donde esté el cursor o, si no se está escribiendo, al final. */
-    inputRef: RefObject<HTMLInputElement | null>;
+    inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
     onChange: (value: string) => void;
 }
 

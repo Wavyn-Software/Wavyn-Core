@@ -13,6 +13,8 @@ interface Props {
     activeIcon?: LucideIcon;
     inactiveIcon?: LucideIcon;
     title?: string;
+    /** Sin activar, en ámbar: está parado algo que normalmente funciona (p. ej. las alertas). */
+    warnInactive?: boolean;
 }
 
 /**
@@ -26,7 +28,8 @@ export default function HeaderToggle({
     inactiveLabel,
     activeIcon: ActiveIcon = Eye,
     inactiveIcon: InactiveIcon = EyeOff,
-    title
+    title,
+    warnInactive = false
 }: Readonly<Props>) {
     const { t } = useTranslation();
 
@@ -35,7 +38,7 @@ export default function HeaderToggle({
     return (
         <button
             type="button"
-            className={`panel-toggle ${active ? "panel-toggle--active" : ""}`}
+            className={`panel-toggle ${active ? "panel-toggle--active" : warnInactive ? "panel-toggle--paused" : ""}`}
             aria-pressed={active}
             title={title ?? (active ? t("overlay.hide") : t("overlay.show"))}
             onClick={onToggle}

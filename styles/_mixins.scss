@@ -249,7 +249,7 @@ $page-max-width: 1180px;
   @include page-background;
   @include thin-scrollbar;
 
-  height: 100vh;
+  height: calc(100vh - var(--app-notice-height, 0px));
   box-sizing: border-box;
   overflow-y: auto;
 
