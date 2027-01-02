@@ -803,14 +803,19 @@ button.multi-chat-panel__author-name {
 
 // Campo para escribir en los chats, fijo bajo el chat
 .multi-chat-panel__composer {
+  container: composer / inline-size;
   position: relative;
   flex: 0 0 auto;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
   padding: 10px 12px 12px;
   border-top: 1px solid $border-soft;
   background: $surface;
+
+  &-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+  }
 
   &-platforms {
     flex: 0 0 auto;
@@ -840,7 +845,7 @@ button.multi-chat-panel__author-name {
   &-input {
     @include thin-scrollbar;
 
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     min-height: $control-height;
     max-height: 96px;
@@ -851,7 +856,19 @@ button.multi-chat-panel__author-name {
     overflow-y: auto;
   }
 
+  // Sin activar también se pueden usar: no se atenúan como los chats a los que no se escribe
+  &-announce:not(:disabled),
   &-pin {
+    opacity: 1;
+  }
+
+  // Con su texto
+  &-points {
+    width: auto;
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+    white-space: nowrap;
     opacity: 1;
   }
 
@@ -863,6 +880,35 @@ button.multi-chat-panel__author-name {
       opacity: 0.45;
       cursor: not-allowed;
     }
+  }
+}
+
+// Sin sitio para todo, el campo y el botón de enviar van en su propia fila, y los demás botones, debajo
+@container composer (max-width: 680px) {
+  .multi-chat-panel__composer {
+    &-row > * {
+      order: 3;
+    }
+
+    &-row > &-input {
+      order: 1;
+      flex-basis: calc(100% - #{$control-height} - 8px);
+    }
+
+    &-row > &-send {
+      order: 2;
+    }
+
+    &-row > &-points {
+      margin-left: auto;
+    }
+  }
+}
+
+// Ni los botones en una fila: los puntos, solo con el icono
+@container composer (max-width: 330px) {
+  .multi-chat-panel__composer-points span {
+    display: none;
   }
 }
 

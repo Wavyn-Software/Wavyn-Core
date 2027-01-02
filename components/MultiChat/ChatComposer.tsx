@@ -1,6 +1,6 @@
 // components/MultiChat/ChatComposer.tsx
 
-import { Megaphone, Pin, SendHorizontal } from "lucide-react";
+import { Coins, Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
@@ -76,6 +76,11 @@ export interface ChatComposerProps {
     isOwnTarget?: (platforms: SendPlatform[]) => boolean;
     /** Los comandos (por su nombre) que no se pueden usar ahora en los chats indicados, y por qué: se ven, sin elegirse. */
     disabledCommands?: (platforms: SendPlatform[]) => Readonly<Record<string, string | undefined>>;
+    /**
+     * Abre donde se ven y se canjean los puntos del canal: la API de Twitch no da los de un espectador ni deja canjearlos.
+     * Sin ella, no hay botón.
+     */
+    onPoints?: () => void;
     /** Abre una página (la de un clip creado). */
     openLink: (url: string) => void;
     /** Abre la página de la plataforma donde hacer lo que no deja hacer desde aquí. Sin ella, `openLink`. */
@@ -121,6 +126,7 @@ export default function ChatComposer({
     runCommand: runOnPlatforms,
     isOwnTarget = () => true,
     disabledCommands = () => ({}),
+    onPoints,
     openLink,
     openPage = openLink,
     openPageAtOnce = false,
@@ -676,204 +682,221 @@ export default function ChatComposer({
                 </ul>
             )}
 
-            <div className="multi-chat-panel__composer-platforms">
-                {SEND_PLATFORMS.map(platform => {
-                    const info = PLATFORM_INFO[platform];
-                    const available = isAvailable(platform);
-                    const active = available && selected[platform];
+            <div className="multi-chat-panel__composer-row">
+                <div className="multi-chat-panel__composer-platforms">
+                    {SEND_PLATFORMS.map(platform => {
+                        const info = PLATFORM_INFO[platform];
+                        const available = isAvailable(platform);
+                        const active = available && selected[platform];
 
-                    return (
-                        <button
-                            key={platform}
-                            type="button"
-                            className={`multi-chat-panel__composer-toggle${active ? " multi-chat-panel__composer-toggle--active" : ""}`}
-                            style={{ "--platform-color": info.color } as CSSProperties}
-                            aria-pressed={active}
-                            aria-label={t("chatComposer.sendTo", { label: info.label })}
-                            title={
-                                available
-                                    ? t(active ? "chatComposer.disableSending" : "chatComposer.enableSending", {
-                                          platform: info.label
-                                      })
-                                    : t("chatComposer.connectTheAccountToWriteIn", { label: info.label })
-                            }
-                            disabled={!available || sending}
-                            onClick={() => setSelected(current => ({ ...current, [platform]: !current[platform] }))}
-                        >
-                            <SimpleIconComponent
-                                icon={info.icon}
-                                color={active ? info.color : "currentColor"}
-                                size={14}
-                            />
-                        </button>
-                    );
-                })}
-            </div>
-
-            {announcing && (
-                <div
-                    className="multi-chat-panel__announcement-colors"
-                    role="radiogroup"
-                    aria-label={t("chatComposer.announcementColor")}
-                >
-                    <Megaphone size={13} />
-                    <span>{t("chatComposer.announcement")}</span>
-                    {ANNOUNCEMENT_COLORS.map(({ color, label, value }) => (
-                        <button
-                            key={color}
-                            type="button"
-                            role="radio"
-                            aria-checked={announcementColor === color}
-                            aria-label={label}
-                            title={label}
-                            className={`multi-chat-panel__announcement-color${announcementColor === color ? " multi-chat-panel__announcement-color--active" : ""}`}
-                            style={{ "--announcement-color": value } as CSSProperties}
-                            onClick={() => {
-                                setAnnouncementColor(color);
-                                textareaRef.current?.focus();
-                            }}
-                        />
-                    ))}
-                    <small>{t("chatComposer.onKickItsSentAsA")}</small>
+                        return (
+                            <button
+                                key={platform}
+                                type="button"
+                                className={`multi-chat-panel__composer-toggle${active ? " multi-chat-panel__composer-toggle--active" : ""}`}
+                                style={{ "--platform-color": info.color } as CSSProperties}
+                                aria-pressed={active}
+                                aria-label={t("chatComposer.sendTo", { label: info.label })}
+                                title={
+                                    available
+                                        ? t(active ? "chatComposer.disableSending" : "chatComposer.enableSending", {
+                                              platform: info.label
+                                          })
+                                        : t("chatComposer.connectTheAccountToWriteIn", { label: info.label })
+                                }
+                                disabled={!available || sending}
+                                onClick={() => setSelected(current => ({ ...current, [platform]: !current[platform] }))}
+                            >
+                                <SimpleIconComponent
+                                    icon={info.icon}
+                                    color={active ? info.color : "currentColor"}
+                                    size={14}
+                                />
+                            </button>
+                        );
+                    })}
                 </div>
-            )}
 
-            <button
-                type="button"
-                className={`multi-chat-panel__composer-toggle multi-chat-panel__composer-announce${announcing ? " multi-chat-panel__composer-toggle--active" : ""}`}
-                style={
-                    {
-                        "--platform-color": ANNOUNCEMENT_COLORS.find(c => c.color === announcementColor)?.value
-                    } as CSSProperties
-                }
-                aria-pressed={announcing}
-                aria-label={t("chatComposer.announcementMode")}
-                title={announcing ? t("chatComposer.sendAsANormalMessage") : t("chatComposer.sendAsAnAnnouncement")}
-                disabled={sending}
-                onClick={() => {
-                    if (slash) exitSlash();
-                    setAnnouncing(current => !current);
-                    textareaRef.current?.focus();
-                }}
-            >
-                <Megaphone size={14} />
-            </button>
+                {announcing && (
+                    <div
+                        className="multi-chat-panel__announcement-colors"
+                        role="radiogroup"
+                        aria-label={t("chatComposer.announcementColor")}
+                    >
+                        <Megaphone size={13} />
+                        <span>{t("chatComposer.announcement")}</span>
+                        {ANNOUNCEMENT_COLORS.map(({ color, label, value }) => (
+                            <button
+                                key={color}
+                                type="button"
+                                role="radio"
+                                aria-checked={announcementColor === color}
+                                aria-label={label}
+                                title={label}
+                                className={`multi-chat-panel__announcement-color${announcementColor === color ? " multi-chat-panel__announcement-color--active" : ""}`}
+                                style={{ "--announcement-color": value } as CSSProperties}
+                                onClick={() => {
+                                    setAnnouncementColor(color);
+                                    textareaRef.current?.focus();
+                                }}
+                            />
+                        ))}
+                        <small>{t("chatComposer.onKickItsSentAsA")}</small>
+                    </div>
+                )}
 
-            {onPin && (
                 <button
                     type="button"
-                    className="multi-chat-panel__composer-toggle multi-chat-panel__composer-pin"
-                    aria-label={t("chatComposer.pinMessage")}
-                    title={t("chatComposer.sendANewMessageToThe")}
+                    className={`multi-chat-panel__composer-toggle multi-chat-panel__composer-announce${announcing ? " multi-chat-panel__composer-toggle--active" : ""}`}
+                    style={
+                        {
+                            "--platform-color": ANNOUNCEMENT_COLORS.find(c => c.color === announcementColor)?.value
+                        } as CSSProperties
+                    }
+                    aria-pressed={announcing}
+                    aria-label={t("chatComposer.announcementMode")}
+                    title={announcing ? t("chatComposer.sendAsANormalMessage") : t("chatComposer.sendAsAnAnnouncement")}
                     disabled={sending}
                     onClick={() => {
-                        onPin(isCommand(text) || slash ? "" : text.trim());
-                        setText("");
                         if (slash) exitSlash();
+                        setAnnouncing(current => !current);
+                        textareaRef.current?.focus();
                     }}
                 >
-                    <Pin size={14} />
+                    <Megaphone size={14} />
                 </button>
-            )}
 
-            {loadEmotes && (
-                <EmotePicker
-                    load={() => loadEmotes(targets)}
-                    chats={targets}
-                    disabled={sending || slash !== null || targets.length === 0}
-                    onPick={addEmote}
-                />
-            )}
-
-            {slash ? (
-                <div
-                    className="panel-input multi-chat-panel__composer-input multi-chat-panel__slash"
-                    onClick={event => {
-                        if (event.target === event.currentTarget) paramRefs.current[activeParam]?.focus();
-                    }}
-                >
-                    <span
-                        className="multi-chat-panel__slash-name"
-                        title={slash.command.description}
+                {onPin && (
+                    <button
+                        type="button"
+                        className="multi-chat-panel__composer-toggle multi-chat-panel__composer-pin"
+                        aria-label={t("chatComposer.pinMessage")}
+                        title={t("chatComposer.sendANewMessageToThe")}
+                        disabled={sending}
+                        onClick={() => {
+                            onPin(isCommand(text) || slash ? "" : text.trim());
+                            setText("");
+                            if (slash) exitSlash();
+                        }}
                     >
-                        /{slash.command.name}
-                    </span>
+                        <Pin size={14} />
+                    </button>
+                )}
 
-                    {params.map((commandParam, index) => (
-                        <label
-                            key={commandParam.name}
-                            className={`multi-chat-panel__slash-param${commandParam.rest ? " multi-chat-panel__slash-param--rest" : ""}${index === activeParam ? " multi-chat-panel__slash-param--active" : ""}`}
+                {loadEmotes && (
+                    <EmotePicker
+                        load={() => loadEmotes(targets)}
+                        chats={targets}
+                        disabled={sending || slash !== null || targets.length === 0}
+                        onPick={addEmote}
+                    />
+                )}
+
+                {onPoints && (
+                    <button
+                        type="button"
+                        className="multi-chat-panel__composer-toggle multi-chat-panel__composer-points"
+                        aria-label={t("chatComposer.points")}
+                        title={t("chatComposer.pointsHint")}
+                        onClick={onPoints}
+                    >
+                        <Coins size={14} />
+                        <span>{t("chatComposer.points")}</span>
+                    </button>
+                )}
+
+                {slash ? (
+                    <div
+                        className="panel-input multi-chat-panel__composer-input multi-chat-panel__slash"
+                        onClick={event => {
+                            if (event.target === event.currentTarget) paramRefs.current[activeParam]?.focus();
+                        }}
+                    >
+                        <span
+                            className="multi-chat-panel__slash-name"
+                            title={slash.command.description}
                         >
-                            <span className="multi-chat-panel__slash-label">{commandParam.name}</span>
-                            <input
-                                ref={element => {
-                                    paramRefs.current[index] = element;
-                                }}
-                                value={slash.values[index] ?? ""}
-                                size={commandParam.rest ? undefined : Math.max((slash.values[index] ?? "").length, 3)}
-                                placeholder={commandParam.optional ? t("chatComposer.optionalValue") : undefined}
-                                maxLength={SEND_MAX_LENGTH}
-                                disabled={sending}
-                                aria-label={commandParam.name}
-                                onFocus={() => {
-                                    if (activeParam !== index) {
-                                        setActiveParam(index);
+                            /{slash.command.name}
+                        </span>
+
+                        {params.map((commandParam, index) => (
+                            <label
+                                key={commandParam.name}
+                                className={`multi-chat-panel__slash-param${commandParam.rest ? " multi-chat-panel__slash-param--rest" : ""}${index === activeParam ? " multi-chat-panel__slash-param--active" : ""}`}
+                            >
+                                <span className="multi-chat-panel__slash-label">{commandParam.name}</span>
+                                <input
+                                    ref={element => {
+                                        paramRefs.current[index] = element;
+                                    }}
+                                    value={slash.values[index] ?? ""}
+                                    size={commandParam.rest ? undefined : Math.max((slash.values[index] ?? "").length, 3)}
+                                    placeholder={commandParam.optional ? t("chatComposer.optionalValue") : undefined}
+                                    maxLength={SEND_MAX_LENGTH}
+                                    disabled={sending}
+                                    aria-label={commandParam.name}
+                                    onFocus={() => {
+                                        if (activeParam !== index) {
+                                            setActiveParam(index);
+                                            setHighlighted(0);
+                                        }
+                                    }}
+                                    onChange={event => {
+                                        setParam(index, singleLine(event.target.value));
                                         setHighlighted(0);
-                                    }
-                                }}
-                                onChange={event => {
-                                    setParam(index, singleLine(event.target.value));
-                                    setHighlighted(0);
-                                    setSuggestionsClosed(false);
-                                }}
-                                onKeyDown={event => handleParamKeyDown(event, index)}
-                            />
-                        </label>
-                    ))}
+                                        setSuggestionsClosed(false);
+                                    }}
+                                    onKeyDown={event => handleParamKeyDown(event, index)}
+                                />
+                            </label>
+                        ))}
 
-                    {params.length === 0 && <span className="multi-chat-panel__slash-hint">{slash.command.description}</span>}
-                </div>
-            ) : (
-                <textarea
-                    ref={textareaRef}
-                    className="panel-input multi-chat-panel__composer-input"
-                    rows={1}
-                    wrap="off"
-                    value={text}
-                    maxLength={SEND_MAX_LENGTH}
-                    placeholder={placeholder}
-                    disabled={sending}
-                    onChange={event => {
-                        const value = singleLine(event.target.value);
+                        {params.length === 0 && <span className="multi-chat-panel__slash-hint">{slash.command.description}</span>}
+                    </div>
+                ) : (
+                    <textarea
+                        ref={textareaRef}
+                        className="panel-input multi-chat-panel__composer-input"
+                        rows={1}
+                        wrap="off"
+                        value={text}
+                        maxLength={SEND_MAX_LENGTH}
+                        placeholder={placeholder}
+                        disabled={sending}
+                        onChange={event => {
+                            const value = singleLine(event.target.value);
 
-                        // "/ban " (el comando y un espacio): se pasa a escribir en bloques
-                        // (lo que no se puede usar, no: se queda como texto)
-                        const typed = announcing ? undefined : typedCommand(value);
-                        const command =
-                            typed && !disabled.has(typed.name) && (ownTarget || !OWNER_ONLY.has(typed.name)) ? typed : undefined;
-                        if (command) {
-                            startSlash(command);
-                            return;
-                        }
+                            // "/ban " (el comando y un espacio): se pasa a escribir en bloques
+                            // (lo que no se puede usar, no: se queda como texto)
+                            const typed = announcing ? undefined : typedCommand(value);
+                            const command =
+                                typed && !disabled.has(typed.name) && (ownTarget || !OWNER_ONLY.has(typed.name))
+                                    ? typed
+                                    : undefined;
+                            if (command) {
+                                startSlash(command);
+                                return;
+                            }
 
-                        setText(value);
-                        setHighlighted(0);
-                        setSuggestionsClosed(false);
-                        setHistoryBack(0);
-                    }}
-                    onKeyDown={handleKeyDown}
-                />
-            )}
+                            setText(value);
+                            setHighlighted(0);
+                            setSuggestionsClosed(false);
+                            setHistoryBack(0);
+                        }}
+                        onKeyDown={handleKeyDown}
+                    />
+                )}
 
-            <button
-                type="submit"
-                className="multi-chat-panel__composer-send"
-                aria-label={announcing ? t("chatComposer.sendAnnouncement") : t("chatComposer.sendMessage")}
-                title={announcing ? t("chatComposer.sendAnnouncementEnter") : t("chatComposer.sendMessageEnter")}
-                disabled={!canSend}
-            >
-                <SendHorizontal size={14} />
-            </button>
+                <button
+                    type="submit"
+                    className="multi-chat-panel__composer-send"
+                    aria-label={announcing ? t("chatComposer.sendAnnouncement") : t("chatComposer.sendMessage")}
+                    title={announcing ? t("chatComposer.sendAnnouncementEnter") : t("chatComposer.sendMessageEnter")}
+                    disabled={!canSend}
+                >
+                    <SendHorizontal size={14} />
+                </button>
+            </div>
         </form>
     );
 }

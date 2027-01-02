@@ -64,6 +64,8 @@
     "chatComposer.optional": "Optional",
     "chatComposer.optionalValue": "optional",
     "chatComposer.pinMessage": "Pin message",
+    "chatComposer.points": "Points",
+    "chatComposer.pointsHint": "Open this channel's Twitch chat, with your points and the rewards to redeem",
     "chatComposer.selectAtLeastOneChat": "Select at least one chat",
     "chatComposer.sendAMessageTo": "Send a message to {platforms}...",
     "chatComposer.sendANewMessageToThe": "Send a new message to the Twitch chat and pin it",
